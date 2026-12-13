@@ -1,0 +1,29 @@
+"use client";
+import Link from "next/link";
+import { useActionState } from "react";
+import { signIn } from "@/app/(auth)/actions";
+import { SubmitButton } from "./submit-button";
+import { FormFeedback } from "./form-feedback";
+
+export function LoginForm({ next, invalidLink }: { next: string; invalidLink: boolean }) {
+  const [state, action] = useActionState(signIn, undefined);
+  return (
+    <form action={action} className="space-y-5">
+      <input type="hidden" name="next" value={next} />
+      {invalidLink && <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Esse link expirou ou já foi usado. Peça um novo.</p>}
+      <div className="space-y-1.5">
+        <label htmlFor="email" className="text-sm font-medium">E-mail</label>
+        <input id="email" name="email" type="email" autoComplete="email" required className="field" />
+      </div>
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between">
+          <label htmlFor="password" className="text-sm font-medium">Senha</label>
+          <Link href="/recuperar-senha" className="text-xs text-gold hover:underline">Esqueci minha senha</Link>
+        </div>
+        <input id="password" name="password" type="password" autoComplete="current-password" required className="field" />
+      </div>
+      <FormFeedback state={state} />
+      <SubmitButton pending="Entrando...">Entrar</SubmitButton>
+    </form>
+  );
+}
