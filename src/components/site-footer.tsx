@@ -1,0 +1,29 @@
+import Link from "next/link";
+import { Logo } from "./logo";
+
+export function SiteFooter() {
+  return (
+    <footer className="bg-ink text-paper/70">
+      <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="space-y-4">
+          <Logo />
+          <p className="max-w-xs text-sm leading-relaxed">Site profissional, imóveis e clientes organizados em um só lugar, feitos para o corretor autônomo.</p>
+        </div>
+        <nav aria-label="Produto" className="space-y-3 text-sm">
+          <p className="font-semibold text-paper">Produto</p>
+          <Link className="block hover:text-gold-light" href="/#funcionalidades">Funcionalidades</Link>
+          <Link className="block hover:text-gold-light" href="/planos">Planos</Link>
+          <Link className="block hover:text-gold-light" href="/cadastro">Criar conta</Link>
+        </nav>
+        <nav aria-label="Legal" className="space-y-3 text-sm">
+          <p className="font-semibold text-paper">Legal</p>
+          <Link className="block hover:text-gold-light" href="/termos">Termos de uso</Link>
+          <Link className="block hover:text-gold-light" href="/privacidade">Política de privacidade</Link>
+        </nav>
+      </div>
+      <div className="border-t border-white/10 py-5 text-center text-xs text-paper/50">
+        © {new Date().getFullYear()} Aquilae System. Todos os direitos reservados.
+      </div>
+    </footer>
+  );
+}
