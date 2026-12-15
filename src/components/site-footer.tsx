@@ -6,7 +6,7 @@ export function SiteFooter() {
     <footer className="bg-ink text-paper/70">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
-          <Logo />
+          <Logo height={48} />
           <p className="max-w-xs text-sm leading-relaxed">Site profissional, imóveis e clientes organizados em um só lugar, feitos para o corretor autônomo.</p>
         </div>
         <nav aria-label="Produto" className="space-y-3 text-sm">

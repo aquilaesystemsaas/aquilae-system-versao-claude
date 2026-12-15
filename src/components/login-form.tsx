@@ -10,7 +10,7 @@ export function LoginForm({ next, invalidLink }: { next: string; invalidLink: bo
   return (
     <form action={action} className="space-y-5">
       <input type="hidden" name="next" value={next} />
-      {invalidLink && <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Esse link expirou ou já foi usado. Peça um novo.</p>}
+      {invalidLink && <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Se você acabou de confirmar seu e-mail, sua conta já está ativa. Entre com seu e-mail e senha.</p>}
       <div className="space-y-1.5">
         <label htmlFor="email" className="text-sm font-medium">E-mail</label>
         <input id="email" name="email" type="email" autoComplete="email" required className="field" />

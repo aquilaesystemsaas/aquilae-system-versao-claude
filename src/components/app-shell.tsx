@@ -49,7 +49,7 @@ export function AppShell({ ws, children }: { ws: Workspace; children: React.Reac
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
       <aside className="hidden flex-col bg-ink p-6 text-paper lg:flex">
-        <Logo />
+        <Logo height={44} />
         <p className="mt-8 truncate text-xs text-paper/50">{ws.organization.name}</p>
         <nav aria-label="Painel" className="mt-3 flex-1"><NavList /></nav>
         <form action={signOut}>
@@ -57,10 +57,10 @@ export function AppShell({ ws, children }: { ws: Workspace; children: React.Reac
         </form>
       </aside>
       <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-between border-b border-line bg-white px-6 py-4 lg:hidden">
-          <Logo tone="dark" />
+        <header className="flex items-center justify-between bg-ink px-6 py-3 lg:hidden">
+          <Logo height={36} />
           <details className="relative">
-            <summary className="btn btn-ghost-dark cursor-pointer list-none px-4 py-2">Menu</summary>
+            <summary className="btn btn-ghost-light cursor-pointer list-none px-4 py-2">Menu</summary>
             <div className="absolute right-0 z-20 mt-3 w-64 rounded-2xl bg-ink p-4 text-paper shadow-2xl">
               <nav aria-label="Painel (móvel)"><NavList /></nav>
               <form action={signOut} className="mt-3 border-t border-white/10 pt-3">

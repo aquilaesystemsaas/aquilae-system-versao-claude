@@ -4,12 +4,13 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/utils";
+import { getSiteUrl } from "@/lib/site-url";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
 async function siteOrigin() {
   const h = await headers();
-  return h.get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  return h.get("origin") || getSiteUrl();
 }
 
 function text(formData: FormData, key: string) {

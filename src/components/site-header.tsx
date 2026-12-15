@@ -19,7 +19,7 @@ export async function SiteHeader() {
     <header className="absolute inset-x-0 top-0 z-30">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
         <Link href="/" aria-label="Aquilae System — início">
-          <Logo />
+          <Logo height={52} />
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-8 text-sm text-paper/80 md:flex">
           {links.map((l) => (
