@@ -34,7 +34,7 @@ export default function HomePage() {
         <div className="pointer-events-none absolute -right-40 top-10 h-[34rem] w-[34rem] rounded-full bg-gold/10 blur-3xl" aria-hidden="true" />
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-24 pt-40 lg:grid-cols-[1.1fr_0.9fr] lg:pb-32">
           <div className="hero-rise">
-            <h1 className="font-display text-5xl leading-[1.05] md:text-7xl">
+            <h1 className="font-display text-4xl leading-[1.12] md:text-6xl">
               Seu site, seus imóveis e seus clientes. <span className="text-gold-light">Tudo no mesmo lugar.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/70">
@@ -82,7 +82,7 @@ export default function HomePage() {
 
       <section id="funcionalidades" className="mx-auto grid max-w-6xl gap-12 px-6 py-24 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <h2 className="font-display text-4xl md:text-5xl">Tudo o que o corretor usa no dia a dia</h2>
+          <h2 className="font-display text-3xl md:text-4xl">Tudo o que o corretor usa no dia a dia</h2>
           <p className="mt-4 max-w-sm text-muted">Sem planilhas soltas, sem contatos perdidos no WhatsApp e sem depender de terceiros para atualizar seu site.</p>
         </div>
         <ul className="divide-y divide-line border-y border-line">
@@ -97,7 +97,7 @@ export default function HomePage() {
 
       <section id="como-funciona" className="bg-ink py-24 text-paper">
         <div className="mx-auto max-w-6xl px-6">
-          <h2 className="max-w-2xl font-display text-4xl md:text-5xl">Do cadastro ao primeiro cliente em quatro passos</h2>
+          <h2 className="max-w-2xl font-display text-3xl md:text-4xl">Do cadastro ao primeiro cliente em quatro passos</h2>
           <ol className="mt-14 grid gap-10 md:grid-cols-4">
             {steps.map((s, i) => (
               <li key={s.title} className="border-t border-gold/50 pt-5">
@@ -111,7 +111,7 @@ export default function HomePage() {
       </section>
 
       <section id="planos" className="mx-auto max-w-6xl px-6 py-24">
-        <h2 className="mb-12 text-center font-display text-4xl md:text-5xl">Planos</h2>
+        <h2 className="mb-12 text-center font-display text-3xl md:text-4xl">Planos</h2>
         <PlansSection />
       </section>
 
@@ -132,8 +132,8 @@ export default function HomePage() {
 
       <section className="bg-ink py-20 text-center text-paper">
         <div className="mx-auto max-w-2xl px-6">
-          <h2 className="font-display text-4xl md:text-5xl">Coloque sua presença digital no ar</h2>
-          <p className="mt-4 text-paper/70">Crie sua conta e comece com teste gratuito.</p>
+          <h2 className="font-display text-3xl md:text-4xl">Coloque sua presença digital no ar</h2>
+          <p className="mt-4 text-paper/70">Crie sua conta e monte sua presença digital hoje mesmo.</p>
           <Link href="/cadastro" className="btn btn-gold mt-8">Criar minha conta</Link>
         </div>
       </section>

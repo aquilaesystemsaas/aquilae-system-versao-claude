@@ -58,7 +58,7 @@ export function PlansGrid({ plans }: { plans: Plan[] }) {
               </ul>
               <Link href={`/cadastro?plano=${p.code}&periodo=${yearly ? "anual" : "mensal"}`}
                 className={`btn mt-8 ${dark ? "btn-gold" : "btn-dark"}`}>
-                {p.trial_days > 0 ? `Testar ${p.trial_days} dias grátis` : "Escolher plano"}
+                Escolher plano
               </Link>
             </article>
           );

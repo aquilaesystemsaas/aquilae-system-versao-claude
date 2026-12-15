@@ -1,12 +1,13 @@
+"use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
 import { signOut } from "@/app/(auth)/actions";
-import { formatDate } from "@/lib/utils";
 import type { Workspace } from "@/lib/workspace";
 
 const nav = [
   { href: "/app", label: "Dashboard", ready: true },
-  { href: "/app/imoveis", label: "Imóveis", ready: false },
+  { href: "/app/imoveis", label: "Imóveis", ready: true },
   { href: "/app/leads", label: "Leads", ready: false },
   { href: "/app/contatos", label: "Contatos", ready: false },
   { href: "/app/negociacoes", label: "Negociações", ready: false },
@@ -16,13 +17,17 @@ const nav = [
   { href: "/app/assinatura", label: "Assinatura", ready: false },
 ];
 
+const active = (path: string, href: string) => (href === "/app" ? path === "/app" : path === href || path.startsWith(href + "/"));
+
 function NavList() {
+  const path = usePathname();
   return (
     <ul className="space-y-1 text-sm">
       {nav.map((n) => (
         <li key={n.href}>
           {n.ready ? (
-            <Link href={n.href} aria-current="page" className="block rounded-lg bg-white/10 px-3 py-2 text-gold-light">{n.label}</Link>
+            <Link href={n.href} aria-current={active(path, n.href) ? "page" : undefined}
+              className={`block rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-white/10 text-gold-light" : "text-paper/80 hover:bg-white/5 hover:text-paper"}`}>{n.label}</Link>
           ) : (
             <span className="flex items-center justify-between rounded-lg px-3 py-2 text-paper/40" aria-disabled="true">
               {n.label}<span className="text-[10px]">em breve</span>
@@ -37,10 +42,6 @@ function NavList() {
 function Banner({ ws }: { ws: Workspace }) {
   if (ws.organization.status !== "active") {
     return <p role="alert" className="bg-red-100 px-6 py-2.5 text-center text-sm text-red-900">Sua conta está suspensa. Entre em contato com o suporte da Aquilae.</p>;
-  }
-  const s = ws.subscription;
-  if (s?.status === "trialing" && s.trial_ends_at) {
-    return <p className="bg-gold-light/40 px-6 py-2.5 text-center text-sm text-ink">Período de teste até {formatDate(s.trial_ends_at)}.</p>;
   }
   return null;
 }
