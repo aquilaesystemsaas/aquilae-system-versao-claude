@@ -50,6 +50,19 @@ async function emitIcon(src) {
     .toFile(join(outDir, "icone.png"));
   await sharp(trimmed).png().toFile(join(outDir, "emblema.png"));
   console.log(`[brand] ${src} -> public/brand/icone.png + emblema.png`);
+
+  // Ícones do aplicativo instalável (PWA): emblema dourado sobre fundo preto.
+  const ink = { r: 12, g: 13, b: 14, alpha: 1 };
+  const onInk = async (size, ratio, name) => {
+    const inner = Math.round(size * ratio);
+    const emb = await sharp(trimmed).resize(inner, inner, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+    await sharp({ create: { width: size, height: size, channels: 4, background: ink } }).composite([{ input: emb, gravity: "centre" }]).png().toFile(join(outDir, name));
+  };
+  await onInk(192, 0.72, "pwa-192.png");
+  await onInk(512, 0.72, "pwa-512.png");
+  await onInk(512, 0.56, "pwa-maskable-512.png"); // zona segura para ícones adaptativos do Android
+  await onInk(180, 0.72, "apple-touch-icon.png");
+  console.log("[brand] ícones do app (pwa-*.png, apple-touch-icon.png) gerados");
 }
 
 if (logo) await emitLogo(logo);

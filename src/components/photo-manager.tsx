@@ -111,10 +111,10 @@ export function PhotoManager({ orgId, propertyId, initial, onChange, disabled }:
                   className="field !px-3 !py-2 !text-sm" />
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 p-2.5 text-sm">
-                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Mover foto ${i + 1} para a esquerda`} className="px-2 py-1 text-muted hover:text-ink disabled:opacity-40">←</button>
-                <button type="button" onClick={() => move(i, 1)} disabled={i === photos.length - 1} aria-label={`Mover foto ${i + 1} para a direita`} className="px-2 py-1 text-muted hover:text-ink disabled:opacity-40">→</button>
-                {!p.is_cover && <button type="button" onClick={() => makeCover(p)} className="font-medium text-gold-dark hover:underline">Usar como capa</button>}
-                <button type="button" onClick={() => remove(p)} className="ml-auto text-red-700 hover:underline">Remover</button>
+                <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Mover foto ${i + 1} para a esquerda`} className="inline-flex min-h-11 min-w-11 items-center justify-center text-muted hover:text-ink disabled:opacity-40">←</button>
+                <button type="button" onClick={() => move(i, 1)} disabled={i === photos.length - 1} aria-label={`Mover foto ${i + 1} para a direita`} className="inline-flex min-h-11 min-w-11 items-center justify-center text-muted hover:text-ink disabled:opacity-40">→</button>
+                {!p.is_cover && <button type="button" onClick={() => makeCover(p)} className="inline-flex min-h-11 items-center font-medium text-gold-dark hover:underline">Usar como capa</button>}
+                <button type="button" onClick={() => remove(p)} className="ml-auto inline-flex min-h-11 items-center text-red-700 hover:underline">Remover</button>
               </div>
             </li>
           ))}

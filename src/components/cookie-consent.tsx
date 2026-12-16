@@ -61,7 +61,7 @@ export function CookieConsent() {
       {consent?.analytics && <Analytics />}
       {open && (
         <div ref={region} tabIndex={-1} role="region" aria-label="Aviso de cookies"
-          className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-3xl rounded-2xl bg-ink p-5 text-paper shadow-2xl ring-1 ring-white/15 outline-none md:p-6">
+          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] max-h-[85vh] overflow-y-auto mx-auto max-w-3xl rounded-2xl bg-ink p-5 text-paper shadow-2xl ring-1 ring-white/15 outline-none md:p-6">
           <p className="font-semibold">Sua privacidade</p>
           <p className="mt-2 text-sm text-paper/80">
             Usamos cookies essenciais para o site funcionar. Com a sua permissão, também usamos cookies de estatística e de conteúdo de terceiros (como vídeos do YouTube).

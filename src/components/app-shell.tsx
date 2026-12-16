@@ -1,36 +1,52 @@
 "use client";
 import Link from "next/link";
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
+import { InstallApp } from "./install-app";
 import { signOut } from "@/app/(auth)/actions";
 import type { Workspace } from "@/lib/workspace";
 
 const nav = [
-  { href: "/app", label: "Dashboard", ready: true },
+  { href: "/app", label: "Início", ready: true },
   { href: "/app/imoveis", label: "Imóveis", ready: true },
   { href: "/app/leads", label: "Leads", ready: true },
+  { href: "/app/site", label: "Meu site", ready: true },
   { href: "/app/contatos", label: "Contatos", ready: false },
   { href: "/app/negociacoes", label: "Negociações", ready: false },
   { href: "/app/agenda", label: "Agenda", ready: false },
-  { href: "/app/site", label: "Meu site", ready: true },
   { href: "/app/relatorios", label: "Relatórios", ready: false },
   { href: "/app/assinatura", label: "Assinatura", ready: false },
 ];
+const tabs = ["/app", "/app/imoveis", "/app/leads", "/app/site"];
 
 const active = (path: string, href: string) => (href === "/app" ? path === "/app" : path === href || path.startsWith(href + "/"));
 
-function NavList() {
-  const path = usePathname();
+const icons: Record<string, React.ReactNode> = {
+  "/app": <path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10" />,
+  "/app/imoveis": <path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6" />,
+  "/app/leads": <path d="M4 5h16v11H9l-5 4V5Z" />,
+  "/app/site": <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.500 18.300 12 21c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3Z" />,
+  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3.2" />,
+};
+const Icon = ({ k }: { k: string }) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[k]}</svg>
+);
+
+function NavList({ path, badge }: { path: string; badge: number }) {
   return (
-    <ul className="space-y-1 text-sm">
+    <ul className="space-y-1 text-[15px]">
       {nav.map((n) => (
         <li key={n.href}>
           {n.ready ? (
             <Link href={n.href} aria-current={active(path, n.href) ? "page" : undefined}
-              className={`block rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-white/10 text-gold-light" : "text-paper/80 hover:bg-white/5 hover:text-paper"}`}>{n.label}</Link>
+              className={`flex min-h-11 items-center justify-between rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-white/10 text-gold-light" : "text-paper/80 hover:bg-white/5 hover:text-paper"}`}>
+              {n.label}
+              {n.href === "/app/leads" && badge > 0 && <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink">{badge}<span className="sr-only"> novos</span></span>}
+            </Link>
           ) : (
-            <span className="flex items-center justify-between rounded-lg px-3 py-2 text-paper/60" aria-disabled="true">
-              {n.label}<span className="text-[10px]">em breve</span>
+            <span className="flex min-h-11 items-center justify-between rounded-lg px-3 py-2 text-paper/60" aria-disabled="true">
+              {n.label}<span className="text-[11px]">em breve</span>
             </span>
           )}
         </li>
@@ -46,33 +62,74 @@ function Banner({ ws }: { ws: Workspace }) {
   return null;
 }
 
-export function AppShell({ ws, children }: { ws: Workspace; children: React.ReactNode }) {
+export function AppShell({ ws, newLeads = 0, children }: { ws: Workspace; newLeads?: number; children: React.ReactNode }) {
+  const path = usePathname();
+  const sheet = useRef<HTMLDialogElement>(null);
+  const inMore = !tabs.some((t) => active(path, t));
+
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
+      {/* menu lateral (computador) */}
       <aside className="hidden flex-col bg-ink p-6 text-paper lg:flex">
         <Logo height={44} />
-        <p className="mt-8 truncate text-xs text-paper/50">{ws.organization.name}</p>
-        <nav aria-label="Painel" className="mt-3 flex-1"><NavList /></nav>
+        <p className="mt-8 truncate text-xs text-paper/60">{ws.organization.name}</p>
+        <nav aria-label="Painel" className="mt-3 flex-1"><NavList path={path} badge={newLeads} /></nav>
+        <div className="mb-3"><InstallApp className="btn btn-ghost-light w-full !py-2.5" label="Instalar o app" /></div>
         <form action={signOut}>
-          <button type="submit" className="w-full rounded-lg px-3 py-2 text-left text-sm text-paper/70 hover:bg-white/5 hover:text-gold-light">Sair</button>
+          <button type="submit" className="min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm text-paper/80 hover:bg-white/5 hover:text-gold-light">Sair</button>
         </form>
       </aside>
+
       <div className="flex min-w-0 flex-col">
-        <header className="flex items-center justify-between bg-ink px-6 py-3 lg:hidden">
-          <Logo height={36} />
-          <details className="relative">
-            <summary className="btn btn-ghost-light cursor-pointer list-none px-4 py-2">Menu</summary>
-            <div className="absolute right-0 z-20 mt-3 w-64 rounded-2xl bg-ink p-4 text-paper shadow-2xl">
-              <nav aria-label="Painel (móvel)"><NavList /></nav>
-              <form action={signOut} className="mt-3 border-t border-white/10 pt-3">
-                <button type="submit" className="w-full rounded-lg px-3 py-2 text-left text-sm text-paper/70 hover:bg-white/5">Sair</button>
-              </form>
-            </div>
-          </details>
+        {/* topo (celular) */}
+        <header className="sticky top-0 z-30 flex items-center justify-between bg-ink px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] lg:hidden">
+          <Link href="/app" aria-label="Início"><Logo height={34} /></Link>
+          <p className="max-w-[55%] truncate text-sm text-paper/80">{ws.fullName.split(" ")[0]}</p>
         </header>
         <Banner ws={ws} />
-        <main id="conteudo" className="flex-1 px-6 py-10 md:px-10">{children}</main>
+        <main id="conteudo" className="flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 md:px-10 md:py-10 lg:pb-10">{children}</main>
       </div>
+
+      {/* barra de abas (celular) */}
+      <nav aria-label="Painel" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink pb-[env(safe-area-inset-bottom)] lg:hidden">
+        <ul className="mx-auto grid max-w-lg grid-cols-5">
+          {tabs.map((href) => {
+            const item = nav.find((n) => n.href === href)!;
+            const on = active(path, href);
+            return (
+              <li key={href}>
+                <Link href={href} aria-current={on ? "page" : undefined}
+                  className={`relative flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${on ? "text-gold-light" : "text-paper/75"}`}>
+                  <Icon k={href} />
+                  {item.label}
+                  {href === "/app/leads" && newLeads > 0 && <span className="absolute right-[22%] top-1.5 min-w-[1.25rem] rounded-full bg-gold px-1 text-center text-[11px] font-bold leading-5 text-ink">{newLeads}<span className="sr-only"> novos</span></span>}
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button type="button" onClick={() => sheet.current?.showModal()} aria-haspopup="dialog"
+              className={`flex min-h-[3.75rem] w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${inMore ? "text-gold-light" : "text-paper/75"}`}>
+              <Icon k="more" />Mais
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      {/* folha "Mais" (celular) */}
+      <dialog ref={sheet} aria-label="Mais opções" onClick={(e) => { if (e.target === sheet.current) sheet.current?.close(); }}
+        className="m-0 mb-0 mt-auto w-full max-w-none rounded-t-3xl bg-ink p-0 text-paper backdrop:bg-black/60 lg:hidden">
+        <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) sheet.current?.close(); }}>
+          <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-white/25" aria-hidden="true" />
+          <p className="mb-2 truncate text-xs text-paper/60">{ws.organization.name}</p>
+          <NavList path={path} badge={newLeads} />
+          <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+            <InstallApp className="btn btn-gold w-full" label="Instalar o app no celular" />
+            <form action={signOut}><button type="submit" className="btn btn-ghost-light w-full">Sair</button></form>
+            <button type="button" onClick={() => sheet.current?.close()} className="min-h-11 w-full text-sm text-paper/75">Fechar</button>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

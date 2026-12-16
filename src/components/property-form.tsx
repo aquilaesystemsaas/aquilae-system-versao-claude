@@ -94,18 +94,18 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
       <div>
-        <ol className="mb-8 flex flex-wrap gap-2" aria-label="Etapas do cadastro">
+        <ol className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mb-8 sm:flex-wrap sm:px-0" aria-label="Etapas do cadastro">
           {steps.map((s, i) => (
-            <li key={s}>
+            <li key={s} className="shrink-0">
               <button type="button" onClick={() => goTo(i)} aria-current={i === step ? "step" : undefined}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${i === step ? "bg-ink text-paper" : "bg-white text-muted ring-1 ring-line hover:text-ink"}`}>
+                className={`min-h-11 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${i === step ? "bg-ink text-paper" : "bg-white text-muted ring-1 ring-line hover:text-ink"}`}>
                 {i + 1}. {s}
               </button>
             </li>
           ))}
         </ol>
 
-        <div className="space-y-6 rounded-2xl border border-line bg-white p-6 md:p-8">
+        <div className="space-y-6 rounded-2xl border border-line bg-white p-4 sm:p-6 md:p-8">
           {step === 0 && (
             <>
               <Field id="title" label="Título do anúncio" hint="Ex.: Apartamento 3 quartos com varanda gourmet no Centro">
@@ -222,14 +222,14 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
 
         {msg && <p role={msg.ok ? "status" : "alert"} className={`mt-4 rounded-xl px-4 py-3 text-sm ${msg.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}>{msg.text}</p>}
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          {step > 0 && <button type="button" className="btn btn-ghost-dark" onClick={() => goTo(step - 1)}>Voltar</button>}
-          {step < 4 && <button type="button" className="btn btn-dark" onClick={() => goTo(step + 1)}>Próximo</button>}
-          <button type="button" className="btn btn-ghost-dark" disabled={pending} onClick={() => save()}>{pending ? "Salvando..." : "Salvar"}</button>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+          {step > 0 && <button type="button" className="btn btn-ghost-dark w-full sm:w-auto" onClick={() => goTo(step - 1)}>Voltar</button>}
+          {step < 4 && <button type="button" className="btn btn-dark w-full sm:w-auto" onClick={() => goTo(step + 1)}>Próximo</button>}
+          <button type="button" className="btn btn-ghost-dark w-full sm:w-auto" disabled={pending} onClick={() => save()}>{pending ? "Salvando..." : "Salvar"}</button>
           {step === 4 && status !== "published" && (
-            <button type="button" className="btn btn-gold sm:ml-auto" disabled={pending || blockers.length > 0} onClick={publish}>Salvar e publicar</button>
+            <button type="button" className="btn btn-gold w-full sm:ml-auto sm:w-auto" disabled={pending || blockers.length > 0} onClick={publish}>Salvar e publicar</button>
           )}
-          {step === 4 && status === "published" && <button type="button" className="btn btn-gold sm:ml-auto" disabled={pending} onClick={() => save(() => router.push("/app/imoveis"))}>Salvar e voltar</button>}
+          {step === 4 && status === "published" && <button type="button" className="btn btn-gold w-full sm:ml-auto sm:w-auto" disabled={pending} onClick={() => save(() => router.push("/app/imoveis"))}>Salvar e voltar</button>}
         </div>
         {step === 4 && status !== "published" && blockers.length > 0 && <p className="mt-3 text-sm text-muted">Para publicar, falta: {blockers.join(", ")}.</p>}
       </div>

@@ -53,10 +53,10 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
         <input id="q" name="q" defaultValue={sp.q} placeholder="Buscar por título, código, bairro ou cidade" className="field max-w-md" />
         <button className="btn btn-dark">Buscar</button>
       </form>
-      <nav className="mb-8 flex flex-wrap gap-2" aria-label="Filtrar por situação">
+      <nav className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filtrar por situação">
         {tabs.map(([k, l]) => (
           <Link key={k} href={k ? `/app/imoveis?status=${k}` : "/app/imoveis"}
-            className={`rounded-full px-4 py-1.5 text-sm ${(sp.status ?? "") === k ? "bg-ink text-paper" : "bg-white ring-1 ring-line hover:ring-gold"}`}>{l}</Link>
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm ${(sp.status ?? "") === k ? "bg-ink text-paper" : "bg-white ring-1 ring-line hover:ring-gold"}`}>{l}</Link>
         ))}
       </nav>
 

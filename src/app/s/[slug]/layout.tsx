@@ -41,10 +41,10 @@ export default async function SiteLayout({ children, params }: { children: React
               <img src={logo} alt={`${site.agency_name || name} — início`} className="h-10 w-auto" />
             ) : <span className="font-display text-xl font-semibold">{site.agency_name || name}</span>}
           </Link>
-          <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
+          <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px]">
             <Link href={base || "/"} className="hover:underline">Início</Link>
             <Link href={`${base}/imoveis`} className="hover:underline">Imóveis</Link>
-            <Link href={`${base}/#sobre`} className="hover:underline">Sobre</Link>
+            <Link href={`${base}/#sobre`} className="hidden hover:underline sm:inline">Sobre</Link>
             <Link href={`${base}/#contato`} className="hover:underline">Contato</Link>
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[var(--sa)] px-5 py-2 font-semibold text-[var(--sa-fg)]">WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>}
           </nav>

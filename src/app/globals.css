@@ -8,7 +8,10 @@
   --paper: #fcfbf8;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
+button, a, summary, label, select { touch-action: manipulation; }
+@media (max-width: 640px) { .field { font-size: 16px !important; } }
 body { font-size: 16px; line-height: 1.6; background: var(--paper); color: #171816; font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }

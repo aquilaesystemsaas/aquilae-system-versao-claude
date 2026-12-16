@@ -119,14 +119,14 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
         <button type="button" disabled={pending} onClick={() => toggle(!published)} className={`btn ${published ? "btn-ghost-dark" : "btn-gold"}`}>{published ? "Tirar do ar" : "Salvar e publicar"}</button>
       </div>
 
-      <fieldset className="space-y-5 rounded-2xl border border-line bg-white p-6">
+      <fieldset className="min-w-0 space-y-5 rounded-2xl border border-line bg-white p-4 sm:p-6">
         <legend className="px-2 font-display text-xl">Endereço do site</legend>
         <Field id="slug" label="Nome no endereço" hint="Letras minúsculas, números e hífen. Mais tarde você poderá usar seu próprio domínio.">
           <input {...bind("slug")} maxLength={40} className="field" />
         </Field>
       </fieldset>
 
-      <fieldset className="space-y-5 rounded-2xl border border-line bg-white p-6">
+      <fieldset className="min-w-0 space-y-5 rounded-2xl border border-line bg-white p-4 sm:p-6">
         <legend className="px-2 font-display text-xl">Identificação</legend>
         <div className="grid gap-5 md:grid-cols-2">
           <Field id="broker_name" label="Seu nome"><input {...bind("broker_name")} className="field" /></Field>
@@ -137,7 +137,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
         <Field id="about" label="Sobre você"><textarea {...bind("about")} rows={5} maxLength={3000} className="field" /></Field>
       </fieldset>
 
-      <fieldset className="space-y-5 rounded-2xl border border-line bg-white p-6">
+      <fieldset className="min-w-0 space-y-5 rounded-2xl border border-line bg-white p-4 sm:p-6">
         <legend className="px-2 font-display text-xl">Contato</legend>
         <div className="grid gap-5 md:grid-cols-2">
           <Field id="whatsapp" label="WhatsApp" hint="Com DDD. Cria o botão de conversa no site."><input {...bind("whatsapp")} type="tel" className="field" placeholder="(11) 91234-5678" /></Field>
@@ -148,7 +148,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
         <Field id="whatsapp_message" label="Mensagem inicial do WhatsApp" hint="Texto que já vem escrito quando o cliente clica no botão."><input {...bind("whatsapp_message")} maxLength={300} className="field" placeholder="Olá! Vim pelo seu site e gostaria de mais informações." /></Field>
       </fieldset>
 
-      <fieldset className="space-y-5 rounded-2xl border border-line bg-white p-6">
+      <fieldset className="min-w-0 space-y-5 rounded-2xl border border-line bg-white p-4 sm:p-6">
         <legend className="px-2 font-display text-xl">Layout da página inicial</legend>
         <div role="radiogroup" aria-label="Layout do site" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(Object.keys(layoutInfo) as LayoutKey[]).map((k) => {
@@ -178,8 +178,8 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="min-w-0 flex-1 font-medium">{blockLabels[b.type]}</span>
                     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={b.visible} onChange={(e) => patchBlock(i, { visible: e.target.checked })} className="h-4 w-4 accent-[#B58B43]" />Mostrar</label>
-                    <button type="button" onClick={() => moveBlock(i, -1)} disabled={i === 0} aria-label={`Mover ${blockLabels[b.type]} para cima`} className="rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↑</button>
-                    <button type="button" onClick={() => moveBlock(i, 1)} disabled={i === v.blocks.length - 1} aria-label={`Mover ${blockLabels[b.type]} para baixo`} className="rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↓</button>
+                    <button type="button" onClick={() => moveBlock(i, -1)} disabled={i === 0} aria-label={`Mover ${blockLabels[b.type]} para cima`} className="min-h-11 min-w-11 rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↑</button>
+                    <button type="button" onClick={() => moveBlock(i, 1)} disabled={i === v.blocks.length - 1} aria-label={`Mover ${blockLabels[b.type]} para baixo`} className="min-h-11 min-w-11 rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↓</button>
                     <button type="button" onClick={() => removeBlock(i)} className="text-sm text-red-700 underline">Remover<span className="sr-only"> {blockLabels[b.type]}</span></button>
                   </div>
                   <BlockOptions b={b} onChange={(p) => patchBlock(i, p)} />
@@ -197,7 +197,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
         )}
       </fieldset>
 
-      <fieldset className="space-y-5 rounded-2xl border border-line bg-white p-6">
+      <fieldset className="min-w-0 space-y-5 rounded-2xl border border-line bg-white p-4 sm:p-6">
         <legend className="px-2 font-display text-xl">Aparência</legend>
         <div role="radiogroup" aria-label="Tema de cores" className="grid gap-3 sm:grid-cols-3">
           {(Object.keys(themes) as ThemeKey[]).map((k) => {
