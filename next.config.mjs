@@ -3,12 +3,12 @@ const supabaseHost = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/^http
 
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: https://${supabaseHost || "*.supabase.co"}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://${supabaseHost || "*.supabase.co"} wss://${supabaseHost || "*.supabase.co"} https://viacep.com.br${isDev ? " ws:" : ""}`,
-  "frame-src https://www.youtube-nocookie.com",
+  `connect-src 'self' https://${supabaseHost || "*.supabase.co"} wss://${supabaseHost || "*.supabase.co"} https://viacep.com.br https://challenges.cloudflare.com${isDev ? " ws:" : ""}`,
+  "frame-src https://www.youtube-nocookie.com https://www.openstreetmap.org https://challenges.cloudflare.com",
   "media-src 'self' blob: https://" + (supabaseHost || "*.supabase.co"),
   "object-src 'none'",
   "base-uri 'self'",

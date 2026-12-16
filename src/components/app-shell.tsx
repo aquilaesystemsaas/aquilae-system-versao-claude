@@ -8,11 +8,11 @@ import type { Workspace } from "@/lib/workspace";
 const nav = [
   { href: "/app", label: "Dashboard", ready: true },
   { href: "/app/imoveis", label: "Imóveis", ready: true },
-  { href: "/app/leads", label: "Leads", ready: false },
+  { href: "/app/leads", label: "Leads", ready: true },
   { href: "/app/contatos", label: "Contatos", ready: false },
   { href: "/app/negociacoes", label: "Negociações", ready: false },
   { href: "/app/agenda", label: "Agenda", ready: false },
-  { href: "/app/site", label: "Meu site", ready: false },
+  { href: "/app/site", label: "Meu site", ready: true },
   { href: "/app/relatorios", label: "Relatórios", ready: false },
   { href: "/app/assinatura", label: "Assinatura", ready: false },
 ];

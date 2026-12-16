@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
+import { geocode } from "@/lib/geocode";
 import { parseNumber, publishBlockers, slugify, youtubeId, type PropertyInput } from "@/lib/properties";
 
 type Result = { ok: true; id: string } | { ok: false; error: string };
@@ -56,6 +57,17 @@ export async function saveProperty(id: string | null, input: PropertyInput): Pro
   };
 
   let propertyId = id;
+  const addrKey = (r: { street: string | null; number: string | null; neighborhood: string | null; city: string | null; state: string | null }) =>
+    [r.street, r.number, r.neighborhood, r.city, r.state].join("|");
+  let coords: { latitude: number; longitude: number } | null = null;
+  if (propertyId) {
+    const { data: prev } = await supabase.from("properties").select("street, number, neighborhood, city, state, latitude").eq("id", propertyId).maybeSingle();
+    if (prev && (prev.latitude == null || addrKey(prev as never) !== addrKey(row as never))) coords = await geocode(row);
+  } else {
+    coords = await geocode(row);
+  }
+  if (coords) Object.assign(row, coords);
+
   if (propertyId) {
     const { error } = await supabase.from("properties").update(row).eq("id", propertyId);
     if (error) return { ok: false, error: "Não foi possível salvar o imóvel. Tente novamente." };

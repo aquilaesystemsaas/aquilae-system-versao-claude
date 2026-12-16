@@ -33,3 +33,11 @@ Checklist vivo. Os textos legais são um ponto de partida sólido, **mas precisa
 6. **Exclusão/exportação de conta** pelo painel: por enquanto via formulário de solicitação; automatizar depois.
 7. **Next.js 16**: 3 avisos restantes do `npm audit` só se resolvem na versão 16 (migração maior, feita em marco próprio).
 8. **Termos para os visitantes dos sites dos corretores**: cada site público terá política de privacidade própria do corretor (modelo gerado), no Marco 3.
+
+## Marco 3 — site público
+- Endereços de imóvel e coordenadas precisas só saem na API pública quando o corretor marca "mostrar endereço exato" (visão `public_properties`); a tabela base não é mais legível por visitantes.
+- Imóvel só aparece no site público se estiver publicado **e** com a declaração de direito de uso das imagens.
+- Formulário do site: consentimento obrigatório com versão, campo isca, tempo mínimo e Cloudflare Turnstile (ative definindo `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` na Vercel).
+- Mapa (OpenStreetMap) e vídeo (YouTube) só carregam com consentimento ou clique.
+- Cada site tem política de privacidade própria (controlador = corretor). **Revisar o texto-modelo com advogado.**
+- Subdomínios/domínios próprios: defina `NEXT_PUBLIC_ROOT_DOMAIN` quando comprar o domínio; o middleware já responde por subdomínio e por domínios cadastrados em `site_domains`.
