@@ -3,14 +3,17 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { completeness, imageUrl, propertyTypes, purposes, statuses } from "@/lib/properties";
 import { formatBRL } from "@/lib/utils";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata = { title: "Imóveis" };
 export const dynamic = "force-dynamic";
 
 export default async function PropertiesPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
   const sp = await searchParams;
-  await getWorkspace();
+  const ws = await getWorkspace();
   const supabase = await createClient();
+  const { data: site } = await supabase.from("sites").select("slug, is_published").eq("organization_id", ws.organization.id).maybeSingle();
+  const siteBase = site ? `${getSiteUrl()}/s/${site.slug}` : null;
 
   let query = supabase
     .from("properties")
@@ -34,6 +37,14 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
           <p className="mt-1 text-muted">Cadastre e gerencie os imóveis que aparecem no seu site.</p>
         </div>
         <Link href="/app/imoveis/novo" className="btn btn-gold">+ Novo imóvel</Link>
+      </div>
+
+      <div className="mb-6 rounded-2xl bg-white p-5 text-sm ring-1 ring-line">
+        <p className="font-semibold">Como o imóvel vai para o seu site</p>
+        <p className="mt-1 text-muted">Você não precisa colocar nada no site à mão: ele mostra automaticamente os imóveis com a situação <strong className="text-ink">Publicado</strong>. Cadastre aqui, marque a declaração de direito de uso das fotos e clique em <strong className="text-ink">Salvar e publicar</strong>.
+          {site && !site.is_published && <> Seu site ainda não está no ar: <Link href="/app/site" className="font-medium underline">publique em Meu site</Link>.</>}
+          {site?.is_published && siteBase && <> Seu site: <a href={siteBase} target="_blank" rel="noopener noreferrer" className="font-medium underline">{siteBase}<span className="sr-only"> (nova aba)</span></a></>}
+        </p>
       </div>
 
       <form className="mb-4 flex gap-3" role="search">
@@ -65,6 +76,8 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
           const cover = imgs[0];
           const st = statuses[p.status as string];
           const { score } = completeness({ ...p, photos: imgs.length, features: (p.property_features ?? []).length });
+          const live = p.status === "published" && !!p.images_rights_confirmed_at && !!site?.is_published;
+          const why = p.status !== "published" ? null : !p.images_rights_confirmed_at ? "Falta a declaração de direito de uso das imagens" : !site?.is_published ? "Seu site ainda não está publicado" : null;
           const price = p.purpose === "rent" ? p.rent_price : (p.sale_price ?? p.rent_price);
           return (
             <li key={p.id}>
@@ -91,6 +104,14 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
                   </div>
                 </div>
               </Link>
+              {p.status === "published" && (
+                <p className="mt-2 px-1 text-sm">
+                  {live && siteBase
+                    ? <a href={`${siteBase}/imovel/${p.slug}`} target="_blank" rel="noopener noreferrer" className="font-medium text-emerald-800 underline">No ar no seu site · Ver<span className="sr-only"> (nova aba)</span></a>
+                    : <span className="text-amber-800">Ainda não aparece no site: {why}.</span>}
+                </p>
+              )}
+              {p.status !== "published" && p.status !== "archived" && <p className="mt-2 px-1 text-sm text-muted">Não aparece no site. Publique para exibir.</p>}
             </li>
           );
         })}
