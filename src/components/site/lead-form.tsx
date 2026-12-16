@@ -45,7 +45,7 @@ export function LeadForm({ slug, base, propertyId, propertyCode, title = "Fale c
       </div>
 
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-[var(--sp)]" />
+        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-[var(--st)]" />
         <span>Concordo em ser contatado(a) sobre este assunto e que meus dados sejam tratados conforme a <Link href={`${base}/politica-de-privacidade`} className="font-medium underline" target="_blank">política de privacidade</Link>.</span>
       </label>
       <Turnstile />
@@ -53,7 +53,7 @@ export function LeadForm({ slug, base, propertyId, propertyCode, title = "Fale c
         {state?.error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{state.error}</p>}
         {state?.message && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">{state.message}</p>}
       </div>
-      <button type="submit" disabled={pending} className="w-full rounded-full bg-[var(--sp)] px-6 py-3.5 font-semibold text-white disabled:opacity-60">{pending ? "Enviando..." : "Enviar mensagem"}</button>
+      <button type="submit" disabled={pending} className="w-full rounded-full bg-[var(--sa)] text-[var(--sa-fg)] px-6 py-3.5 font-semibold  disabled:opacity-60">{pending ? "Enviando..." : "Enviar mensagem"}</button>
     </form>
   );
 }

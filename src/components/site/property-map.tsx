@@ -19,7 +19,7 @@ export function PropertyMap({ lat, lon, exact, label }: { lat: number; lon: numb
         <div className="flex h-72 flex-col items-center justify-center gap-3 rounded-xl bg-stone-100 p-6 text-center">
           <p className="max-w-md text-sm text-stone-800">O mapa é fornecido pelo OpenStreetMap. Ao carregá-lo, o serviço pode coletar dados sobre você.</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={() => setLoaded(true)} className="rounded-full bg-[var(--sp)] px-5 py-2.5 text-sm font-semibold text-white">Carregar mapa</button>
+            <button type="button" onClick={() => setLoaded(true)} className="rounded-full bg-[var(--sa)] text-[var(--sa-fg)] px-5 py-2.5 text-sm font-semibold">Carregar mapa</button>
             <button type="button" onClick={() => saveConsent({ analytics: consent?.analytics ?? false, embeds: true })} className="rounded-full px-5 py-2.5 text-sm font-semibold ring-1 ring-stone-400">Permitir sempre</button>
           </div>
         </div>

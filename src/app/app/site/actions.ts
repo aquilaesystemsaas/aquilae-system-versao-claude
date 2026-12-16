@@ -3,10 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
-import { themes } from "@/lib/site";
+import { themes } from "@/lib/site-shared";
+import { HEX } from "@/lib/color";
 
 export type SiteInput = {
-  slug: string; theme_preset: string; broker_name: string; agency_name: string; creci: string; tagline: string; about: string;
+  slug: string; theme_preset: string; theme_primary: string; theme_accent: string; broker_name: string; agency_name: string; creci: string; tagline: string; about: string;
   whatsapp: string; whatsapp_message: string; contact_phone: string; contact_email: string; address: string;
   logo_path: string; broker_photo_path: string; hero_image_path: string;
 };
@@ -18,7 +19,8 @@ export async function saveSite(siteId: string, input: SiteInput): Promise<{ ok: 
   const supabase = await createClient();
   const slug = input.slug.trim().toLowerCase();
   if (!SLUG.test(slug)) return { ok: false, error: "O endereço deve ter de 3 a 40 letras minúsculas, números ou hífen." };
-  if (!(input.theme_preset in themes)) return { ok: false, error: "Escolha um tema válido." };
+  if (input.theme_preset !== "custom" && !(input.theme_preset in themes)) return { ok: false, error: "Escolha um tema válido." };
+  if (input.theme_preset === "custom" && !(HEX.test(input.theme_primary) && HEX.test(input.theme_accent))) return { ok: false, error: "Cor personalizada inválida." };
   if (input.contact_email && !/^\S+@\S+\.\S+$/.test(input.contact_email)) return { ok: false, error: "E-mail de contato inválido." };
   for (const k of ["logo_path", "broker_photo_path", "hero_image_path"] as const) {
     if (input[k] && !input[k].startsWith(`${ws.organization.id}/`)) return { ok: false, error: "Imagem inválida." };
@@ -34,7 +36,7 @@ export async function saveSite(siteId: string, input: SiteInput): Promise<{ ok: 
   const t = (v: string, max: number) => v.trim().slice(0, max) || null;
   const { error } = await supabase.from("sites").update({
     slug,
-    theme: { ...(current.theme as object), preset: input.theme_preset },
+    theme: { ...(current.theme as object), preset: input.theme_preset, ...(input.theme_preset === "custom" ? { primary: input.theme_primary.toUpperCase(), accent: input.theme_accent.toUpperCase() } : {}) },
     broker_name: t(input.broker_name, 120),
     agency_name: t(input.agency_name, 120),
     creci: t(input.creci, 30),

@@ -29,7 +29,7 @@ export function SearchForm({ action, values = {} }: { action: string; values?: R
           {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}+</option>)}
         </select>
       </div>
-      <div className="flex items-end"><button type="submit" className="w-full rounded-full bg-[var(--sp)] px-7 py-3 font-semibold text-white md:w-auto">Buscar</button></div>
+      <div className="flex items-end"><button type="submit" className="w-full rounded-full bg-[var(--sa)] text-[var(--sa-fg)] px-7 py-3 font-semibold  md:w-auto">Buscar</button></div>
     </form>
   );
 }

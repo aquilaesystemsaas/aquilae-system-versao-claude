@@ -126,7 +126,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
           <div className="rounded-2xl border border-black/10 bg-white p-6 shadow-sm">
             <p className="text-sm text-stone-700">{purposes[p.purpose]}</p>
             <p className="mt-1 font-display text-3xl font-semibold" style={{ color: t.accentText }}>{priceLabel(p)}</p>
-            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-5 block rounded-full bg-[var(--sa)] px-6 py-3.5 text-center font-semibold text-stone-950">Conversar no WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>}
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-5 block rounded-full bg-[var(--sa)] px-6 py-3.5 text-center font-semibold text-[var(--sa-fg)]">Conversar no WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>}
           </div>
           <LeadForm slug={slug} base={base} propertyId={p.id} propertyCode={p.code} title="Quero saber mais" />
         </aside>

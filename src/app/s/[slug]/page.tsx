@@ -44,14 +44,14 @@ export default async function SiteHome({ params }: { params: Promise<{ slug: str
 
   return (
     <>
-      <section className="relative bg-[var(--sp)] text-white">
+      <section className="relative bg-[var(--sp)] text-[var(--sp-fg)]">
         {hero && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />
         )}
         <div className="relative mx-auto max-w-6xl px-6 py-20 md:py-28">
           <h1 className="max-w-3xl font-display text-4xl font-semibold leading-tight md:text-6xl">{site.tagline || "Encontre o imóvel certo para você"}</h1>
-          <p className="mt-4 max-w-xl text-lg text-white/90">{name}{site.creci ? ` · CRECI ${site.creci}` : ""}</p>
+          <p className="mt-4 max-w-xl text-lg">{name}{site.creci ? ` · CRECI ${site.creci}` : ""}</p>
           <div className="mt-10"><SearchForm action={`${base}/imoveis`} /></div>
         </div>
       </section>

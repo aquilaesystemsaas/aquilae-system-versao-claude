@@ -1,3 +1,5 @@
+import { HEX, readableOnWhite, textOn } from "./color";
+
 export const themes = {
   ouro: { label: "Ouro e preto", primary: "#0C0D0E", accent: "#B58B43", accentText: "#8A6420" },
   azul: { label: "Azul clássico", primary: "#0B3D91", accent: "#F5A524", accentText: "#0B3D91" },
@@ -17,8 +19,17 @@ export type Site = {
 };
 
 export function themeOf(site: Pick<Site, "theme">) {
-  const key = (site.theme?.preset as ThemeKey) in themes ? (site.theme!.preset as ThemeKey) : "ouro";
-  return { key, ...themes[key] };
+  const th = site.theme ?? {};
+  let primary: string, accent: string, accentText: string, key: string;
+  if (th.preset === "custom" && HEX.test(th.primary ?? "") && HEX.test(th.accent ?? "")) {
+    key = "custom"; primary = th.primary.toUpperCase(); accent = th.accent.toUpperCase();
+    accentText = readableOnWhite(accent === primary ? primary : accent);
+  } else {
+    const k = (th.preset as ThemeKey) in themes ? (th.preset as ThemeKey) : "ouro";
+    key = k; ({ primary, accent, accentText } = themes[k]);
+  }
+  // textos sobre cada cor escolhidos automaticamente para garantir contraste
+  return { key, primary, accent, accentText, primaryText: textOn(primary), accentOn: textOn(accent) };
 }
 
 export const siteAssetUrl = (path: string | null | undefined) =>
