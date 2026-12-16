@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/image";
 import { saveSite, setSitePublished, type SiteInput } from "@/app/app/site/actions";
-import { siteAssetUrl, themes, type Site, type ThemeKey } from "@/lib/site";
+import { siteAssetUrl, themes, type Site, type ThemeKey } from "@/lib/site-shared";
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
   return (

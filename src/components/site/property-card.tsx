@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatBRL } from "@/lib/utils";
 import { propertyTypes, purposes } from "@/lib/properties";
-import { propertyImageUrl, type PublicProperty } from "@/lib/site";
+import { propertyImageUrl, type PublicProperty } from "@/lib/site-shared";
 
 export function priceLabel(p: Pick<PublicProperty, "purpose" | "sale_price" | "rent_price">) {
   const parts: string[] = [];
