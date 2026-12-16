@@ -5,11 +5,13 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { themes } from "@/lib/site-shared";
 import { HEX } from "@/lib/color";
+import { sanitizeBlocks, type Block, type HeaderStyle, type LayoutKey } from "@/lib/site-layouts";
 
 export type SiteInput = {
   slug: string; theme_preset: string; theme_primary: string; theme_accent: string; broker_name: string; agency_name: string; creci: string; tagline: string; about: string;
   whatsapp: string; whatsapp_message: string; contact_phone: string; contact_email: string; address: string;
   logo_path: string; broker_photo_path: string; hero_image_path: string;
+  layout: LayoutKey; header: HeaderStyle; blocks: Block[];
 };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
@@ -26,7 +28,11 @@ export async function saveSite(siteId: string, input: SiteInput): Promise<{ ok: 
     if (input[k] && !input[k].startsWith(`${ws.organization.id}/`)) return { ok: false, error: "Imagem inválida." };
   }
 
-  const { data: current } = await supabase.from("sites").select("slug, theme").eq("id", siteId).maybeSingle();
+  if (!["classico", "moderno", "vitrine", "livre"].includes(input.layout)) return { ok: false, error: "Escolha um layout válido." };
+  const blocks = sanitizeBlocks(input.blocks);
+  if (input.layout === "livre" && !blocks.some((b) => b.visible)) return { ok: false, error: "No layout Livre, deixe ao menos um bloco visível." };
+
+  const { data: current } = await supabase.from("sites").select("slug, theme, settings").eq("id", siteId).maybeSingle();
   if (!current) return { ok: false, error: "Site não encontrado." };
   if (current.slug !== slug) {
     const { data: free } = await supabase.rpc("is_slug_available", { p_slug: slug });
@@ -47,6 +53,7 @@ export async function saveSite(siteId: string, input: SiteInput): Promise<{ ok: 
     contact_phone: t(input.contact_phone, 30),
     contact_email: t(input.contact_email, 254),
     address: t(input.address, 250),
+    settings: { ...((current.settings as object) ?? {}), layout: input.layout, header: input.header === "light" ? "light" : "bar", blocks: input.layout === "livre" ? blocks : [] },
     logo_path: input.logo_path || null,
     broker_photo_path: input.broker_photo_path || null,
     hero_image_path: input.hero_image_path || null,

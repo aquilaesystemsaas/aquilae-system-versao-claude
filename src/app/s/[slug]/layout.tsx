@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { layoutOf } from "@/lib/site-layouts";
 import { getPublicSite, siteAssetUrl, siteBase, themeOf, whatsappLink } from "@/lib/site";
 import { getSiteUrl } from "@/lib/site-url";
 import { CookieSettingsButton } from "@/components/cookie-consent";
@@ -13,6 +14,8 @@ export default async function SiteLayout({ children, params }: { children: React
   if (!site) notFound();
   const base = await siteBase(slug);
   const t = themeOf(site);
+  const { header } = layoutOf(site.settings);
+  const light = header === "light";
   const wa = whatsappLink(site);
   const name = site.broker_name || site.title;
   const logo = siteAssetUrl(site.logo_path);
@@ -30,7 +33,7 @@ export default async function SiteLayout({ children, params }: { children: React
   return (
     <div style={style} className="min-h-screen bg-white text-stone-900">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <header className="bg-[var(--sp)] text-[var(--sp-fg)]">
+      <header className={light ? "border-b border-black/10 bg-white text-stone-900" : "bg-[var(--sp)] text-[var(--sp-fg)]"}>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <Link href={base || "/"} className="flex items-center gap-3">
             {logo ? (

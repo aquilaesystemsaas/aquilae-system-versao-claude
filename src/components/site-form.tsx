@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/image";
 import { ColorPicker } from "./color-picker";
 import { HEX } from "@/lib/color";
+import { layoutInfo, layoutOf, blockLabels, newBlock, type Block, type BlockType, type LayoutKey } from "@/lib/site-layouts";
 import { saveSite, setSitePublished, type SiteInput } from "@/app/app/site/actions";
 import { siteAssetUrl, themes, type Site, type ThemeKey } from "@/lib/site-shared";
 
@@ -63,14 +64,31 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
     broker_name: site.broker_name ?? "", agency_name: site.agency_name ?? "", creci: site.creci ?? "", tagline: site.tagline ?? "", about: site.about ?? "",
     whatsapp: site.whatsapp ?? "", whatsapp_message: site.whatsapp_message ?? "", contact_phone: site.contact_phone ?? "", contact_email: site.contact_email ?? "", address: site.address ?? "",
     theme_primary: HEX.test(site.theme?.primary ?? "") ? site.theme!.primary : "#0C0D0E", theme_accent: HEX.test(site.theme?.accent ?? "") ? site.theme!.accent : "#B58B43",
+    ...(() => { const l = layoutOf(site.settings); return { layout: l.layout, header: l.header, blocks: l.blocks }; })(),
     logo_path: site.logo_path ?? "", broker_photo_path: site.broker_photo_path ?? "", hero_image_path: site.hero_image_path ?? "",
   });
   const [published, setPublished] = useState(site.is_published);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const set = <K extends keyof SiteInput>(k: K, val: SiteInput[K]) => setV((p) => ({ ...p, [k]: val }));
-  const bind = (k: keyof SiteInput) => ({ id: k, value: v[k], onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k, e.target.value as never) });
+  const bind = (k: Exclude<keyof SiteInput, "blocks">) => ({ id: k, value: v[k] as string, onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k, e.target.value as never) });
   const publicUrl = `${siteUrl}/s/${v.slug}`;
+
+  function chooseLayout(k: LayoutKey) {
+    // ao escolher "Livre" pela primeira vez, parte do layout que estava ativo
+    setV((p) => {
+      if (k !== "livre") return { ...p, layout: k };
+      const cur = layoutOf({ layout: p.layout, header: p.header, blocks: p.blocks });
+      return { ...p, layout: "livre", header: cur.header, blocks: cur.blocks.map((b) => ({ ...b })) };
+    });
+  }
+  const patchBlock = (i: number, patch: Partial<Block>) => setV((p) => ({ ...p, blocks: p.blocks.map((b, k) => (k === i ? { ...b, ...patch } : b)) }));
+  const moveBlock = (i: number, d: -1 | 1) => setV((p) => {
+    const l = [...p.blocks]; const j = i + d; if (j < 0 || j >= l.length) return p;
+    [l[i], l[j]] = [l[j], l[i]]; return { ...p, blocks: l };
+  });
+  const removeBlock = (i: number) => setV((p) => ({ ...p, blocks: p.blocks.filter((_, k) => k !== i) }));
+  const addBlock = (t: BlockType) => setV((p) => ({ ...p, blocks: [...p.blocks, newBlock(t)] }));
 
   function save(then?: () => void) {
     setMsg(null);
@@ -131,6 +149,55 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
       </fieldset>
 
       <fieldset className="space-y-5 rounded-2xl border border-line bg-white p-6">
+        <legend className="px-2 font-display text-xl">Layout da página inicial</legend>
+        <div role="radiogroup" aria-label="Layout do site" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {(Object.keys(layoutInfo) as LayoutKey[]).map((k) => {
+            const on = v.layout === k;
+            return (
+              <button key={k} type="button" role="radio" aria-checked={on} onClick={() => chooseLayout(k)}
+                className={`space-y-2 rounded-xl p-3 text-left ring-2 transition-colors ${on ? "ring-ink" : "ring-line hover:ring-gold"}`}>
+                <LayoutThumb kind={k} />
+                <span className="block text-sm font-semibold">{layoutInfo[k].label}</span>
+                <span className="block text-xs text-muted">{layoutInfo[k].desc}</span>
+              </button>
+            );
+          })}
+        </div>
+        {v.layout === "livre" && (
+          <div className="space-y-4 rounded-xl bg-paper p-4 ring-1 ring-line">
+            <div role="radiogroup" aria-label="Estilo do topo" className="flex flex-wrap items-center gap-3 text-sm">
+              <span className="font-medium">Topo do site:</span>
+              {([["bar", "Colorido"], ["light", "Claro"]] as const).map(([k, l]) => (
+                <button key={k} type="button" role="radio" aria-checked={v.header === k} onClick={() => set("header", k)} className={`rounded-full px-4 py-1.5 ${v.header === k ? "bg-ink text-paper" : "bg-white ring-1 ring-line"}`}>{l}</button>
+              ))}
+            </div>
+            <p className="text-sm text-muted">Escolha quais blocos aparecem e a ordem. Use as setas para mover.</p>
+            <ol className="space-y-3">
+              {v.blocks.map((b, i) => (
+                <li key={b.id} className="rounded-xl bg-white p-4 ring-1 ring-line">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="min-w-0 flex-1 font-medium">{blockLabels[b.type]}</span>
+                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={b.visible} onChange={(e) => patchBlock(i, { visible: e.target.checked })} className="h-4 w-4 accent-[#B58B43]" />Mostrar</label>
+                    <button type="button" onClick={() => moveBlock(i, -1)} disabled={i === 0} aria-label={`Mover ${blockLabels[b.type]} para cima`} className="rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↑</button>
+                    <button type="button" onClick={() => moveBlock(i, 1)} disabled={i === v.blocks.length - 1} aria-label={`Mover ${blockLabels[b.type]} para baixo`} className="rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↓</button>
+                    <button type="button" onClick={() => removeBlock(i)} className="text-sm text-red-700 underline">Remover<span className="sr-only"> {blockLabels[b.type]}</span></button>
+                  </div>
+                  <BlockOptions b={b} onChange={(p) => patchBlock(i, p)} />
+                </li>
+              ))}
+            </ol>
+            <div className="flex flex-wrap items-center gap-3">
+              <label htmlFor="add-block" className="text-sm font-medium">Adicionar bloco</label>
+              <select id="add-block" value="" onChange={(e) => { if (e.target.value) addBlock(e.target.value as BlockType); }} className="field !w-auto !py-2 text-sm">
+                <option value="">Escolher...</option>
+                {(Object.keys(blockLabels) as BlockType[]).map((t) => <option key={t} value={t}>{blockLabels[t]}</option>)}
+              </select>
+            </div>
+          </div>
+        )}
+      </fieldset>
+
+      <fieldset className="space-y-5 rounded-2xl border border-line bg-white p-6">
         <legend className="px-2 font-display text-xl">Aparência</legend>
         <div role="radiogroup" aria-label="Tema de cores" className="grid gap-3 sm:grid-cols-3">
           {(Object.keys(themes) as ThemeKey[]).map((k) => {
@@ -166,5 +233,55 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
       {msg && <p role={msg.ok ? "status" : "alert"} className={`rounded-xl px-4 py-3 text-sm ${msg.ok ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}>{msg.text}</p>}
       <div className="flex gap-3"><button type="button" className="btn btn-dark" disabled={pending} onClick={() => save()}>{pending ? "Salvando..." : "Salvar alterações"}</button></div>
     </div>
+  );
+}
+
+function LayoutThumb({ kind }: { kind: LayoutKey }) {
+  const bar = "bg-ink/80", soft = "bg-line";
+  return (
+    <span aria-hidden="true" className="block h-20 overflow-hidden rounded-lg bg-white ring-1 ring-line">
+      {kind === "classico" && (<><span className={`block h-9 ${bar}`} /><span className="mt-1.5 grid grid-cols-3 gap-1 px-1.5"><span className={`h-6 rounded ${soft}`} /><span className={`h-6 rounded ${soft}`} /><span className={`h-6 rounded ${soft}`} /></span></>)}
+      {kind === "moderno" && (<span className="grid h-full grid-cols-2 gap-1.5 p-1.5"><span className="space-y-1 pt-2"><span className={`block h-2 w-3/4 rounded ${bar}`} /><span className={`block h-1.5 w-1/2 rounded ${soft}`} /></span><span className={`rounded ${soft}`} /></span>)}
+      {kind === "vitrine" && (<><span className={`block h-5 ${bar}`} /><span className="mt-1.5 grid grid-cols-4 gap-1 px-1.5"><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /></span></>)}
+      {kind === "livre" && (<span className="grid h-full grid-cols-2 gap-1 p-1.5"><span className={`rounded ${soft}`} /><span className={`rounded border-2 border-dashed border-stone-400`} /><span className={`rounded border-2 border-dashed border-stone-400`} /><span className={`rounded ${soft}`} /></span>)}
+    </span>
+  );
+}
+
+function BlockOptions({ b, onChange }: { b: Block; onChange: (p: Partial<Block>) => void }) {
+  const f = (k: string) => `${b.id}-${k}`;
+  const input = "field !py-2 text-sm";
+  if (b.type === "hero") return (
+    <div className="mt-3 grid gap-3 md:grid-cols-3">
+      <div><label htmlFor={f("st")} className="mb-1 block text-xs font-medium">Estilo do banner</label>
+        <select id={f("st")} value={b.style ?? "full"} onChange={(e) => onChange({ style: e.target.value as Block["style"] })} className={input}>
+          <option value="full">Grande, com imagem de fundo</option><option value="split">Claro, com foto ao lado</option><option value="compact">Compacto</option>
+        </select></div>
+      <div className="md:col-span-2"><label htmlFor={f("t")} className="mb-1 block text-xs font-medium">Título (vazio = sua frase de destaque)</label><input id={f("t")} value={b.title ?? ""} maxLength={120} onChange={(e) => onChange({ title: e.target.value })} className={input} /></div>
+    </div>
+  );
+  if (b.type === "destaques" || b.type === "recentes") return (
+    <div className="mt-3 grid gap-3 md:grid-cols-3">
+      <div><label htmlFor={f("t")} className="mb-1 block text-xs font-medium">Título</label><input id={f("t")} value={b.title ?? ""} maxLength={120} onChange={(e) => onChange({ title: e.target.value })} className={input} /></div>
+      <div><label htmlFor={f("n")} className="mb-1 block text-xs font-medium">Quantidade</label>
+        <select id={f("n")} value={b.count ?? 6} onChange={(e) => onChange({ count: Number(e.target.value) })} className={input}>{[3, 4, 6, 8, 9, 12].map((n) => <option key={n} value={n}>{n} imóveis</option>)}</select></div>
+      <div><label htmlFor={f("c")} className="mb-1 block text-xs font-medium">Colunas</label>
+        <select id={f("c")} value={b.cols ?? 3} onChange={(e) => onChange({ cols: Number(e.target.value) as 2 | 3 | 4 })} className={input}><option value={2}>2</option><option value={3}>3</option><option value={4}>4</option></select></div>
+    </div>
+  );
+  if (b.type === "texto") return (
+    <div className="mt-3 space-y-3">
+      <div><label htmlFor={f("t")} className="mb-1 block text-xs font-medium">Título</label><input id={f("t")} value={b.title ?? ""} maxLength={120} onChange={(e) => onChange({ title: e.target.value })} className={input} /></div>
+      <div><label htmlFor={f("x")} className="mb-1 block text-xs font-medium">Texto</label><textarea id={f("x")} rows={3} value={b.text ?? ""} maxLength={1500} onChange={(e) => onChange({ text: e.target.value })} className={input} /></div>
+    </div>
+  );
+  if (b.type === "cta_whatsapp") return (
+    <div className="mt-3 grid gap-3 md:grid-cols-2">
+      <div><label htmlFor={f("t")} className="mb-1 block text-xs font-medium">Chamada</label><input id={f("t")} value={b.title ?? ""} maxLength={120} onChange={(e) => onChange({ title: e.target.value })} className={input} /></div>
+      <div><label htmlFor={f("b")} className="mb-1 block text-xs font-medium">Texto do botão</label><input id={f("b")} value={b.button ?? ""} maxLength={40} onChange={(e) => onChange({ button: e.target.value })} className={input} /></div>
+    </div>
+  );
+  return (
+    <div className="mt-3"><label htmlFor={f("t")} className="mb-1 block text-xs font-medium">Título (opcional)</label><input id={f("t")} value={b.title ?? ""} maxLength={120} onChange={(e) => onChange({ title: e.target.value })} className={input} /></div>
   );
 }

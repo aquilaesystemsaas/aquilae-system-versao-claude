@@ -1,8 +1,8 @@
 import { propertyTypes } from "@/lib/properties";
 
-export function SearchForm({ action, values = {} }: { action: string; values?: Record<string, string | undefined> }) {
+export function SearchForm({ action, values = {}, bordered = false }: { action: string; values?: Record<string, string | undefined>; bordered?: boolean }) {
   return (
-    <form action={action} method="get" role="search" aria-label="Buscar imóveis" className="grid gap-3 rounded-2xl bg-white p-4 text-stone-900 shadow-xl md:grid-cols-[1fr_1fr_1.2fr_1fr_auto]">
+    <form action={action} method="get" role="search" aria-label="Buscar imóveis" className={`grid gap-3 rounded-2xl bg-white p-4 text-stone-900 ${bordered ? "border border-black/15 shadow-sm" : "shadow-xl"} md:grid-cols-[1fr_1fr_1.2fr_1fr_auto]`}>
       <div>
         <label htmlFor="finalidade" className="mb-1 block text-sm font-medium">Quero</label>
         <select id="finalidade" name="finalidade" defaultValue={values.finalidade ?? ""} className="field">
