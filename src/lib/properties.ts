@@ -49,13 +49,14 @@ export type PropertyInput = {
   video_url: string;
   is_featured: boolean;
   feature_ids: string[];
+  images_rights: boolean;
 };
 
 export const emptyProperty: PropertyInput = {
   title: "", property_type: "apartment", purpose: "sale", sale_price: "", rent_price: "", condo_fee: "", iptu: "",
   total_area: "", built_area: "", bedrooms: "", suites: "", bathrooms: "", parking_spaces: "",
   zip_code: "", state: "", city: "", neighborhood: "", street: "", number: "", complement: "",
-  show_exact_address: false, description: "", video_url: "", is_featured: false, feature_ids: [],
+  show_exact_address: false, description: "", video_url: "", is_featured: false, feature_ids: [], images_rights: false,
 };
 
 /** "1.250.000,50" ou "1250000.5" → número (ou null). */
@@ -114,5 +115,6 @@ export function publishBlockers(p: ScoreInput): string[] {
   if (wantsRent && !parseNumber(p.rent_price as string)) out.push("valor de aluguel");
   if (!p.city) out.push("cidade");
   if ((p.photos ?? 0) < 1) out.push("ao menos 1 foto");
+  if (!p.images_rights) out.push("declaração de direito de uso das imagens");
   return out;
 }

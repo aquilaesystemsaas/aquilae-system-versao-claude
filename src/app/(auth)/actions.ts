@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/utils";
 import { getSiteUrl } from "@/lib/site-url";
+import { LEGAL_VERSION } from "@/config/company";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
@@ -62,6 +63,9 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
         phone,
         whatsapp,
         terms_accepted_at: new Date().toISOString(),
+        terms_version: LEGAL_VERSION,
+        privacy_version: LEGAL_VERSION,
+        marketing_opt_in: formData.get("marketing") === "on",
         selected_plan: plan || null,
         billing_interval: period === "anual" ? "yearly" : "monthly",
       },

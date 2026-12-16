@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./logo";
+import { CookieSettingsButton } from "./cookie-consent";
+import { company } from "@/config/company";
 
 export function SiteFooter() {
   return (
@@ -19,10 +21,17 @@ export function SiteFooter() {
           <p className="font-semibold text-paper">Legal</p>
           <Link className="block hover:text-gold-light" href="/termos">Termos de uso</Link>
           <Link className="block hover:text-gold-light" href="/privacidade">Política de privacidade</Link>
+          <Link className="block hover:text-gold-light" href="/cookies">Política de cookies</Link>
+          <Link className="block hover:text-gold-light" href="/reembolso">Política de reembolso</Link>
+          <Link className="block hover:text-gold-light" href="/privacidade/solicitacao">Seus dados (LGPD)</Link>
+          <CookieSettingsButton className="block text-left hover:text-gold-light" />
         </nav>
       </div>
-      <div className="border-t border-white/10 py-5 text-center text-xs text-paper/50">
-        © {new Date().getFullYear()} Aquilae System. Todos os direitos reservados.
+      <div className="border-t border-white/10 px-6 py-6 text-center text-xs text-paper/70">
+        {company.legalName && (
+          <p className="mb-2">{company.legalName}{company.cnpj ? ` · CNPJ ${company.cnpj}` : ""}{company.address ? ` · ${company.address}` : ""}{company.email ? ` · ${company.email}` : ""}</p>
+        )}
+        <p>© {new Date().getFullYear()} Aquilae System. Todos os direitos reservados.</p>
       </div>
     </footer>
   );

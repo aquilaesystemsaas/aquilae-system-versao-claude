@@ -19,7 +19,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
 
   const [{ data: p }, { data: photos }, { data: feats }, { data: options }] = await Promise.all([
     supabase.from("properties").select("*").eq("id", id).maybeSingle(),
-    supabase.from("property_images").select("id, storage_path, is_cover, position").eq("property_id", id).order("position"),
+    supabase.from("property_images").select("id, storage_path, is_cover, position, alt_text").eq("property_id", id).order("position"),
     supabase.from("property_features").select("feature_option_id").eq("property_id", id),
     supabase.from("property_feature_options").select("id, name, category").eq("is_active", true).order("category").order("name"),
   ]);
@@ -34,7 +34,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
     zip_code: str(p.zip_code), state: str(p.state), city: str(p.city), neighborhood: str(p.neighborhood),
     street: str(p.street), number: str(p.number), complement: str(p.complement),
     show_exact_address: !!p.show_exact_address, description: str(p.description), video_url: str(p.video_url),
-    is_featured: !!p.is_featured, feature_ids: (feats ?? []).map((f) => f.feature_option_id as string),
+    is_featured: !!p.is_featured, images_rights: !!p.images_rights_confirmed_at, feature_ids: (feats ?? []).map((f) => f.feature_option_id as string),
   };
   const st = statuses[p.status as string];
 

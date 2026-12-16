@@ -3,6 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { PhotoManager, type Photo } from "./photo-manager";
+import { YouTubeEmbed } from "./consent-embed";
 import { saveProperty, setPropertyStatus } from "@/app/app/imoveis/actions";
 import { completeness, propertyTypes, purposes, publishBlockers, youtubeId, type PropertyInput } from "@/lib/properties";
 
@@ -204,16 +205,16 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
 
           {step === 4 && (
             <>
-              {id ? <PhotoManager orgId={orgId} propertyId={id} initial={initialPhotos} onChange={setPhotoCount} />
+              <label className="flex items-start gap-3 rounded-xl bg-paper p-4 text-sm ring-1 ring-line">
+                <input type="checkbox" checked={v.images_rights} onChange={(e) => set("images_rights", e.target.checked)} className="mt-1 h-4 w-4 accent-[#B58B43]" />
+                <span>Declaro que sou o autor das imagens ou tenho autorização do titular (proprietário, fotógrafo, construtora) para divulgá-las, e que as pessoas identificáveis nelas autorizaram o uso.</span>
+              </label>
+              {id ? <PhotoManager orgId={orgId} propertyId={id} initial={initialPhotos} onChange={setPhotoCount} disabled={!v.images_rights} />
                 : <p className="text-muted">Salve o imóvel para enviar as fotos.</p>}
               <Field id="video_url" label="Vídeo do YouTube (opcional)" hint="Cole o link do vídeo de apresentação do imóvel.">
                 <input {...bind("video_url")} placeholder="https://www.youtube.com/watch?v=..." className="field" />
               </Field>
-              {yt && (
-                <div className="aspect-video overflow-hidden rounded-xl bg-black">
-                  <iframe title="Pré-visualização do vídeo" src={`https://www.youtube-nocookie.com/embed/${yt}`} className="h-full w-full" allowFullScreen loading="lazy" />
-                </div>
-              )}
+              {yt && <YouTubeEmbed videoId={yt} title="Pré-visualização do vídeo do imóvel" />}
               {v.video_url && !yt && <p className="text-sm text-red-700">Esse link não parece ser do YouTube.</p>}
             </>
           )}

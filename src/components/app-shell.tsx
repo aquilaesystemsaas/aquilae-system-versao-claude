@@ -29,7 +29,7 @@ function NavList() {
             <Link href={n.href} aria-current={active(path, n.href) ? "page" : undefined}
               className={`block rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-white/10 text-gold-light" : "text-paper/80 hover:bg-white/5 hover:text-paper"}`}>{n.label}</Link>
           ) : (
-            <span className="flex items-center justify-between rounded-lg px-3 py-2 text-paper/40" aria-disabled="true">
+            <span className="flex items-center justify-between rounded-lg px-3 py-2 text-paper/60" aria-disabled="true">
               {n.label}<span className="text-[10px]">em breve</span>
             </span>
           )}
@@ -71,7 +71,7 @@ export function AppShell({ ws, children }: { ws: Workspace; children: React.Reac
           </details>
         </header>
         <Banner ws={ws} />
-        <main className="flex-1 px-6 py-10 md:px-10">{children}</main>
+        <main id="conteudo" className="flex-1 px-6 py-10 md:px-10">{children}</main>
       </div>
     </div>
   );

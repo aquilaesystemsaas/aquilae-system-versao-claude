@@ -19,7 +19,7 @@ body { font-size: 16px; line-height: 1.6; background: var(--paper); color: #1718
   .btn-dark { @apply bg-ink text-paper hover:bg-ink-2; }
   .btn-ghost-light { @apply border border-white/25 text-paper hover:border-gold-light hover:text-gold-light; }
   .btn-ghost-dark { @apply border border-line text-ink hover:border-ink; }
-  .field { @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-muted/70 transition-colors focus:border-gold focus:outline-none; }
+  .field { @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-muted transition-colors focus:border-ink; }
 }
 
 @media (prefers-reduced-motion: reduce) {

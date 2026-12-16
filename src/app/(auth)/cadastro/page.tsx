@@ -12,7 +12,7 @@ export default async function CadastroPage({ searchParams }: { searchParams: Pro
       <p className="mb-8 mt-2 text-sm text-muted">Leva menos de dois minutos. Você confirma o e-mail e já pode entrar.</p>
       <SignupForm plan={sp.plano ?? ""} period={sp.periodo ?? "mensal"} />
       <p className="mt-8 text-center text-sm text-muted">
-        Já tem conta? <Link href="/login" className="font-semibold text-ink hover:text-gold">Entrar</Link>
+        Já tem conta? <Link href="/login" className="font-semibold text-ink underline hover:text-gold-dark">Entrar</Link>
       </p>
     </>
   );

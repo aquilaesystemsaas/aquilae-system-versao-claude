@@ -19,7 +19,7 @@ export function LoginForm({ next, invalidLink, confirmed }: { next: string; inva
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
           <label htmlFor="password" className="text-sm font-medium">Senha</label>
-          <Link href="/recuperar-senha" className="text-xs text-gold hover:underline">Esqueci minha senha</Link>
+          <Link href="/recuperar-senha" className="text-sm text-gold-dark underline">Esqueci minha senha</Link>
         </div>
         <input id="password" name="password" type="password" autoComplete="current-password" required className="field" />
       </div>

@@ -15,7 +15,7 @@ export default function PlanosPage() {
           <p className="mt-5 text-paper/70">Troque de plano ou cancele quando quiser.</p>
         </div>
       </div>
-      <main className="mx-auto max-w-6xl px-6 py-20">
+      <main id="conteudo" className="mx-auto max-w-6xl px-6 py-20">
         <PlansSection />
       </main>
       <SiteFooter />

@@ -74,6 +74,13 @@ export async function saveProperty(id: string | null, input: PropertyInput): Pro
     propertyId = data.id as string;
   }
 
+  if (input.images_rights) {
+    // registra a data da primeira declaração; não sobrescreve se já existir
+    await supabase.from("properties").update({ images_rights_confirmed_at: new Date().toISOString() }).eq("id", propertyId).is("images_rights_confirmed_at", null);
+  } else {
+    await supabase.from("properties").update({ images_rights_confirmed_at: null }).eq("id", propertyId);
+  }
+
   // características: troca o conjunto inteiro
   await supabase.from("property_features").delete().eq("property_id", propertyId);
   if (input.feature_ids.length) {
@@ -96,7 +103,7 @@ export async function setPropertyStatus(id: string, status: string): Promise<{ o
     const { data: p } = await supabase.from("properties").select("*").eq("id", id).maybeSingle();
     if (!p) return { ok: false, error: "Imóvel não encontrado." };
     const { count } = await supabase.from("property_images").select("id", { count: "exact", head: true }).eq("property_id", id);
-    const missing = publishBlockers({ ...p, photos: count ?? 0 });
+    const missing = publishBlockers({ ...p, photos: count ?? 0, images_rights: !!p.images_rights_confirmed_at });
     if (missing.length) return { ok: false, error: `Para publicar, falta: ${missing.join(", ")}.` };
   }
 

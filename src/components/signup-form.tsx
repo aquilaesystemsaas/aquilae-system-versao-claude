@@ -22,11 +22,11 @@ export function SignupForm({ plan, period }: { plan: string; period: string }) {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label htmlFor="phone" className="text-sm font-medium">Telefone</label>
+          <label htmlFor="phone" className="text-sm font-medium">Telefone <span className="font-normal text-muted">(opcional)</span></label>
           <input id="phone" name="phone" type="tel" autoComplete="tel" className="field" />
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="whatsapp" className="text-sm font-medium">WhatsApp</label>
+          <label htmlFor="whatsapp" className="text-sm font-medium">WhatsApp <span className="font-normal text-muted">(opcional)</span></label>
           <input id="whatsapp" name="whatsapp" type="tel" className="field" />
         </div>
       </div>
@@ -40,9 +40,13 @@ export function SignupForm({ plan, period }: { plan: string; period: string }) {
           <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required className="field" />
         </div>
       </div>
-      <label className="flex items-start gap-3 text-sm text-muted">
-        <input type="checkbox" name="terms" className="mt-1 h-4 w-4 accent-[#B58B43]" />
-        <span>Li e aceito os <Link href="/termos" className="text-ink underline">termos de uso</Link> e a <Link href="/privacidade" className="text-ink underline">política de privacidade</Link>.</span>
+      <label className="flex items-start gap-3 text-sm text-[#2b2c29]">
+        <input type="checkbox" name="terms" required className="mt-1 h-4 w-4 accent-[#B58B43]" />
+        <span>Li e aceito os <Link href="/termos" className="font-medium underline">termos de uso</Link> e a <Link href="/privacidade" className="font-medium underline">política de privacidade</Link>.</span>
+      </label>
+      <label className="flex items-start gap-3 text-sm text-[#2b2c29]">
+        <input type="checkbox" name="marketing" className="mt-1 h-4 w-4 accent-[#B58B43]" />
+        <span>Quero receber novidades e dicas da Aquilae por e-mail <span className="text-muted">(opcional)</span>.</span>
       </label>
       <FormFeedback state={state} />
       {!done && <SubmitButton pending="Criando conta...">Criar conta</SubmitButton>}

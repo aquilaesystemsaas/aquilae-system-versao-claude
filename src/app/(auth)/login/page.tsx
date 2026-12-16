@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <p className="mb-8 mt-2 text-sm text-muted">Acesse seu painel de imóveis e clientes.</p>
       <LoginForm next={safeNext(sp.next)} invalidLink={sp.erro === "link-invalido"} confirmed={sp.confirmado === "1"} />
       <p className="mt-8 text-center text-sm text-muted">
-        Ainda não tem conta? <Link href="/cadastro" className="font-semibold text-ink hover:text-gold">Criar conta</Link>
+        Ainda não tem conta? <Link href="/cadastro" className="font-semibold text-ink underline hover:text-gold-dark">Criar conta</Link>
       </p>
     </>
   );

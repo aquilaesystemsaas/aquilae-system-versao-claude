@@ -29,7 +29,7 @@ const faqs = [
 export default function HomePage() {
   return (
     <>
-      <section className="relative overflow-hidden bg-ink text-paper">
+      <section id="conteudo" className="relative overflow-hidden bg-ink text-paper">
         <SiteHeader />
         <div className="pointer-events-none absolute -right-40 top-10 h-[34rem] w-[34rem] rounded-full bg-gold/10 blur-3xl" aria-hidden="true" />
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-24 pt-40 lg:grid-cols-[1.1fr_0.9fr] lg:pb-32">
@@ -122,7 +122,7 @@ export default function HomePage() {
             <details key={f.q} className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium">
                 {f.q}
-                <span className="text-gold transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                <span className="text-gold-dark transition-transform group-open:rotate-45" aria-hidden="true">+</span>
               </summary>
               <p className="mt-3 max-w-2xl text-muted">{f.a}</p>
             </details>
