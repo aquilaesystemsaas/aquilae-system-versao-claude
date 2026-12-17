@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { layoutOf } from "@/lib/site-layouts";
 import { getPublicSite, siteAssetUrl, siteBase, themeOf, whatsappLink } from "@/lib/site";
 import { getSiteUrl } from "@/lib/site-url";
+import { accentOnTone } from "@/lib/color";
 import { CookieSettingsButton } from "@/components/cookie-consent";
 
 export const revalidate = 60;
@@ -14,12 +15,12 @@ export default async function SiteLayout({ children, params }: { children: React
   if (!site) notFound();
   const base = await siteBase(slug);
   const t = themeOf(site);
-  const { header } = layoutOf(site.settings);
+  const { header, tone } = layoutOf(site.settings);
   const light = header === "light";
   const wa = whatsappLink(site);
   const name = site.broker_name || site.title;
   const logo = siteAssetUrl(site.logo_path);
-  const style = { "--sp": t.primary, "--sa": t.accent, "--st": t.accentText, "--sp-fg": t.primaryText, "--sa-fg": t.accentOn } as CSSProperties;
+  const style = { "--sp": t.primary, "--sa": t.accent, "--st": tone === "dark" ? accentOnTone(t.accent, "#0A0A0B") : t.accentText, "--sp-fg": t.primaryText, "--sa-fg": t.accentOn } as CSSProperties;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -31,7 +32,7 @@ export default async function SiteLayout({ children, params }: { children: React
   };
 
   return (
-    <div style={style} className="min-h-screen bg-white text-stone-900">
+    <div style={style} className={`zone ${tone === "dark" ? "zone-dark" : "zone-light"} min-h-screen`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <header className={light ? "border-b border-black/10 bg-white text-stone-900" : "bg-[var(--sp)] text-[var(--sp-fg)]"}>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
@@ -45,6 +46,7 @@ export default async function SiteLayout({ children, params }: { children: React
             <Link href={base || "/"} className="hover:underline">Início</Link>
             <Link href={`${base}/imoveis`} className="hover:underline">Imóveis</Link>
             <Link href={`${base}/#sobre`} className="hidden hover:underline sm:inline">Sobre</Link>
+            <Link href={`${base}/#vender`} className="hidden hover:underline md:inline">Vender imóvel</Link>
             <Link href={`${base}/#contato`} className="hover:underline">Contato</Link>
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[var(--sa)] px-5 py-2 font-semibold text-[var(--sa-fg)]">WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>}
           </nav>

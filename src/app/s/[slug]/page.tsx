@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPublicSite, siteAssetUrl, siteBase, themeOf, type PublicProperty } from "@/lib/site";
+import { getPublicSite, siteAssetUrl, siteBase, siteExtras, themeOf, type PublicProperty } from "@/lib/site";
 import { layoutOf } from "@/lib/site-layouts";
+import { accentOnTone } from "@/lib/color";
 import { Blocks } from "@/components/site/blocks";
 import { createPublicClient } from "@/lib/supabase/public";
 import { searchProperties } from "@/lib/site-queries";
@@ -29,7 +30,7 @@ export default async function SiteHome({ params }: { params: Promise<{ slug: str
   const base = await siteBase(slug);
   const sb = createPublicClient();
   const t = themeOf(site);
-  const { blocks } = layoutOf(site.settings);
+  const { blocks, tone } = layoutOf(site.settings);
 
   const [featured, latest, { data: testimonials }] = await Promise.all([
     sb.from("public_properties").select("*").eq("organization_id", site.organization_id).eq("is_featured", true).order("published_at", { ascending: false }).limit(12),
@@ -38,7 +39,8 @@ export default async function SiteHome({ params }: { params: Promise<{ slug: str
   ]);
 
   return (
-    <Blocks blocks={blocks} site={site} base={base} slug={slug} accentText={t.accentText}
-      featured={(featured.data ?? []) as PublicProperty[]} latest={latest.items} testimonials={testimonials ?? []} />
+    <Blocks blocks={blocks} site={site} base={base} slug={slug} accentText={tone === "dark" ? accentOnTone(t.accent, "#0A0A0B") : t.accentText}
+      featured={(featured.data ?? []) as PublicProperty[]} latest={latest.items} testimonials={testimonials ?? []}
+      extras={siteExtras(site.settings)} propertyCount={latest.total ?? latest.items.length} />
   );
 }

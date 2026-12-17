@@ -4,10 +4,11 @@ import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/image";
 import { ColorPicker } from "./color-picker";
+import { BrokerPhotoField } from "./broker-photo-field";
 import { HEX } from "@/lib/color";
 import { layoutInfo, layoutOf, blockLabels, newBlock, type Block, type BlockType, type LayoutKey } from "@/lib/site-layouts";
 import { saveSite, setSitePublished, type SiteInput } from "@/app/app/site/actions";
-import { siteAssetUrl, themes, type Site, type ThemeKey } from "@/lib/site-shared";
+import { siteAssetUrl, siteExtras, themes, type Site, type ThemeKey } from "@/lib/site-shared";
 
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -43,7 +44,7 @@ function ImageField({ label, hint, orgId, kind, value, onChange, max }: { label:
       <p className="text-sm font-medium">{label}</p>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={`Pré-visualização: ${label}`} className="h-24 w-full rounded-xl bg-ink/90 object-contain" />
+        <img src={url} alt={`Pré-visualização: ${label}`} className="h-24 w-full rounded-xl bg-[#0a0a0b] object-contain" />
       ) : <div className="flex h-24 w-full items-center justify-center rounded-xl bg-line text-sm text-muted">Sem imagem</div>}
       <div className="flex flex-wrap items-center gap-3">
         <label htmlFor={id} className={`btn btn-dark !px-4 !py-2 focus-within:ring-2 focus-within:ring-gold ${busy ? "opacity-60" : "cursor-pointer"}`}>
@@ -63,9 +64,10 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
     slug: site.slug, theme_preset: site.theme?.preset === "custom" || (site.theme?.preset as string) in themes ? (site.theme!.preset as string) : "ouro",
     broker_name: site.broker_name ?? "", agency_name: site.agency_name ?? "", creci: site.creci ?? "", tagline: site.tagline ?? "", about: site.about ?? "",
     whatsapp: site.whatsapp ?? "", whatsapp_message: site.whatsapp_message ?? "", contact_phone: site.contact_phone ?? "", contact_email: site.contact_email ?? "", address: site.address ?? "",
-    theme_primary: HEX.test(site.theme?.primary ?? "") ? site.theme!.primary : "#0C0D0E", theme_accent: HEX.test(site.theme?.accent ?? "") ? site.theme!.accent : "#B58B43",
-    ...(() => { const l = layoutOf(site.settings); return { layout: l.layout, header: l.header, blocks: l.blocks }; })(),
+    theme_primary: HEX.test(site.theme?.primary ?? "") ? site.theme!.primary : "#0C0D0E", theme_accent: HEX.test(site.theme?.accent ?? "") ? site.theme!.accent : "#E8B864",
+    ...(() => { const l = layoutOf(site.settings); return { layout: l.layout, header: l.header, tone: l.tone, blocks: l.blocks }; })(),
     logo_path: site.logo_path ?? "", broker_photo_path: site.broker_photo_path ?? "", hero_image_path: site.hero_image_path ?? "",
+    ...(() => { const x = siteExtras(site.settings); return { photo_cutout: x.photoCutout, stat_years: x.statYears, stat_deals: x.statDeals }; })(),
   });
   const [published, setPublished] = useState(site.is_published);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -78,8 +80,8 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
     // ao escolher "Livre" pela primeira vez, parte do layout que estava ativo
     setV((p) => {
       if (k !== "livre") return { ...p, layout: k };
-      const cur = layoutOf({ layout: p.layout, header: p.header, blocks: p.blocks });
-      return { ...p, layout: "livre", header: cur.header, blocks: cur.blocks.map((b) => ({ ...b })) };
+      const cur = layoutOf({ layout: p.layout, header: p.header, tone: p.tone, blocks: p.blocks });
+      return { ...p, layout: "livre", header: cur.header, tone: cur.tone, blocks: cur.blocks.map((b) => ({ ...b })) };
     });
   }
   const patchBlock = (i: number, patch: Partial<Block>) => setV((p) => ({ ...p, blocks: p.blocks.map((b, k) => (k === i ? { ...b, ...patch } : b)) }));
@@ -135,6 +137,10 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
           <Field id="tagline" label="Frase de destaque" hint="Aparece no topo da página inicial."><input {...bind("tagline")} maxLength={160} className="field" placeholder="Seu imóvel dos sonhos começa aqui" /></Field>
         </div>
         <Field id="about" label="Sobre você"><textarea {...bind("about")} rows={5} maxLength={3000} className="field" /></Field>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Field id="stat_years" label="Anos de mercado (opcional)" hint="Aparece nos números do topo. Ex.: 12+. Só mostramos o que você preencher."><input {...bind("stat_years")} maxLength={14} className="field" placeholder="12+" /></Field>
+          <Field id="stat_deals" label="Negócios realizados (opcional)" hint="Ex.: 180+. Informe só números verdadeiros."><input {...bind("stat_deals")} maxLength={14} className="field" placeholder="180+" /></Field>
+        </div>
       </fieldset>
 
       <fieldset className="min-w-0 space-y-5 rounded-2xl border border-line bg-white p-4 sm:p-6">
@@ -155,7 +161,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
             const on = v.layout === k;
             return (
               <button key={k} type="button" role="radio" aria-checked={on} onClick={() => chooseLayout(k)}
-                className={`space-y-2 rounded-xl p-3 text-left ring-2 transition-colors ${on ? "ring-ink" : "ring-line hover:ring-gold"}`}>
+                className={`space-y-2 rounded-xl p-3 text-left ring-2 transition-colors ${on ? "ring-gold" : "ring-line hover:ring-gold/60"}`}>
                 <LayoutThumb kind={k} />
                 <span className="block text-sm font-semibold">{layoutInfo[k].label}</span>
                 <span className="block text-xs text-muted">{layoutInfo[k].desc}</span>
@@ -168,7 +174,11 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
             <div role="radiogroup" aria-label="Estilo do topo" className="flex flex-wrap items-center gap-3 text-sm">
               <span className="font-medium">Topo do site:</span>
               {([["bar", "Colorido"], ["light", "Claro"]] as const).map(([k, l]) => (
-                <button key={k} type="button" role="radio" aria-checked={v.header === k} onClick={() => set("header", k)} className={`rounded-full px-4 py-1.5 ${v.header === k ? "bg-ink text-paper" : "bg-white ring-1 ring-line"}`}>{l}</button>
+                <button key={k} type="button" role="radio" aria-checked={v.header === k} onClick={() => set("header", k)} className={`min-h-11 rounded-full px-4 py-1.5 ${v.header === k ? "bg-gold text-ink" : "bg-white ring-1 ring-line"}`}>{l}</button>
+              ))}
+              <span className="ml-2 font-medium">Fundo da página:</span>
+              {([["dark", "Escuro"], ["light", "Claro"]] as const).map(([k, l]) => (
+                <button key={k} type="button" role="radio" aria-checked={v.tone === k} onClick={() => set("tone", k)} className={`min-h-11 rounded-full px-4 py-1.5 ${v.tone === k ? "bg-gold text-ink" : "bg-white ring-1 ring-line"}`}>{l}</button>
               ))}
             </div>
             <p className="text-sm text-muted">Escolha quais blocos aparecem e a ordem. Use as setas para mover.</p>
@@ -177,7 +187,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
                 <li key={b.id} className="rounded-xl bg-white p-4 ring-1 ring-line">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="min-w-0 flex-1 font-medium">{blockLabels[b.type]}</span>
-                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={b.visible} onChange={(e) => patchBlock(i, { visible: e.target.checked })} className="h-4 w-4 accent-[#B58B43]" />Mostrar</label>
+                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={b.visible} onChange={(e) => patchBlock(i, { visible: e.target.checked })} className="h-4 w-4 accent-[#E8B864]" />Mostrar</label>
                     <button type="button" onClick={() => moveBlock(i, -1)} disabled={i === 0} aria-label={`Mover ${blockLabels[b.type]} para cima`} className="min-h-11 min-w-11 rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↑</button>
                     <button type="button" onClick={() => moveBlock(i, 1)} disabled={i === v.blocks.length - 1} aria-label={`Mover ${blockLabels[b.type]} para baixo`} className="min-h-11 min-w-11 rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↓</button>
                     <button type="button" onClick={() => removeBlock(i)} className="text-sm text-red-700 underline">Remover<span className="sr-only"> {blockLabels[b.type]}</span></button>
@@ -204,14 +214,14 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
             const t = themes[k]; const on = v.theme_preset === k;
             return (
               <button key={k} type="button" role="radio" aria-checked={on} onClick={() => set("theme_preset", k)}
-                className={`flex items-center gap-3 rounded-xl p-3 text-left ring-2 transition-colors ${on ? "ring-ink" : "ring-line hover:ring-gold"}`}>
+                className={`flex items-center gap-3 rounded-xl p-3 text-left ring-2 transition-colors ${on ? "ring-gold" : "ring-line hover:ring-gold/60"}`}>
                 <span className="flex h-10 w-14 overflow-hidden rounded-lg"><span className="flex-1" style={{ background: t.primary }} /><span className="flex-1" style={{ background: t.accent }} /></span>
                 <span className="text-sm font-medium">{t.label}</span>
               </button>
             );
           })}
           <button type="button" role="radio" aria-checked={v.theme_preset === "custom"} onClick={() => set("theme_preset", "custom")}
-            className={`flex items-center gap-3 rounded-xl p-3 text-left ring-2 transition-colors ${v.theme_preset === "custom" ? "ring-ink" : "ring-line hover:ring-gold"}`}>
+            className={`flex items-center gap-3 rounded-xl p-3 text-left ring-2 transition-colors ${v.theme_preset === "custom" ? "ring-gold" : "ring-line hover:ring-gold/60"}`}>
             <span className="flex h-10 w-14 overflow-hidden rounded-lg"><span className="flex-1" style={{ background: v.theme_primary }} /><span className="flex-1" style={{ background: v.theme_accent }} /></span>
             <span className="text-sm font-medium">Personalizado<span className="block text-xs font-normal text-muted">Escolha qualquer cor</span></span>
           </button>
@@ -223,9 +233,9 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
           </div>
         )}
         <div className="grid gap-6 md:grid-cols-3">
+          <BrokerPhotoField orgId={orgId} value={v.broker_photo_path} cutout={v.photo_cutout} onChange={(p, c) => setV((s) => ({ ...s, broker_photo_path: p, photo_cutout: p ? c : false }))} />
           <ImageField label="Logo" hint="Fundo transparente funciona melhor. Aparece no topo, sobre a cor do tema." orgId={orgId} kind="logo" value={v.logo_path} onChange={(p) => set("logo_path", p)} max={800} />
-          <ImageField label="Sua foto" hint="Aparece na seção Sobre." orgId={orgId} kind="broker" value={v.broker_photo_path} onChange={(p) => set("broker_photo_path", p)} max={1000} />
-          <ImageField label="Imagem de destaque" hint="Foto de fundo da página inicial." orgId={orgId} kind="hero" value={v.hero_image_path} onChange={(p) => set("hero_image_path", p)} max={1920} />
+          <ImageField label="Imagem de fundo do topo" hint="Foto de fundo da página inicial (opcional)." orgId={orgId} kind="hero" value={v.hero_image_path} onChange={(p) => set("hero_image_path", p)} max={1920} />
         </div>
         <p className="text-xs text-muted">Ao enviar imagens, você declara ter o direito de usá-las e divulgá-las.</p>
       </fieldset>
@@ -237,9 +247,10 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
 }
 
 function LayoutThumb({ kind }: { kind: LayoutKey }) {
-  const bar = "bg-ink/80", soft = "bg-line";
+  const bar = "bg-stone-500", soft = "bg-line";
   return (
     <span aria-hidden="true" className="block h-20 overflow-hidden rounded-lg bg-white ring-1 ring-line">
+      {kind === "aquilae" && (<span className="relative block h-full bg-[#0a0a0b]"><span className="absolute left-2 top-3 block h-2 w-1/2 rounded bg-white/70" /><span className="absolute left-2 top-7 block h-1.5 w-1/3 rounded bg-[#E8B864]" /><span className="absolute bottom-0 right-3 block h-14 w-7 rounded-t-full bg-[#E8B864]/70" /><span className="absolute bottom-2 left-2 block h-1 w-1/2 rounded bg-[#E8B864]/40" /></span>)}
       {kind === "classico" && (<><span className={`block h-9 ${bar}`} /><span className="mt-1.5 grid grid-cols-3 gap-1 px-1.5"><span className={`h-6 rounded ${soft}`} /><span className={`h-6 rounded ${soft}`} /><span className={`h-6 rounded ${soft}`} /></span></>)}
       {kind === "moderno" && (<span className="grid h-full grid-cols-2 gap-1.5 p-1.5"><span className="space-y-1 pt-2"><span className={`block h-2 w-3/4 rounded ${bar}`} /><span className={`block h-1.5 w-1/2 rounded ${soft}`} /></span><span className={`rounded ${soft}`} /></span>)}
       {kind === "vitrine" && (<><span className={`block h-5 ${bar}`} /><span className="mt-1.5 grid grid-cols-4 gap-1 px-1.5"><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /></span></>)}
@@ -255,7 +266,7 @@ function BlockOptions({ b, onChange }: { b: Block; onChange: (p: Partial<Block>)
     <div className="mt-3 grid gap-3 md:grid-cols-3">
       <div><label htmlFor={f("st")} className="mb-1 block text-xs font-medium">Estilo do banner</label>
         <select id={f("st")} value={b.style ?? "full"} onChange={(e) => onChange({ style: e.target.value as Block["style"] })} className={input}>
-          <option value="full">Grande, com imagem de fundo</option><option value="split">Claro, com foto ao lado</option><option value="compact">Compacto</option>
+          <option value="aquilae">Aquilae (foto em destaque)</option><option value="full">Grande, com imagem de fundo</option><option value="split">Claro, com foto ao lado</option><option value="compact">Compacto</option>
         </select></div>
       <div className="md:col-span-2"><label htmlFor={f("t")} className="mb-1 block text-xs font-medium">Título (vazio = sua frase de destaque)</label><input id={f("t")} value={b.title ?? ""} maxLength={120} onChange={(e) => onChange({ title: e.target.value })} className={input} /></div>
     </div>
@@ -279,6 +290,12 @@ function BlockOptions({ b, onChange }: { b: Block; onChange: (p: Partial<Block>)
     <div className="mt-3 grid gap-3 md:grid-cols-2">
       <div><label htmlFor={f("t")} className="mb-1 block text-xs font-medium">Chamada</label><input id={f("t")} value={b.title ?? ""} maxLength={120} onChange={(e) => onChange({ title: e.target.value })} className={input} /></div>
       <div><label htmlFor={f("b")} className="mb-1 block text-xs font-medium">Texto do botão</label><input id={f("b")} value={b.button ?? ""} maxLength={40} onChange={(e) => onChange({ button: e.target.value })} className={input} /></div>
+    </div>
+  );
+  if (b.type === "vender") return (
+    <div className="mt-3 space-y-3">
+      <div><label htmlFor={f("t")} className="mb-1 block text-xs font-medium">Título (use *asteriscos* para destacar em dourado)</label><input id={f("t")} value={b.title ?? ""} maxLength={120} onChange={(e) => onChange({ title: e.target.value })} className={input} /></div>
+      <div><label htmlFor={f("x")} className="mb-1 block text-xs font-medium">Texto de apoio</label><textarea id={f("x")} rows={2} value={b.text ?? ""} maxLength={1500} onChange={(e) => onChange({ text: e.target.value })} className={input} /></div>
     </div>
   );
   return (

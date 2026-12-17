@@ -1,16 +1,22 @@
 import Link from "next/link";
 import type { Block } from "@/lib/site-layouts";
-import { siteAssetUrl, whatsappLink, type PublicProperty, type Site } from "@/lib/site-shared";
+import { emParts, siteAssetUrl, whatsappLink, type PublicProperty, type Site } from "@/lib/site-shared";
 import { PropertyCard } from "./property-card";
 import { SearchForm } from "./search-form";
 import { LeadForm } from "./lead-form";
+import { ValuationForm } from "./valuation-form";
 
 type Testimonial = { id: string; author_name: string; author_role: string | null; content: string };
-type Props = { blocks: Block[]; site: Site; base: string; slug: string; featured: PublicProperty[]; latest: PublicProperty[]; testimonials: Testimonial[]; accentText: string };
+type Extras = { photoCutout: boolean; statYears: string; statDeals: string };
+type Props = { blocks: Block[]; site: Site; base: string; slug: string; featured: PublicProperty[]; latest: PublicProperty[]; testimonials: Testimonial[]; accentText: string; extras: Extras; propertyCount: number };
+
+function Em({ text }: { text: string }) {
+  return <>{emParts(text).map((p, i) => (p.em ? <em key={i} className="text-gold">{p.t}</em> : <span key={i}>{p.t}</span>))}</>;
+}
 
 const gridCols = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-2 lg:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" } as const;
 
-export function Blocks({ blocks, site, base, slug, featured, latest, testimonials, accentText }: Props) {
+export function Blocks({ blocks, site, base, slug, featured, latest, testimonials, accentText, extras, propertyCount }: Props) {
   const name = site.broker_name || site.title;
   const hero = siteAssetUrl(site.hero_image_path);
   const photo = siteAssetUrl(site.broker_photo_path);
@@ -23,6 +29,55 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
             const style = b.style ?? "full";
             const title = b.title || site.tagline || "Encontre o imóvel certo para você";
             const sub = `${name}${site.creci ? ` · CRECI ${site.creci}` : ""}`;
+            if (style === "aquilae") {
+              const wa = whatsappLink(site);
+              const headline = b.title || site.tagline || "O lugar certo *muda tudo.*";
+              const stats = [
+                propertyCount > 0 ? [String(propertyCount), propertyCount === 1 ? "imóvel no site" : "imóveis no site"] : null,
+                extras.statYears ? [extras.statYears, "anos de mercado"] : null,
+                extras.statDeals ? [extras.statDeals, "negócios realizados"] : null,
+              ].filter(Boolean) as string[][];
+              return (
+                <div key={b.id}>
+                  <section className="gold-glow relative isolate overflow-hidden text-paper">
+                    {hero && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={hero} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45" />
+                    )}
+                    <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0a0a0bf2_10%,#0a0a0b55_60%,#0a0a0b99),linear-gradient(0deg,#0a0a0b,transparent_30%)]" aria-hidden="true" />
+                    <div className="gold-line -z-10" aria-hidden="true" />
+                    <div className="mx-auto grid max-w-6xl items-end gap-4 px-6 pt-14 md:min-h-[36rem] md:grid-cols-[1.05fr_0.95fr] md:pt-20">
+                      <div className="pb-20 md:pb-28">
+                        <p className="eyebrow flex items-center gap-4">{sub}<span className="hidden h-px w-16 bg-gold/60 sm:block" aria-hidden="true" /></p>
+                        <h1 className="mt-5 font-display text-5xl font-medium leading-[1.02] md:text-7xl"><Em text={headline} /></h1>
+                        <p className="mt-5 max-w-md text-lg text-paper/85">{b.text || "Encontre um imóvel que combina com seus planos, seu estilo e o seu próximo capítulo."}</p>
+                        <div className="mt-8 flex flex-wrap gap-3">
+                          <Link href={`${base}/imoveis`} className="btn btn-gold !rounded-xl uppercase tracking-widest !text-xs">Explorar imóveis →</Link>
+                          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-ghost-light !rounded-xl uppercase tracking-widest !text-xs">Falar no WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>}
+                        </div>
+                        <p className="mt-6 text-sm text-paper/70">✓ Atendimento personalizado · Compra, venda e locação</p>
+                      </div>
+                      {photo && extras.photoCutout && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={photo} alt={`Foto de ${name}`} className="mx-auto max-h-[26rem] w-auto max-w-full self-end object-contain object-bottom md:ml-auto md:max-h-[34rem]" style={{ WebkitMaskImage: "linear-gradient(#000 88%, transparent)", maskImage: "linear-gradient(#000 88%, transparent)" }} />
+                      )}
+                      {photo && !extras.photoCutout && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={photo} alt={`Foto de ${name}`} className="mx-auto mb-16 aspect-[4/5] w-60 rounded-3xl object-cover shadow-2xl ring-1 ring-gold/50 md:ml-auto md:mr-4 md:w-80" />
+                      )}
+                    </div>
+                  </section>
+                  <div className="relative z-10 mx-auto -mt-10 max-w-5xl px-4"><SearchForm action={`${base}/imoveis`} /></div>
+                  {stats.length > 0 && (
+                    <ul className="mx-auto flex max-w-4xl flex-wrap justify-center gap-x-14 gap-y-6 px-6 pb-4 pt-12 text-center">
+                      {stats.map(([n, l]) => (
+                        <li key={l}><span className="block font-display text-4xl font-medium text-gold">{n}</span><span className="text-sm text-muted">{l}</span></li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            }
             if (style === "split") {
               const img = hero || photo;
               return (
@@ -79,14 +134,19 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
 
           case "sobre":
             return (
-              <section key={b.id} id="sobre" className="bg-stone-50 py-16" aria-labelledby={`b-${b.id}`}>
-                <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 md:grid-cols-[18rem_1fr]">
+              <section key={b.id} id="sobre" className={`${extras.photoCutout && photo ? "border-y border-line glow-soft pb-0 pt-16" : "bg-stone-50 py-16"}`} aria-labelledby={`b-${b.id}`}>
+                <div className={`mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-[20rem_1fr] ${extras.photoCutout && photo ? "items-end" : "items-center"}`}>
                   {photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={photo} alt={`Foto de ${name}`} className="aspect-[4/5] w-full rounded-2xl object-cover" />
+                    extras.photoCutout ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photo} alt={`Foto de ${name}`} className="mx-auto h-80 w-auto max-w-full self-end object-contain object-bottom md:h-[26rem]" />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photo} alt={`Foto de ${name}`} className="aspect-[4/5] w-full rounded-2xl object-cover" />
+                    )
                   ) : <div className="hidden md:block" />}
-                  <div>
-                    <h2 id={`b-${b.id}`} className="font-display text-3xl font-semibold">{b.title || `Sobre ${name}`}</h2>
+                  <div className={extras.photoCutout && photo ? "pb-14" : ""}>
+                    <h2 id={`b-${b.id}`} className="font-display text-4xl font-medium"><Em text={b.title || `Sobre ${name}`} /></h2>
                     <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-stone-800">{b.text || site.about || "Atendimento personalizado do primeiro contato até a entrega das chaves."}</p>
                     {site.creci && <p className="mt-4 text-sm text-stone-700">Corretor(a) de imóveis · CRECI {site.creci}</p>}
                   </div>
@@ -107,6 +167,25 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
                     </li>
                   ))}
                 </ul>
+              </section>
+            );
+
+          case "vender":
+            return (
+              <section key={b.id} id="vender" className="glow-soft py-16" aria-labelledby={`b-${b.id}`}>
+                <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 md:grid-cols-[1fr_1.05fr]">
+                  <div>
+                    <p className="eyebrow">Venda com segurança</p>
+                    <h2 id={`b-${b.id}`} className="mt-3 font-display text-4xl font-medium leading-tight md:text-5xl"><Em text={b.title || "Quer vender seu imóvel? *Descubra quanto ele vale.*"} /></h2>
+                    <p className="mt-4 max-w-md text-lg text-stone-700">{b.text || "Conte sobre o imóvel e envie algumas fotos. Eu analiso e entro em contato com uma avaliação, sem compromisso."}</p>
+                    <ul className="mt-6 space-y-3 text-stone-800">
+                      {["Resposta direta do corretor", "Seus dados e fotos só servem para a avaliação", "Atendimento personalizado"].map((t) => (
+                        <li key={t} className="flex items-center gap-3"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-gold text-xs text-gold" aria-hidden="true">✓</span>{t}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <ValuationForm slug={slug} base={base} orgId={site.organization_id} />
+                </div>
               </section>
             );
 

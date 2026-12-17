@@ -26,9 +26,9 @@ export function PlansGrid({ plans }: { plans: Plan[] }) {
     <div>
       <div className="mx-auto mb-10 flex w-fit rounded-full border border-line bg-white p-1 text-sm" role="group" aria-label="Período de cobrança">
         <button type="button" aria-pressed={!yearly} onClick={() => setYearly(false)}
-          className={`rounded-full px-5 py-2 font-medium transition-colors ${!yearly ? "bg-ink text-paper" : "text-muted"}`}>Mensal</button>
+          className={`rounded-full px-5 py-2 font-medium transition-colors ${!yearly ? "bg-gold text-ink" : "text-muted"}`}>Mensal</button>
         <button type="button" aria-pressed={yearly} onClick={() => setYearly(true)}
-          className={`rounded-full px-5 py-2 font-medium transition-colors ${yearly ? "bg-ink text-paper" : "text-muted"}`}>Anual</button>
+          className={`rounded-full px-5 py-2 font-medium transition-colors ${yearly ? "bg-gold text-ink" : "text-muted"}`}>Anual</button>
       </div>
       <div className="grid gap-6 md:grid-cols-3">
         {plans.map((p, i) => {

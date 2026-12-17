@@ -1,7 +1,8 @@
 /** Layouts do site público: 3 modelos prontos + "livre" (o corretor escolhe e ordena os blocos). */
-export type LayoutKey = "classico" | "moderno" | "vitrine" | "livre";
-export type BlockType = "hero" | "destaques" | "recentes" | "sobre" | "depoimentos" | "contato" | "cta_whatsapp" | "texto";
-export type HeroStyle = "full" | "split" | "compact";
+export type LayoutKey = "aquilae" | "classico" | "moderno" | "vitrine" | "livre";
+export type Tone = "dark" | "light";
+export type BlockType = "hero" | "destaques" | "recentes" | "sobre" | "depoimentos" | "contato" | "cta_whatsapp" | "texto" | "vender";
+export type HeroStyle = "full" | "split" | "compact" | "aquilae";
 export type HeaderStyle = "bar" | "light";
 
 export type Block = {
@@ -25,27 +26,45 @@ export const blockLabels: Record<BlockType, string> = {
   contato: "Formulário de contato",
   cta_whatsapp: "Chamada para o WhatsApp",
   texto: "Texto livre",
+  vender: "Quero vender meu imóvel (captação)",
 };
 
 export const layoutInfo: Record<LayoutKey, { label: string; desc: string }> = {
+  aquilae: { label: "Aquilae", desc: "O visual da casa: fundo preto e dourado, sua foto em destaque no topo e busca sobreposta." },
   classico: { label: "Clássico", desc: "Topo colorido e grande, imóveis em grade de 3 colunas. Elegante e tradicional." },
   moderno: { label: "Moderno", desc: "Fundo claro, muito espaço e foto grande ao lado do título. Limpo e sofisticado." },
   vitrine: { label: "Vitrine", desc: "Busca e imóveis logo na primeira tela. Ideal para quem tem muitos imóveis." },
   livre: { label: "Livre", desc: "Você escolhe quais blocos aparecem e a ordem, do jeito que quiser." },
 };
 
-export const layoutDefaults: Record<Exclude<LayoutKey, "livre">, { header: HeaderStyle; blocks: Block[] }> = {
+const vender: Block = { id: "vender", type: "vender", visible: true };
+
+export const layoutDefaults: Record<Exclude<LayoutKey, "livre">, { header: HeaderStyle; tone: Tone; blocks: Block[] }> = {
+  aquilae: {
+    header: "bar", tone: "dark",
+    blocks: [
+      { id: "hero", type: "hero", visible: true, style: "aquilae" },
+      { id: "destaques", type: "destaques", visible: true, count: 6, cols: 3 },
+      { id: "sobre", type: "sobre", visible: true },
+      { id: "depoimentos", type: "depoimentos", visible: true },
+      { ...vender },
+      { id: "contato", type: "contato", visible: true },
+    ],
+  },
   classico: {
+    tone: "light",
     header: "bar",
     blocks: [
       { id: "hero", type: "hero", visible: true, style: "full" },
       { id: "destaques", type: "destaques", visible: true, count: 6, cols: 3 },
       { id: "sobre", type: "sobre", visible: true },
       { id: "depoimentos", type: "depoimentos", visible: true },
+      { ...vender },
       { id: "contato", type: "contato", visible: true },
     ],
   },
   moderno: {
+    tone: "light",
     header: "light",
     blocks: [
       { id: "hero", type: "hero", visible: true, style: "split" },
@@ -53,15 +72,18 @@ export const layoutDefaults: Record<Exclude<LayoutKey, "livre">, { header: Heade
       { id: "cta", type: "cta_whatsapp", visible: true },
       { id: "sobre", type: "sobre", visible: true },
       { id: "depoimentos", type: "depoimentos", visible: true },
+      { ...vender },
       { id: "contato", type: "contato", visible: true },
     ],
   },
   vitrine: {
+    tone: "light",
     header: "bar",
     blocks: [
       { id: "hero", type: "hero", visible: true, style: "compact" },
       { id: "recentes", type: "recentes", visible: true, count: 8, cols: 4 },
       { id: "sobre", type: "sobre", visible: true },
+      { ...vender },
       { id: "contato", type: "contato", visible: true },
     ],
   },
@@ -84,7 +106,7 @@ export function sanitizeBlocks(input: unknown): Block[] {
     out.push({
       id, type: b.type as BlockType, visible: b.visible !== false,
       title: str(b.title, 120), text: str(b.text, 1500), button: str(b.button, 40),
-      style: (["full", "split", "compact"] as const).includes(b.style as HeroStyle) ? b.style : undefined,
+      style: (["full", "split", "compact", "aquilae"] as const).includes(b.style as HeroStyle) ? b.style : undefined,
       count: Number.isFinite(b.count) ? Math.min(12, Math.max(2, Math.round(b.count as number))) : undefined,
       cols: ([2, 3, 4] as const).includes(b.cols as 2 | 3 | 4) ? b.cols : undefined,
     });
@@ -92,15 +114,16 @@ export function sanitizeBlocks(input: unknown): Block[] {
   return out;
 }
 
-export function layoutOf(settings: Record<string, unknown> | null | undefined): { layout: LayoutKey; header: HeaderStyle; blocks: Block[] } {
+export function layoutOf(settings: Record<string, unknown> | null | undefined): { layout: LayoutKey; header: HeaderStyle; tone: Tone; blocks: Block[] } {
   const s = settings ?? {};
-  const key = (["classico", "moderno", "vitrine", "livre"] as const).includes(s.layout as LayoutKey) ? (s.layout as LayoutKey) : "classico";
+  const key = (["aquilae", "classico", "moderno", "vitrine", "livre"] as const).includes(s.layout as LayoutKey) ? (s.layout as LayoutKey) : "aquilae";
   if (key !== "livre") return { layout: key, ...layoutDefaults[key] };
   const blocks = sanitizeBlocks(s.blocks);
   return {
     layout: key,
     header: s.header === "light" ? "light" : "bar",
-    blocks: blocks.length ? blocks : layoutDefaults.classico.blocks,
+    tone: s.tone === "dark" ? "dark" : "light",
+    blocks: blocks.length ? blocks : layoutDefaults.aquilae.blocks,
   };
 }
 
@@ -108,6 +131,7 @@ export function newBlock(type: BlockType): Block {
   const id = `${type}-${Math.random().toString(36).slice(2, 8)}`;
   const base: Block = { id, type, visible: true };
   if (type === "hero") return { ...base, style: "full" };
+  if (type === "vender") return { ...base, title: "Quer vender seu imóvel? *Descubra quanto ele vale.*" };
   if (type === "destaques") return { ...base, count: 6, cols: 3 };
   if (type === "recentes") return { ...base, count: 6, cols: 3 };
   if (type === "texto") return { ...base, title: "Título do bloco", text: "Escreva aqui o seu texto." };

@@ -6,7 +6,7 @@ export function SearchForm({ action, values = {}, bordered = false }: { action: 
       <div>
         <label htmlFor="finalidade" className="mb-1 block text-sm font-medium">Quero</label>
         <select id="finalidade" name="finalidade" defaultValue={values.finalidade ?? ""} className="field">
-          <option value="">Comprar ou alugar</option>
+          <option value="">Qualquer</option>
           <option value="sale">Comprar</option>
           <option value="rent">Alugar</option>
         </select>

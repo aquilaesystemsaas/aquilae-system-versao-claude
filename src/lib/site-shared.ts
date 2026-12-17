@@ -1,7 +1,7 @@
 import { HEX, readableOnWhite, textOn } from "./color";
 
 export const themes = {
-  ouro: { label: "Ouro e preto", primary: "#0C0D0E", accent: "#B58B43", accentText: "#8A6420" },
+  ouro: { label: "Ouro e preto", primary: "#0A0A0B", accent: "#E8B864", accentText: "#8A6420" },
   azul: { label: "Azul clássico", primary: "#0B3D91", accent: "#F5A524", accentText: "#0B3D91" },
   verde: { label: "Verde floresta", primary: "#14532D", accent: "#B58B43", accentText: "#14532D" },
   vinho: { label: "Vinho", primary: "#7F1D1D", accent: "#B58B43", accentText: "#7F1D1D" },
@@ -60,3 +60,16 @@ export type PublicProperty = {
   latitude: number | null; longitude: number | null; video_url: string | null; is_featured: boolean;
   published_at: string | null; cover_path: string | null;
 };
+
+/** Opções extras do site guardadas em settings (foto recortada, números de apresentação). */
+export function siteExtras(settings: Record<string, unknown> | null | undefined) {
+  const s = settings ?? {};
+  const t = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 14) : "");
+  const st = (s.stats ?? {}) as Record<string, unknown>;
+  return { photoCutout: s.photo_cutout === true, statYears: t(st.years), statDeals: t(st.deals) };
+}
+
+/** Destaque em itálico dourado: o trecho entre *asteriscos* vira <em>. */
+export function emParts(text: string): { t: string; em: boolean }[] {
+  return text.split(/(\*[^*]+\*)/g).filter(Boolean).map((p) => (p.startsWith("*") && p.endsWith("*") && p.length > 2 ? { t: p.slice(1, -1), em: true } : { t: p, em: false }));
+}

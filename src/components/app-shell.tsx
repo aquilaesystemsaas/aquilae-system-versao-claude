@@ -11,6 +11,7 @@ const nav = [
   { href: "/app", label: "Início", ready: true },
   { href: "/app/imoveis", label: "Imóveis", ready: true },
   { href: "/app/leads", label: "Leads", ready: true },
+  { href: "/app/avaliacoes", label: "Avaliação de imóvel", ready: true },
   { href: "/app/site", label: "Meu site", ready: true },
   { href: "/app/contatos", label: "Contatos", ready: false },
   { href: "/app/negociacoes", label: "Negociações", ready: false },
@@ -33,16 +34,16 @@ const Icon = ({ k }: { k: string }) => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[k]}</svg>
 );
 
-function NavList({ path, badge }: { path: string; badge: number }) {
+function NavList({ path, badge, badge2 }: { path: string; badge: number; badge2: number }) {
   return (
     <ul className="space-y-1 text-[15px]">
       {nav.map((n) => (
         <li key={n.href}>
           {n.ready ? (
             <Link href={n.href} aria-current={active(path, n.href) ? "page" : undefined}
-              className={`flex min-h-11 items-center justify-between rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-white/10 text-gold-light" : "text-paper/80 hover:bg-white/5 hover:text-paper"}`}>
+              className={`flex min-h-11 items-center justify-between rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-gradient-to-r from-gold-light to-gold font-semibold !text-ink" : "text-paper/80 hover:bg-white/5 hover:text-paper"}`}>
               {n.label}
-              {n.href === "/app/leads" && badge > 0 && <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink">{badge}<span className="sr-only"> novos</span></span>}
+              {((n.href === "/app/leads" && badge > 0) || (n.href === "/app/avaliacoes" && badge2 > 0)) && <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink ring-1 ring-ink/30">{n.href === "/app/leads" ? badge : badge2}<span className="sr-only"> novos</span></span>}
             </Link>
           ) : (
             <span className="flex min-h-11 items-center justify-between rounded-lg px-3 py-2 text-paper/60" aria-disabled="true">
@@ -62,7 +63,7 @@ function Banner({ ws }: { ws: Workspace }) {
   return null;
 }
 
-export function AppShell({ ws, newLeads = 0, children }: { ws: Workspace; newLeads?: number; children: React.ReactNode }) {
+export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws: Workspace; newLeads?: number; newValuations?: number; children: React.ReactNode }) {
   const path = usePathname();
   const sheet = useRef<HTMLDialogElement>(null);
   const inMore = !tabs.some((t) => active(path, t));
@@ -70,10 +71,10 @@ export function AppShell({ ws, newLeads = 0, children }: { ws: Workspace; newLea
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
       {/* menu lateral (computador) */}
-      <aside className="hidden flex-col bg-ink p-6 text-paper lg:flex">
+      <aside className="hidden flex-col border-r border-gold/20 bg-[#0e0d0a] p-6 text-paper lg:flex">
         <Logo height={44} />
         <p className="mt-8 truncate text-xs text-paper/60">{ws.organization.name}</p>
-        <nav aria-label="Painel" className="mt-3 flex-1"><NavList path={path} badge={newLeads} /></nav>
+        <nav aria-label="Painel" className="mt-3 flex-1"><NavList path={path} badge={newLeads} badge2={newValuations} /></nav>
         <div className="mb-3"><InstallApp className="btn btn-ghost-light w-full !py-2.5" label="Instalar o app" /></div>
         <form action={signOut}>
           <button type="submit" className="min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm text-paper/80 hover:bg-white/5 hover:text-gold-light">Sair</button>
@@ -82,7 +83,7 @@ export function AppShell({ ws, newLeads = 0, children }: { ws: Workspace; newLea
 
       <div className="flex min-w-0 flex-col">
         {/* topo (celular) */}
-        <header className="sticky top-0 z-30 flex items-center justify-between bg-ink px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] lg:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-gold/20 bg-ink px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] lg:hidden">
           <Link href="/app" aria-label="Início"><Logo height={34} /></Link>
           <p className="max-w-[55%] truncate text-sm text-paper/80">{ws.fullName.split(" ")[0]}</p>
         </header>
@@ -110,7 +111,7 @@ export function AppShell({ ws, newLeads = 0, children }: { ws: Workspace; newLea
           <li>
             <button type="button" onClick={() => sheet.current?.showModal()} aria-haspopup="dialog"
               className={`flex min-h-[3.75rem] w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${inMore ? "text-gold-light" : "text-paper/75"}`}>
-              <Icon k="more" />Mais
+              <span className="relative"><Icon k="more" />{newValuations > 0 && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-gold ring-2 ring-ink" aria-hidden="true" />}</span>Mais{newValuations > 0 && <span className="sr-only"> — há pedidos de avaliação novos</span>}
             </button>
           </li>
         </ul>
@@ -122,7 +123,7 @@ export function AppShell({ ws, newLeads = 0, children }: { ws: Workspace; newLea
         <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) sheet.current?.close(); }}>
           <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-white/25" aria-hidden="true" />
           <p className="mb-2 truncate text-xs text-paper/60">{ws.organization.name}</p>
-          <NavList path={path} badge={newLeads} />
+          <NavList path={path} badge={newLeads} badge2={newValuations} />
           <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
             <InstallApp className="btn btn-gold w-full" label="Instalar o app no celular" />
             <form action={signOut}><button type="submit" className="btn btn-ghost-light w-full">Sair</button></form>

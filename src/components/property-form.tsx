@@ -98,7 +98,7 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
           {steps.map((s, i) => (
             <li key={s} className="shrink-0">
               <button type="button" onClick={() => goTo(i)} aria-current={i === step ? "step" : undefined}
-                className={`min-h-11 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${i === step ? "bg-ink text-paper" : "bg-white text-muted ring-1 ring-line hover:text-ink"}`}>
+                className={`min-h-11 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${i === step ? "bg-gold text-ink font-semibold" : "bg-white text-muted ring-1 ring-line hover:text-ink"}`}>
                 {i + 1}. {s}
               </button>
             </li>
@@ -190,7 +190,7 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
                           return (
                             <button key={f.id} type="button" aria-pressed={on}
                               onClick={() => set("feature_ids", on ? v.feature_ids.filter((x) => x !== f.id) : [...v.feature_ids, f.id])}
-                              className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${on ? "bg-ink text-paper" : "bg-paper ring-1 ring-line hover:ring-gold"}`}>
+                              className={`rounded-full px-3.5 py-1.5 text-sm transition-colors ${on ? "bg-gold text-ink font-semibold" : "bg-paper ring-1 ring-line hover:ring-gold"}`}>
                               {f.name}
                             </button>
                           );

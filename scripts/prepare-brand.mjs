@@ -1,7 +1,7 @@
 // Localiza as imagens de marca na RAIZ do repositório e as publica em /public/brand.
 // Roda automaticamente antes de `npm run dev` e `npm run build` (veja package.json).
 // Não depende de acentos/espaços no nome: basta o arquivo começar com "logo" ou "emblema".
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import { extname, join } from "node:path";
 
 const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -72,3 +72,12 @@ if (emblem) await emitIcon(emblem);
 else console.warn("[brand] Emblema não encontrado na raiz (arquivo começando com 'emblema'). O site ficará sem favicon.");
 
 if (!existsSync(join(outDir, "logo.png"))) console.warn("[brand] public/brand/logo.png ausente.");
+
+// Recorte de fundo da foto (roda no navegador do corretor; arquivos servidos pelo próprio site, licença Apache-2.0)
+try {
+  const src = join(process.cwd(), "node_modules", "@mediapipe", "selfie_segmentation");
+  const dst = join(process.cwd(), "public", "mediapipe");
+  mkdirSync(dst, { recursive: true });
+  for (const f of ["selfie_segmentation.js", "selfie_segmentation.binarypb", "selfie_segmentation.tflite", "selfie_segmentation_solution_simd_wasm_bin.js", "selfie_segmentation_solution_simd_wasm_bin.wasm", "selfie_segmentation_solution_wasm_bin.js", "selfie_segmentation_solution_wasm_bin.wasm"]) cpSync(join(src, f), join(dst, f));
+  console.log("[brand] arquivos do recorte de foto copiados para public/mediapipe");
+} catch (e) { console.warn("[brand] recorte de foto indisponível (@mediapipe/selfie_segmentation não instalado):", e.message); }

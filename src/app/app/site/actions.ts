@@ -11,7 +11,8 @@ export type SiteInput = {
   slug: string; theme_preset: string; theme_primary: string; theme_accent: string; broker_name: string; agency_name: string; creci: string; tagline: string; about: string;
   whatsapp: string; whatsapp_message: string; contact_phone: string; contact_email: string; address: string;
   logo_path: string; broker_photo_path: string; hero_image_path: string;
-  layout: LayoutKey; header: HeaderStyle; blocks: Block[];
+  layout: LayoutKey; header: HeaderStyle; tone: "dark" | "light"; blocks: Block[];
+  photo_cutout: boolean; stat_years: string; stat_deals: string;
 };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
@@ -28,7 +29,7 @@ export async function saveSite(siteId: string, input: SiteInput): Promise<{ ok: 
     if (input[k] && !input[k].startsWith(`${ws.organization.id}/`)) return { ok: false, error: "Imagem inválida." };
   }
 
-  if (!["classico", "moderno", "vitrine", "livre"].includes(input.layout)) return { ok: false, error: "Escolha um layout válido." };
+  if (!["aquilae", "classico", "moderno", "vitrine", "livre"].includes(input.layout)) return { ok: false, error: "Escolha um layout válido." };
   const blocks = sanitizeBlocks(input.blocks);
   if (input.layout === "livre" && !blocks.some((b) => b.visible)) return { ok: false, error: "No layout Livre, deixe ao menos um bloco visível." };
 
@@ -53,7 +54,11 @@ export async function saveSite(siteId: string, input: SiteInput): Promise<{ ok: 
     contact_phone: t(input.contact_phone, 30),
     contact_email: t(input.contact_email, 254),
     address: t(input.address, 250),
-    settings: { ...((current.settings as object) ?? {}), layout: input.layout, header: input.header === "light" ? "light" : "bar", blocks: input.layout === "livre" ? blocks : [] },
+    settings: {
+      ...((current.settings as object) ?? {}), layout: input.layout, header: input.header === "light" ? "light" : "bar", tone: input.tone === "dark" ? "dark" : "light",
+      blocks: input.layout === "livre" ? blocks : [], photo_cutout: input.photo_cutout === true && Boolean(input.broker_photo_path),
+      stats: { years: input.stat_years.trim().slice(0, 14), deals: input.stat_deals.trim().slice(0, 14) },
+    },
     logo_path: input.logo_path || null,
     broker_photo_path: input.broker_photo_path || null,
     hero_image_path: input.hero_image_path || null,

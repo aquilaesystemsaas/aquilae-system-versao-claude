@@ -4,25 +4,75 @@
 
 :root {
   --ink: #0c0d0e;
-  --gold: #b58b43;
+  --gold: #e8b864;
   --paper: #fcfbf8;
+  --c-bg: #0a0a0b; --c-text: #f6efe0;
 }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent; }
 button, a, summary, label, select { touch-action: manipulation; }
 @media (max-width: 640px) { .field { font-size: 16px !important; } }
-body { font-size: 16px; line-height: 1.6; background: var(--paper); color: #171816; font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+body { font-size: 16px; line-height: 1.6; font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: var(--c-bg); color: var(--c-text); }
+h1, h2, h3 { line-height: 1.15; }
+
+/* ===== Zonas de cor =====
+   O produto todo é escuro com dourado (modelo Aquilae). Áreas claras (ex.: sites públicos
+   com layout claro) usam .zone-light. As classes do Tailwind abaixo leem estas variáveis. */
+.zone-light {
+  --c-bg: #fcfbf8; --c-card: #ffffff; --c-alt: #fafaf9; --c-alt2: #f5f5f4; --c-line: #e5e2db;
+  --c-text: #171816; --c-t1: #292524; --c-t2: #44403c; --c-muted: #686963; --c-gold-text: #8a6420;
+  --c-field: #ffffff; --c-red-bg: #fef2f2; --c-red-tx: #991b1b; --c-green-bg: #ecfdf5; --c-green-tx: #065f46; --c-amber-tx: #92400e;
+  --c-ring-red: #fecaca; --c-ring-green: #a7f3d0;
+}
+.zone-dark {
+  --c-bg: #0a0a0b; --c-card: #14120d; --c-alt: #100e0a; --c-alt2: #1c1a14; --c-line: rgba(232, 184, 100, 0.22);
+  --c-text: #f6efe0; --c-t1: #ece3cf; --c-t2: #cfc5ae; --c-muted: #b9ae98; --c-gold-text: #e8b864;
+  --c-field: #100e0a; --c-red-bg: rgba(229, 100, 90, 0.14); --c-red-tx: #ffaaa2; --c-green-bg: rgba(76, 195, 138, 0.14); --c-green-tx: #8be5b8; --c-amber-tx: #f2c46d;
+  --c-ring-red: rgba(229, 100, 90, 0.4); --c-ring-green: rgba(76, 195, 138, 0.4);
+  color-scheme: dark;
+}
+.zone { background-color: var(--c-bg); color: var(--c-text); }
+.zone .bg-white { background-color: var(--c-card); }
+.zone .bg-paper { background-color: var(--c-bg); }
+.zone .bg-stone-50 { background-color: var(--c-alt); }
+.zone .bg-stone-100 { background-color: var(--c-alt2); }
+.zone .bg-line { background-color: var(--c-line); }
+.zone .border-line, .zone .border-black\/10, .zone .border-black\/15 { border-color: var(--c-line); }
+.zone .ring-line, .zone .ring-black\/15, .zone .ring-black\/20 { --tw-ring-color: var(--c-line); }
+.zone .text-muted { color: var(--c-muted); }
+.zone .text-stone-600, .zone .text-stone-700 { color: var(--c-t2); }
+.zone .text-stone-800 { color: var(--c-t1); }
+.zone .text-stone-900, .zone .text-ink, .zone .text-black { color: var(--c-text); }
+.zone .text-gold-dark { color: var(--c-gold-text); }
+.zone .border-stone-400 { border-color: var(--c-muted); }
+.zone .ring-stone-400 { --tw-ring-color: var(--c-muted); }
+.zone .bg-red-50, .zone .bg-red-100 { background-color: var(--c-red-bg); }
+.zone .text-red-700, .zone .text-red-800, .zone .text-red-900 { color: var(--c-red-tx); }
+.zone .ring-red-200 { --tw-ring-color: var(--c-ring-red); }
+.zone .bg-emerald-50 { background-color: var(--c-green-bg); }
+.zone .text-emerald-800, .zone .text-emerald-900 { color: var(--c-green-tx); }
+.zone .ring-emerald-200 { --tw-ring-color: var(--c-ring-green); }
+.zone .text-amber-800 { color: var(--c-amber-tx); }
+.zone .hover\:bg-red-50:hover { background-color: var(--c-red-bg); }
+.zone .hover\:text-ink:hover { color: var(--c-gold-text); }
+/* texto escuro sobre fundos dourados (não pode virar claro) */
+.zone .bg-gold.text-ink, .zone .bg-gold-light.text-ink, .zone .btn-gold, .zone .bg-gold .text-ink { color: #17120a; }
+.zone .bg-ink.text-paper, .zone .bg-ink .text-paper { color: #f6efe0; }
+
 
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60; }
-  .btn-gold { @apply bg-gold text-ink hover:bg-gold-light; }
-  .btn-dark { @apply bg-ink text-paper hover:bg-ink-2; }
-  .btn-ghost-light { @apply border border-white/25 text-paper hover:border-gold-light hover:text-gold-light; }
-  .btn-ghost-dark { @apply border border-line text-ink hover:border-ink; }
-  .field { @apply w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink placeholder:text-muted transition-colors focus:border-ink; }
+  .btn { @apply tracking-wide; }
+  .btn-gold { background-image: linear-gradient(135deg, #f6d99a, #e8b864); @apply text-ink shadow-[0_6px_24px_-8px_rgba(232,184,100,0.55)] hover:brightness-110; }
+  .btn-dark { @apply border border-[color:var(--c-line)] bg-[color:var(--c-alt2)] text-paper hover:border-gold hover:text-gold-light; }
+  .btn-ghost-light { @apply border border-gold/40 text-paper hover:border-gold-light hover:text-gold-light; }
+  .btn-ghost-dark { @apply border border-[color:var(--c-line)] hover:border-gold; color: var(--c-text); }
+  .field { @apply w-full rounded-xl border px-4 py-3 text-base transition-colors focus:border-gold; background-color: var(--c-field); border-color: var(--c-line); color: var(--c-text); }
+  .field::placeholder { color: var(--c-muted); opacity: 0.8; }
+  .field option { background: #14120d; color: #f6efe0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -39,3 +89,13 @@ body { font-size: 16px; line-height: 1.6; background: var(--paper); color: #1718
 .hue-range::-moz-range-track { height: 14px; border-radius: 9999px; background: transparent; }
 .hue-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -5px; border-radius: 9999px; background: #fff; border: 3px solid #0c0d0e; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
 .hue-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 9999px; background: #fff; border: 3px solid #0c0d0e; box-shadow: 0 1px 4px rgb(0 0 0 / .4); }
+
+.zone .ring-ink, .zone .border-ink { --tw-ring-color: var(--c-gold-text); border-color: var(--c-gold-text); }
+/* fundo dourado suave nas áreas de destaque */
+.gold-glow { background: radial-gradient(ellipse at 72% 35%, #33230b, #0a0a0b 66%); }
+.gold-line { position: absolute; left: -10%; right: -10%; bottom: 8%; height: 2px; background: linear-gradient(90deg, transparent, #e8b864, transparent); transform: rotate(-5deg); box-shadow: 0 0 34px 7px rgba(232, 184, 100, 0.25); pointer-events: none; }
+.glass { backdrop-filter: blur(12px); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(232, 184, 100, 0.25); }
+.eyebrow { font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--c-gold-text, #e8b864); }
+.zone-dark .glow-soft { background: radial-gradient(ellipse at 80% 20%, #2b1d0a99, transparent 60%); }
+.zone-light .glow-soft { background-color: #f7f3ea; }
+.zone-light .text-gold, .zone-light em.text-gold { color: var(--c-gold-text); }

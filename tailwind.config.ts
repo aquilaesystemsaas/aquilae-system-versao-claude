@@ -7,9 +7,9 @@ const config: Config = {
       colors: {
         ink: "#0C0D0E",
         "ink-2": "#171816",
-        gold: "#B58B43",
+        gold: "#E8B864",
         "gold-dark": "#8A6420",
-        "gold-light": "#EACB89",
+        "gold-light": "#F6D99A",
         paper: "#FCFBF8",
         muted: "#686963",
         line: "#E5E2DB",

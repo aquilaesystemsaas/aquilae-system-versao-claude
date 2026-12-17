@@ -8,5 +8,6 @@ export default async function PlatformLayout({ children }: { children: React.Rea
   const ws = await getWorkspace();
   const supabase = await createClient();
   const { count } = await supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "new");
-  return <AppShell ws={ws} newLeads={count ?? 0}>{children}</AppShell>;
+  const { count: valuations } = await supabase.from("property_submissions").select("id", { count: "exact", head: true }).eq("status", "new");
+  return <AppShell ws={ws} newLeads={count ?? 0} newValuations={valuations ?? 0}>{children}</AppShell>;
 }

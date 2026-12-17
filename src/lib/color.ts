@@ -48,3 +48,8 @@ export function hsvToRgb(h: number, s: number, v: number): [number, number, numb
   const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
   return [(r + m) * 255, (g + m) * 255, (b + m) * 255];
 }
+
+/** Cor de destaque legível sobre um fundo escuro: usa a própria cor se tiver contraste, senão o dourado da casa. */
+export function accentOnTone(accent: string, bg: string) {
+  return contrast(accent, bg) >= 4.5 ? accent : "#E8B864";
+}
