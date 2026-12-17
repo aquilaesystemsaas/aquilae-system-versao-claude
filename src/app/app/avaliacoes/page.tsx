@@ -5,7 +5,7 @@ import { propertyTypes } from "@/lib/properties";
 import { formatBRL } from "@/lib/utils";
 import { whatsappDigits } from "@/lib/site-shared";
 import { SubmissionCard, type SubmissionView } from "@/components/submission-card";
-import { submissionStatuses, type SubmissionStatus } from "./actions";
+import { submissionStatuses, type SubmissionStatus } from "@/lib/submissions";
 
 export const metadata = { title: "Avaliação de imóvel" };
 export const dynamic = "force-dynamic";

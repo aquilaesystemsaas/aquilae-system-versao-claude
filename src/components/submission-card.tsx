@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { deleteSubmission, submissionStatuses, updateSubmission, type SubmissionStatus } from "@/app/app/avaliacoes/actions";
+import { deleteSubmission, updateSubmission } from "@/app/app/avaliacoes/actions";
+import { submissionStatuses, type SubmissionStatus } from "@/lib/submissions";
 
 export type SubmissionView = {
   id: string; name: string; phone: string | null; whatsapp: string | null; email: string | null;
