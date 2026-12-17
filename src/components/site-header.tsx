@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./logo";
 import { createClient } from "@/lib/supabase/server";
+import { ThemeToggle } from "./theme-toggle";
 
 const links = [
   { href: "/#funcionalidades", label: "Funcionalidades" },
@@ -29,6 +30,7 @@ export async function SiteHeader() {
           ))}
         </nav>
         <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-paper/80 transition-colors hover:text-gold-light" />
           {user ? (
             <Link href="/app" className="btn btn-gold">Abrir painel</Link>
           ) : (
@@ -54,6 +56,7 @@ export async function SiteHeader() {
                   <Link key={l.href} href={l.href} className="flex min-h-12 items-center rounded-lg px-3 text-base hover:bg-white/5">{l.label}</Link>
                 ))}
                 <hr className="my-2 border-white/10" />
+                <ThemeToggle className="mb-1 flex min-h-12 items-center gap-2 rounded-lg px-3 text-base hover:bg-white/5" />
                 {user ? (
                   <Link href="/app" className="btn btn-gold">Abrir painel</Link>
                 ) : (

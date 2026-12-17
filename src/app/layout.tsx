@@ -22,8 +22,12 @@ export const viewport: Viewport = { themeColor: "#141311", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${display.variable} ${sans.variable}`}>
-      <body className="zone zone-dark">
+    <html lang="pt-BR" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        {/* aplica o tema salvo antes de desenhar a página, para não piscar */}
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}` }} />
+      </head>
+      <body className="zone zone-auto">
         <a href="#conteudo" className="sr-only z-[70] rounded-full bg-gold px-5 py-3 font-semibold text-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Pular para o conteúdo</a>
         {children}
         <CookieConsent />

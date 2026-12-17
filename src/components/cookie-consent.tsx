@@ -61,7 +61,7 @@ export function CookieConsent() {
       {consent?.analytics && <Analytics />}
       {open && (
         <div ref={region} tabIndex={-1} role="region" aria-label="Aviso de cookies"
-          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] max-h-[85vh] overflow-y-auto mx-auto max-w-3xl rounded-2xl bg-ink p-5 text-paper shadow-2xl ring-1 ring-white/15 outline-none md:p-6">
+          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] max-h-[85vh] overflow-y-auto mx-auto max-w-3xl rounded-2xl zone-dark bg-ink p-5 text-paper shadow-2xl ring-1 ring-white/15 outline-none md:p-6">
           <p className="font-semibold">Sua privacidade</p>
           <p className="mt-2 text-sm text-paper/80">
             Usamos cookies essenciais para o site funcionar. Com a sua permissão, também usamos cookies de estatística e de conteúdo de terceiros (como vídeos do YouTube).
@@ -71,9 +71,9 @@ export function CookieConsent() {
           {custom && (
             <fieldset className="mt-4 space-y-3 text-sm">
               <legend className="sr-only">Escolha as categorias de cookies</legend>
-              <label className="flex items-start gap-3 opacity-80"><input type="checkbox" checked disabled className="mt-1 h-4 w-4 accent-[#CDA862]" /><span><strong>Essenciais</strong> — sempre ativos; necessários para login e segurança.</span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} className="mt-1 h-4 w-4 accent-[#CDA862]" /><span><strong>Estatísticas</strong> — nos ajudam a entender como o site é usado.</span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" checked={embeds} onChange={(e) => setEmbeds(e.target.checked)} className="mt-1 h-4 w-4 accent-[#CDA862]" /><span><strong>Conteúdo de terceiros</strong> — vídeos e mapas de outros serviços.</span></label>
+              <label className="flex items-start gap-3 opacity-80"><input type="checkbox" checked disabled className="mt-1 h-4 w-4 accent-[#BF9F6E]" /><span><strong>Essenciais</strong> — sempre ativos; necessários para login e segurança.</span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} className="mt-1 h-4 w-4 accent-[#BF9F6E]" /><span><strong>Estatísticas</strong> — nos ajudam a entender como o site é usado.</span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" checked={embeds} onChange={(e) => setEmbeds(e.target.checked)} className="mt-1 h-4 w-4 accent-[#BF9F6E]" /><span><strong>Conteúdo de terceiros</strong> — vídeos e mapas de outros serviços.</span></label>
             </fieldset>
           )}
 

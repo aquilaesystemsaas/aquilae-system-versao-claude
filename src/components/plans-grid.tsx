@@ -36,7 +36,7 @@ export function PlansGrid({ plans }: { plans: Plan[] }) {
           const price = yearly ? p.price_yearly / 12 : p.price_monthly;
           return (
             <article key={p.id}
-              className={`flex flex-col rounded-3xl p-8 ${dark ? "bg-ink text-paper ring-1 ring-gold/60 md:-my-4 md:py-12" : "border border-line bg-white"}`}>
+              className={`flex flex-col rounded-3xl p-8 ${dark ? "zone-dark bg-ink text-paper ring-1 ring-gold/60 md:-my-4 md:py-12" : "border border-line bg-white"}`}>
               <h3 className="font-display text-3xl">{p.name}</h3>
               {p.description && <p className={`mt-1 text-sm ${dark ? "text-paper/70" : "text-muted"}`}>{p.description}</p>}
               <p className="mt-6 flex items-baseline gap-1">

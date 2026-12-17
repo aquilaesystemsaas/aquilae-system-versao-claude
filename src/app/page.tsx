@@ -29,7 +29,7 @@ const faqs = [
 export default function HomePage() {
   return (
     <>
-      <section id="conteudo" className="relative overflow-hidden bg-ink text-paper">
+      <section id="conteudo" className="zone-dark relative overflow-hidden bg-ink text-paper">
         <SiteHeader />
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-14 pt-28 sm:px-6 md:pt-40 md:pb-24 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pb-32">
           <div className="hero-rise">
@@ -95,7 +95,7 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <section id="como-funciona" className="bg-ink py-16 text-paper md:py-24">
+      <section id="como-funciona" className="zone-dark bg-ink py-16 text-paper md:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
           <h2 className="max-w-2xl font-display text-3xl md:text-4xl">Do cadastro ao primeiro cliente em quatro passos</h2>
           <ol className="mt-10 grid gap-8 md:mt-14 md:grid-cols-4 md:gap-10">
@@ -130,7 +130,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-ink py-14 text-center text-paper md:py-20">
+      <section className="zone-dark bg-ink py-14 text-center text-paper md:py-20">
         <div className="mx-auto max-w-2xl px-5 sm:px-6">
           <h2 className="font-display text-3xl md:text-4xl">Coloque sua presença digital no ar</h2>
           <p className="mt-4 text-paper/70">Crie sua conta e monte sua presença digital hoje mesmo.</p>

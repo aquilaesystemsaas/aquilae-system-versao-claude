@@ -6,7 +6,7 @@ import { LEGAL_DATE_LABEL } from "@/config/company";
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <div className="relative bg-ink pb-16 pt-36">
+      <div className="zone-dark relative bg-ink pb-16 pt-36">
         <SiteHeader />
         <div className="mx-auto max-w-3xl px-6">
           <h1 className="font-display text-4xl text-paper md:text-5xl">{title}</h1>

@@ -39,11 +39,11 @@ export function SignupForm({ plan, period }: { plan: string; period: string }) {
         </div>
       </div>
       <label className="flex items-start gap-3 text-sm text-[color:var(--c-t1)]">
-        <input type="checkbox" name="terms" required className="mt-1 h-4 w-4 accent-[#CDA862]" />
+        <input type="checkbox" name="terms" required className="mt-1 h-4 w-4 accent-[#BF9F6E]" />
         <span>Li e aceito os <Link href="/termos" className="font-medium underline">termos de uso</Link> e a <Link href="/privacidade" className="font-medium underline">política de privacidade</Link>.</span>
       </label>
       <label className="flex items-start gap-3 text-sm text-[color:var(--c-t1)]">
-        <input type="checkbox" name="marketing" className="mt-1 h-4 w-4 accent-[#CDA862]" />
+        <input type="checkbox" name="marketing" className="mt-1 h-4 w-4 accent-[#BF9F6E]" />
         <span>Quero receber novidades e dicas da Aquilae por e-mail <span className="text-muted">(opcional)</span>.</span>
       </label>
       <FormFeedback state={state} />

@@ -5,7 +5,7 @@ import { company } from "@/config/company";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-ink text-paper/70">
+    <footer className="zone-dark bg-ink text-paper/70">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
           <Logo height={48} />

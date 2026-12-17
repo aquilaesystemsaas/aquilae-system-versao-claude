@@ -17,7 +17,7 @@ export function YouTubeEmbed({ videoId, title }: { videoId: string; title: strin
     );
   }
   return (
-    <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-xl bg-ink p-6 text-center text-paper">
+    <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-xl zone-dark bg-ink p-6 text-center text-paper">
       <p className="max-w-md text-sm text-paper/80">Este vídeo é hospedado no YouTube. Ao carregá-lo, o YouTube pode usar cookies e coletar dados sobre você.</p>
       <div className="flex flex-wrap justify-center gap-3">
         <button type="button" className="btn btn-gold" onClick={() => setLoaded(true)}>Carregar vídeo</button>
