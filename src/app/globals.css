@@ -15,6 +15,9 @@ button, a, summary, label, select { touch-action: manipulation; }
 @media (max-width: 640px) { .field { font-size: 16px !important; } }
 body { font-size: 16px; line-height: 1.6; font-family: var(--font-sans), system-ui, sans-serif; -webkit-font-smoothing: antialiased; background: var(--c-bg); color: var(--c-text); }
 h1, h2, h3 { line-height: 1.15; }
+/* Números sempre na altura das letras maiúsculas (fáceis de ler) e com largura igual nas tabelas e preços */
+body { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "lnum" 1, "tnum" 1; }
+.font-display { font-variant-numeric: lining-nums proportional-nums; font-feature-settings: "lnum" 1, "pnum" 1; letter-spacing: -0.005em; }
 
 /* ===== Zonas de cor =====
    O produto todo é escuro com dourado (modelo Aquilae). Áreas claras (ex.: sites públicos

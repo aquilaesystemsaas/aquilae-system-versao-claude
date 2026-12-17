@@ -7,7 +7,7 @@ export type PhotoSpec = { key: string; label: string; long: number; short: numbe
 
 export const PHOTO_SPECS = {
   imovel: { key: "imovel", label: "Fotos do imóvel", long: 1200, short: 800, goodW: 1600, goodH: 1067 },
-  corretor: { key: "corretor", label: "Sua foto", long: 800, short: 600, goodW: 1000, goodH: 1300 },
+  corretor: { key: "corretor", label: "Sua foto", long: 500, short: 400, goodW: 800, goodH: 1000 },
   fundo: { key: "fundo", label: "Imagem de fundo do topo", long: 1600, short: 700, goodW: 1920, goodH: 1080, landscape: true },
   logo: { key: "logo", label: "Logo", long: 300, short: 80, goodW: 600, goodH: 200 },
   proprietario: { key: "proprietario", label: "Fotos do imóvel", long: 800, short: 600, goodW: 1280, goodH: 960 },
