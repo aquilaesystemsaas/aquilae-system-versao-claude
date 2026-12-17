@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/image";
 import { cutOutPerson } from "@/lib/cutout";
 import { siteAssetUrl } from "@/lib/site-shared";
+import { PHOTO_SPECS, checkPhoto, specHint } from "@/lib/photo-specs";
 
 type Mode = "photo" | "auto" | "ready";
 const modes: { k: Mode; title: string; desc: string }[] = [
@@ -18,24 +19,27 @@ export function BrokerPhotoField({ orgId, value, cutout, onChange }: { orgId: st
   const [file, setFile] = useState<File | null>(null);
   const [mode, setMode] = useState<Mode>("photo");
   const [origUrl, setOrigUrl] = useState<string | null>(null);
-  const [cut, setCut] = useState<{ blob: Blob; url: string } | null>(null);
+  const [cut, setCut] = useState<{ blob: Blob; url: string; method: "ia" | "fundo-liso" } | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
   const [busy, setBusy] = useState<"cut" | "send" | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const urls = useRef<string[]>([]);
   useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
   const mk = (b: Blob) => { const u = URL.createObjectURL(b); urls.current.push(u); return u; };
 
-  function pick(f: File | undefined) {
+  async function pick(f: File | undefined) {
     if (!f) return;
-    setErr(null); setCut(null); setFile(f); setOrigUrl(mk(f));
+    const chk = await checkPhoto(f, PHOTO_SPECS.corretor);
+    if (!chk.ok) { setErr(chk.problem); setDetail(null); return; }
+    setErr(null); setDetail(null); setCut(null); setFile(f); setOrigUrl(mk(f));
     setMode(f.type === "image/png" ? "photo" : "photo");
   }
   async function choose(m: Mode) {
     setMode(m); setErr(null);
     if (m === "auto" && file && !cut) {
       setBusy("cut");
-      try { const blob = await cutOutPerson(file); setCut({ blob, url: mk(blob) }); }
-      catch { setErr("Não foi possível recortar esta foto. Use a foto como está ou envie um PNG já recortado."); setMode("photo"); }
+      try { const r = await cutOutPerson(file); setCut({ blob: r.blob, url: mk(r.blob), method: r.method }); }
+      catch (e) { setErr("Não foi possível recortar esta foto automaticamente. Use a foto como está, ou envie um PNG já recortado (opção abaixo)."); setDetail(e instanceof Error ? e.message : String(e)); setMode("photo"); }
       setBusy(null);
     }
   }
@@ -64,8 +68,8 @@ export function BrokerPhotoField({ orgId, value, cutout, onChange }: { orgId: st
     <div className="min-w-0 space-y-3 md:col-span-3">
       <p className="text-sm font-medium">Sua foto</p>
       <div className="grid gap-4 sm:grid-cols-[11rem_1fr]">
-        <div className={`flex h-48 items-end justify-center overflow-hidden rounded-xl ring-1 ring-line ${onGold ? "bg-[radial-gradient(ellipse_at_50%_30%,#4a3410,#0a0a0b_75%)]" : "bg-stone-100"}`}>
-          {busy === "cut" ? <span className="m-auto px-3 text-center text-sm text-muted">Recortando… na 1ª vez pode demorar um pouco.</span>
+        <div className={`flex h-48 items-end justify-center overflow-hidden rounded-xl ring-1 ring-line ${onGold ? "bg-[#1e1c17]" : "bg-stone-100"}`}>
+          {busy === "cut" ? <span className="m-auto px-3 text-center text-sm text-muted">Recortando… na 1ª vez pode levar até 1 minuto.</span>
             : preview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={preview} alt="Pré-visualização da sua foto" className={`h-full w-full ${onGold ? "object-contain object-bottom" : "object-cover"}`} />
@@ -98,12 +102,14 @@ export function BrokerPhotoField({ orgId, value, cutout, onChange }: { orgId: st
             </>
           ) : value ? (
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input type="checkbox" checked={cutout} onChange={(e) => onChange(value, e.target.checked)} className="h-4 w-4 accent-[#E8B864]" />
+              <input type="checkbox" checked={cutout} onChange={(e) => onChange(value, e.target.checked)} className="h-4 w-4 accent-[#CDA862]" />
               Esta foto está sem fundo (recortada)
             </label>
           ) : null}
-          {!file && <p className="text-xs text-muted">Escolha, foto a foto, se quer recortar o fundo ou manter como está. Ao enviar, você declara ter o direito de usar a imagem.</p>}
+          {!file && <p className="text-xs text-muted">Escolha, foto a foto, se quer recortar o fundo ou manter como está. {specHint(PHOTO_SPECS.corretor)} Ao enviar, você declara ter o direito de usar a imagem.</p>}
           {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
+          {detail && <p className="break-words text-xs text-muted">Detalhe técnico: {detail}</p>}
+          {file && mode === "auto" && cut?.method === "fundo-liso" && <p className="text-xs text-muted">Recortei pelo fundo liso da foto. Confira as bordas na prévia; se não gostar, use a foto como está.</p>}
         </div>
       </div>
     </div>

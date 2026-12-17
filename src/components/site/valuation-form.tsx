@@ -7,6 +7,7 @@ import { submitValuation } from "@/app/s/[slug]/actions";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/image";
 import { propertyTypes } from "@/lib/properties";
+import { PHOTO_SPECS, checkPhoto, specHint } from "@/lib/photo-specs";
 import { Turnstile } from "./turnstile";
 
 type State = { error?: string; message?: string } | undefined;
@@ -25,15 +26,19 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
   const done = Boolean(state?.message);
   useEffect(() => () => files.forEach((f) => URL.revokeObjectURL(f.url)), [files]);
 
-  function add(list: FileList | null) {
+  async function add(list: FileList | null) {
     if (!list) return;
     const next = [...files];
+    const problems: string[] = [];
     for (const f of Array.from(list)) {
       if (next.length >= MAX_PHOTOS) break;
       if (!/^image\/(jpeg|png|webp)$/.test(f.type)) continue;
+      const chk = await checkPhoto(f, PHOTO_SPECS.proprietario);
+      if (!chk.ok) { problems.push(chk.problem); continue; }
       next.push({ file: f, url: URL.createObjectURL(f) });
     }
     setFiles(next);
+    setErr(problems.length ? problems.join(" ") : null);
   }
   const drop = (i: number) => setFiles((l) => { URL.revokeObjectURL(l[i].url); return l.filter((_, k) => k !== i); });
 
@@ -96,7 +101,7 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
       <div className="space-y-2">
         <p className="text-sm font-medium" id="v-photos-l">Fotos do imóvel <span className="font-normal text-muted">(opcional, até {MAX_PHOTOS})</span></p>
         <label htmlFor="v-photos" className={`block cursor-pointer rounded-xl border-2 border-dashed border-gold/40 p-5 text-center text-sm text-muted transition-colors hover:border-gold ${files.length >= MAX_PHOTOS ? "opacity-50" : ""}`}>
-          <span className="font-medium text-gold-dark">Toque para escolher as fotos</span><br />fachada, sala, cozinha e quartos ajudam
+          <span className="font-medium text-gold-dark">Toque para escolher as fotos</span><br />fachada, sala, cozinha e quartos ajudam<br /><span className="text-xs">{specHint(PHOTO_SPECS.proprietario)}</span>
           <input id="v-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={files.length >= MAX_PHOTOS || busy} onChange={(e) => { add(e.target.files); e.target.value = ""; setPaths(""); }} className="sr-only" aria-labelledby="v-photos-l" />
         </label>
         {files.length > 0 && (
@@ -113,7 +118,7 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
       </div>
 
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-[#E8B864]" />
+        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-[#CDA862]" />
         <span>Concordo em ser contatado(a) sobre a avaliação e que meus dados e fotos sejam tratados conforme a <Link href={`${base}/politica-de-privacidade`} className="font-medium underline" target="_blank">política de privacidade</Link>. Tenho direito de enviar estas fotos.</span>
       </label>
       <Turnstile />

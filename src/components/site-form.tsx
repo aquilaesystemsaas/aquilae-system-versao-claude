@@ -3,10 +3,11 @@
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/image";
+import { PHOTO_SPECS, checkPhoto, specHint, type PhotoSpec } from "@/lib/photo-specs";
 import { ColorPicker } from "./color-picker";
 import { BrokerPhotoField } from "./broker-photo-field";
 import { HEX } from "@/lib/color";
-import { layoutInfo, layoutOf, blockLabels, newBlock, type Block, type BlockType, type LayoutKey } from "@/lib/site-layouts";
+import { layoutInfo, layoutOf, layoutDefaults, blockLabels, newBlock, type Block, type BlockType, type LayoutKey } from "@/lib/site-layouts";
 import { saveSite, setSitePublished, type SiteInput } from "@/app/app/site/actions";
 import { siteAssetUrl, siteExtras, themes, type Site, type ThemeKey } from "@/lib/site-shared";
 
@@ -20,7 +21,7 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
   );
 }
 
-function ImageField({ label, hint, orgId, kind, value, onChange, max }: { label: string; hint: string; orgId: string; kind: string; value: string; onChange: (p: string) => void; max: number }) {
+function ImageField({ label, hint, orgId, kind, value, onChange, max, spec }: { label: string; hint: string; orgId: string; kind: string; value: string; onChange: (p: string) => void; max: number; spec: PhotoSpec }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const id = `img-${kind}`;
@@ -28,6 +29,8 @@ function ImageField({ label, hint, orgId, kind, value, onChange, max }: { label:
     if (!file) return;
     setBusy(true); setErr(null);
     try {
+      const chk = await checkPhoto(file, spec);
+      if (!chk.ok) { setErr(chk.problem); setBusy(false); return; }
       const supabase = createClient();
       const blob = await shrinkImage(file, max);
       const path = `${orgId}/${kind}-${crypto.randomUUID()}.webp`;
@@ -44,7 +47,7 @@ function ImageField({ label, hint, orgId, kind, value, onChange, max }: { label:
       <p className="text-sm font-medium">{label}</p>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={`Pré-visualização: ${label}`} className="h-24 w-full rounded-xl bg-[#0a0a0b] object-contain" />
+        <img src={url} alt={`Pré-visualização: ${label}`} className="h-24 w-full rounded-xl bg-[#141311] object-contain" />
       ) : <div className="flex h-24 w-full items-center justify-center rounded-xl bg-line text-sm text-muted">Sem imagem</div>}
       <div className="flex flex-wrap items-center gap-3">
         <label htmlFor={id} className={`btn btn-dark !px-4 !py-2 focus-within:ring-2 focus-within:ring-gold ${busy ? "opacity-60" : "cursor-pointer"}`}>
@@ -53,7 +56,7 @@ function ImageField({ label, hint, orgId, kind, value, onChange, max }: { label:
         </label>
         {value && <button type="button" onClick={() => onChange("")} className="text-sm text-red-700 underline">Remover</button>}
       </div>
-      <p className="text-xs text-muted">{hint}</p>
+      <p className="text-xs text-muted">{hint} {specHint(spec)}</p>
       {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
     </div>
   );
@@ -64,7 +67,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
     slug: site.slug, theme_preset: site.theme?.preset === "custom" || (site.theme?.preset as string) in themes ? (site.theme!.preset as string) : "ouro",
     broker_name: site.broker_name ?? "", agency_name: site.agency_name ?? "", creci: site.creci ?? "", tagline: site.tagline ?? "", about: site.about ?? "",
     whatsapp: site.whatsapp ?? "", whatsapp_message: site.whatsapp_message ?? "", contact_phone: site.contact_phone ?? "", contact_email: site.contact_email ?? "", address: site.address ?? "",
-    theme_primary: HEX.test(site.theme?.primary ?? "") ? site.theme!.primary : "#0C0D0E", theme_accent: HEX.test(site.theme?.accent ?? "") ? site.theme!.accent : "#E8B864",
+    theme_primary: HEX.test(site.theme?.primary ?? "") ? site.theme!.primary : "#0C0D0E", theme_accent: HEX.test(site.theme?.accent ?? "") ? site.theme!.accent : "#CDA862",
     ...(() => { const l = layoutOf(site.settings); return { layout: l.layout, header: l.header, tone: l.tone, blocks: l.blocks }; })(),
     logo_path: site.logo_path ?? "", broker_photo_path: site.broker_photo_path ?? "", hero_image_path: site.hero_image_path ?? "",
     ...(() => { const x = siteExtras(site.settings); return { photo_cutout: x.photoCutout, stat_years: x.statYears, stat_deals: x.statDeals }; })(),
@@ -79,7 +82,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
   function chooseLayout(k: LayoutKey) {
     // ao escolher "Livre" pela primeira vez, parte do layout que estava ativo
     setV((p) => {
-      if (k !== "livre") return { ...p, layout: k };
+      if (k !== "livre") return { ...p, layout: k, tone: layoutDefaults[k].tone };
       const cur = layoutOf({ layout: p.layout, header: p.header, tone: p.tone, blocks: p.blocks });
       return { ...p, layout: "livre", header: cur.header, tone: cur.tone, blocks: cur.blocks.map((b) => ({ ...b })) };
     });
@@ -169,16 +172,18 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
             );
           })}
         </div>
+        <div role="radiogroup" aria-label="Fundo da página" className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="font-medium">Fundo da página:</span>
+          {([["dark", "Escuro"], ["light", "Claro (creme)"]] as const).map(([k, l]) => (
+            <button key={k} type="button" role="radio" aria-checked={v.tone === k} onClick={() => set("tone", k)} className={`min-h-11 rounded-full px-4 py-1.5 ${v.tone === k ? "bg-gold text-ink font-semibold" : "bg-white ring-1 ring-line"}`}>{l}</button>
+          ))}
+        </div>
         {v.layout === "livre" && (
           <div className="space-y-4 rounded-xl bg-paper p-4 ring-1 ring-line">
             <div role="radiogroup" aria-label="Estilo do topo" className="flex flex-wrap items-center gap-3 text-sm">
               <span className="font-medium">Topo do site:</span>
               {([["bar", "Colorido"], ["light", "Claro"]] as const).map(([k, l]) => (
                 <button key={k} type="button" role="radio" aria-checked={v.header === k} onClick={() => set("header", k)} className={`min-h-11 rounded-full px-4 py-1.5 ${v.header === k ? "bg-gold text-ink" : "bg-white ring-1 ring-line"}`}>{l}</button>
-              ))}
-              <span className="ml-2 font-medium">Fundo da página:</span>
-              {([["dark", "Escuro"], ["light", "Claro"]] as const).map(([k, l]) => (
-                <button key={k} type="button" role="radio" aria-checked={v.tone === k} onClick={() => set("tone", k)} className={`min-h-11 rounded-full px-4 py-1.5 ${v.tone === k ? "bg-gold text-ink" : "bg-white ring-1 ring-line"}`}>{l}</button>
               ))}
             </div>
             <p className="text-sm text-muted">Escolha quais blocos aparecem e a ordem. Use as setas para mover.</p>
@@ -187,7 +192,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
                 <li key={b.id} className="rounded-xl bg-white p-4 ring-1 ring-line">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="min-w-0 flex-1 font-medium">{blockLabels[b.type]}</span>
-                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={b.visible} onChange={(e) => patchBlock(i, { visible: e.target.checked })} className="h-4 w-4 accent-[#E8B864]" />Mostrar</label>
+                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={b.visible} onChange={(e) => patchBlock(i, { visible: e.target.checked })} className="h-4 w-4 accent-[#CDA862]" />Mostrar</label>
                     <button type="button" onClick={() => moveBlock(i, -1)} disabled={i === 0} aria-label={`Mover ${blockLabels[b.type]} para cima`} className="min-h-11 min-w-11 rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↑</button>
                     <button type="button" onClick={() => moveBlock(i, 1)} disabled={i === v.blocks.length - 1} aria-label={`Mover ${blockLabels[b.type]} para baixo`} className="min-h-11 min-w-11 rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↓</button>
                     <button type="button" onClick={() => removeBlock(i)} className="text-sm text-red-700 underline">Remover<span className="sr-only"> {blockLabels[b.type]}</span></button>
@@ -234,8 +239,8 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
         )}
         <div className="grid gap-6 md:grid-cols-3">
           <BrokerPhotoField orgId={orgId} value={v.broker_photo_path} cutout={v.photo_cutout} onChange={(p, c) => setV((s) => ({ ...s, broker_photo_path: p, photo_cutout: p ? c : false }))} />
-          <ImageField label="Logo" hint="Fundo transparente funciona melhor. Aparece no topo, sobre a cor do tema." orgId={orgId} kind="logo" value={v.logo_path} onChange={(p) => set("logo_path", p)} max={800} />
-          <ImageField label="Imagem de fundo do topo" hint="Foto de fundo da página inicial (opcional)." orgId={orgId} kind="hero" value={v.hero_image_path} onChange={(p) => set("hero_image_path", p)} max={1920} />
+          <ImageField label="Logo" hint="Fundo transparente funciona melhor. Aparece no topo, sobre a cor do tema." orgId={orgId} kind="logo" value={v.logo_path} onChange={(p) => set("logo_path", p)} max={800} spec={PHOTO_SPECS.logo} />
+          <ImageField label="Imagem de fundo do topo" hint="Foto de fundo da página inicial (opcional)." orgId={orgId} kind="hero" value={v.hero_image_path} onChange={(p) => set("hero_image_path", p)} max={1920} spec={PHOTO_SPECS.fundo} />
         </div>
         <p className="text-xs text-muted">Ao enviar imagens, você declara ter o direito de usá-las e divulgá-las.</p>
       </fieldset>
@@ -250,7 +255,7 @@ function LayoutThumb({ kind }: { kind: LayoutKey }) {
   const bar = "bg-stone-500", soft = "bg-line";
   return (
     <span aria-hidden="true" className="block h-20 overflow-hidden rounded-lg bg-white ring-1 ring-line">
-      {kind === "aquilae" && (<span className="relative block h-full bg-[#0a0a0b]"><span className="absolute left-2 top-3 block h-2 w-1/2 rounded bg-white/70" /><span className="absolute left-2 top-7 block h-1.5 w-1/3 rounded bg-[#E8B864]" /><span className="absolute bottom-0 right-3 block h-14 w-7 rounded-t-full bg-[#E8B864]/70" /><span className="absolute bottom-2 left-2 block h-1 w-1/2 rounded bg-[#E8B864]/40" /></span>)}
+      {kind === "aquilae" && (<span className="relative block h-full bg-[#141311]"><span className="absolute left-2 top-3 block h-2 w-1/2 rounded bg-white/70" /><span className="absolute left-2 top-7 block h-1.5 w-1/3 rounded bg-[#CDA862]" /><span className="absolute bottom-0 right-3 block h-14 w-7 rounded-t-full bg-[#CDA862]/70" /><span className="absolute bottom-2 left-2 block h-1 w-1/2 rounded bg-[#CDA862]/40" /></span>)}
       {kind === "classico" && (<><span className={`block h-9 ${bar}`} /><span className="mt-1.5 grid grid-cols-3 gap-1 px-1.5"><span className={`h-6 rounded ${soft}`} /><span className={`h-6 rounded ${soft}`} /><span className={`h-6 rounded ${soft}`} /></span></>)}
       {kind === "moderno" && (<span className="grid h-full grid-cols-2 gap-1.5 p-1.5"><span className="space-y-1 pt-2"><span className={`block h-2 w-3/4 rounded ${bar}`} /><span className={`block h-1.5 w-1/2 rounded ${soft}`} /></span><span className={`rounded ${soft}`} /></span>)}
       {kind === "vitrine" && (<><span className={`block h-5 ${bar}`} /><span className="mt-1.5 grid grid-cols-4 gap-1 px-1.5"><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /></span></>)}

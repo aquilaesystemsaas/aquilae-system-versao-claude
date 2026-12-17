@@ -5,11 +5,11 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#0C0D0E",
-        "ink-2": "#171816",
-        gold: "#E8B864",
+        ink: "#15130F",
+        "ink-2": "#1E1C17",
+        gold: "#CDA862",
         "gold-dark": "#8A6420",
-        "gold-light": "#F6D99A",
+        "gold-light": "#E1C48A",
         paper: "#FCFBF8",
         muted: "#686963",
         line: "#E5E2DB",

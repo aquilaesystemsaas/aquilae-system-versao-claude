@@ -71,9 +71,9 @@ export function CookieConsent() {
           {custom && (
             <fieldset className="mt-4 space-y-3 text-sm">
               <legend className="sr-only">Escolha as categorias de cookies</legend>
-              <label className="flex items-start gap-3 opacity-80"><input type="checkbox" checked disabled className="mt-1 h-4 w-4 accent-[#E8B864]" /><span><strong>Essenciais</strong> — sempre ativos; necessários para login e segurança.</span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} className="mt-1 h-4 w-4 accent-[#E8B864]" /><span><strong>Estatísticas</strong> — nos ajudam a entender como o site é usado.</span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" checked={embeds} onChange={(e) => setEmbeds(e.target.checked)} className="mt-1 h-4 w-4 accent-[#E8B864]" /><span><strong>Conteúdo de terceiros</strong> — vídeos e mapas de outros serviços.</span></label>
+              <label className="flex items-start gap-3 opacity-80"><input type="checkbox" checked disabled className="mt-1 h-4 w-4 accent-[#CDA862]" /><span><strong>Essenciais</strong> — sempre ativos; necessários para login e segurança.</span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} className="mt-1 h-4 w-4 accent-[#CDA862]" /><span><strong>Estatísticas</strong> — nos ajudam a entender como o site é usado.</span></label>
+              <label className="flex items-start gap-3"><input type="checkbox" checked={embeds} onChange={(e) => setEmbeds(e.target.checked)} className="mt-1 h-4 w-4 accent-[#CDA862]" /><span><strong>Conteúdo de terceiros</strong> — vídeos e mapas de outros serviços.</span></label>
             </fieldset>
           )}
 

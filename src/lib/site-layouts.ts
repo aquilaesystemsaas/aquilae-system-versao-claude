@@ -30,7 +30,7 @@ export const blockLabels: Record<BlockType, string> = {
 };
 
 export const layoutInfo: Record<LayoutKey, { label: string; desc: string }> = {
-  aquilae: { label: "Aquilae", desc: "O visual da casa: fundo preto e dourado, sua foto em destaque no topo e busca sobreposta." },
+  aquilae: { label: "Aquilae", desc: "O visual da casa: topo preto e dourado com sua foto em destaque, busca sobreposta e fundo creme (pode trocar para escuro)." },
   classico: { label: "Clássico", desc: "Topo colorido e grande, imóveis em grade de 3 colunas. Elegante e tradicional." },
   moderno: { label: "Moderno", desc: "Fundo claro, muito espaço e foto grande ao lado do título. Limpo e sofisticado." },
   vitrine: { label: "Vitrine", desc: "Busca e imóveis logo na primeira tela. Ideal para quem tem muitos imóveis." },
@@ -41,7 +41,7 @@ const vender: Block = { id: "vender", type: "vender", visible: true };
 
 export const layoutDefaults: Record<Exclude<LayoutKey, "livre">, { header: HeaderStyle; tone: Tone; blocks: Block[] }> = {
   aquilae: {
-    header: "bar", tone: "dark",
+    header: "bar", tone: "light",
     blocks: [
       { id: "hero", type: "hero", visible: true, style: "aquilae" },
       { id: "destaques", type: "destaques", visible: true, count: 6, cols: 3 },
@@ -117,7 +117,7 @@ export function sanitizeBlocks(input: unknown): Block[] {
 export function layoutOf(settings: Record<string, unknown> | null | undefined): { layout: LayoutKey; header: HeaderStyle; tone: Tone; blocks: Block[] } {
   const s = settings ?? {};
   const key = (["aquilae", "classico", "moderno", "vitrine", "livre"] as const).includes(s.layout as LayoutKey) ? (s.layout as LayoutKey) : "aquilae";
-  if (key !== "livre") return { layout: key, ...layoutDefaults[key] };
+  if (key !== "livre") return { layout: key, ...layoutDefaults[key], tone: s.tone === "dark" || s.tone === "light" ? s.tone : layoutDefaults[key].tone };
   const blocks = sanitizeBlocks(s.blocks);
   return {
     layout: key,

@@ -4,9 +4,9 @@
 
 :root {
   --ink: #0c0d0e;
-  --gold: #e8b864;
+  --gold: #cda862;
   --paper: #fcfbf8;
-  --c-bg: #0a0a0b; --c-text: #f6efe0;
+  --c-bg: #141311; --c-text: #f3eee4;
 }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -20,15 +20,15 @@ h1, h2, h3 { line-height: 1.15; }
    O produto todo é escuro com dourado (modelo Aquilae). Áreas claras (ex.: sites públicos
    com layout claro) usam .zone-light. As classes do Tailwind abaixo leem estas variáveis. */
 .zone-light {
-  --c-bg: #fcfbf8; --c-card: #ffffff; --c-alt: #fafaf9; --c-alt2: #f5f5f4; --c-line: #e5e2db;
-  --c-text: #171816; --c-t1: #292524; --c-t2: #44403c; --c-muted: #686963; --c-gold-text: #8a6420;
+  --c-bg: #f6f2ea; --c-card: #ffffff; --c-alt: #efe9dd; --c-alt2: #e8e1d2; --c-line: #ddd5c4;
+  --c-text: #1c1a16; --c-t1: #2b2822; --c-t2: #47433b; --c-muted: #6b665c; --c-gold-text: #7c5a1b;
   --c-field: #ffffff; --c-red-bg: #fef2f2; --c-red-tx: #991b1b; --c-green-bg: #ecfdf5; --c-green-tx: #065f46; --c-amber-tx: #92400e;
   --c-ring-red: #fecaca; --c-ring-green: #a7f3d0;
 }
 .zone-dark {
-  --c-bg: #0a0a0b; --c-card: #14120d; --c-alt: #100e0a; --c-alt2: #1c1a14; --c-line: rgba(232, 184, 100, 0.22);
-  --c-text: #f6efe0; --c-t1: #ece3cf; --c-t2: #cfc5ae; --c-muted: #b9ae98; --c-gold-text: #e8b864;
-  --c-field: #100e0a; --c-red-bg: rgba(229, 100, 90, 0.14); --c-red-tx: #ffaaa2; --c-green-bg: rgba(76, 195, 138, 0.14); --c-green-tx: #8be5b8; --c-amber-tx: #f2c46d;
+  --c-bg: #141311; --c-card: #1c1b18; --c-alt: #181714; --c-alt2: #24221e; --c-line: rgba(255, 255, 255, 0.11);
+  --c-text: #f3eee4; --c-t1: #e6dfd0; --c-t2: #c9c1b1; --c-muted: #a39d90; --c-gold-text: #d4b06a;
+  --c-field: #171613; --c-red-bg: rgba(229, 100, 90, 0.14); --c-red-tx: #ffaaa2; --c-green-bg: rgba(76, 195, 138, 0.14); --c-green-tx: #8be5b8; --c-amber-tx: #f2c46d;
   --c-ring-red: rgba(229, 100, 90, 0.4); --c-ring-green: rgba(76, 195, 138, 0.4);
   color-scheme: dark;
 }
@@ -66,13 +66,13 @@ h1, h2, h3 { line-height: 1.15; }
 @layer components {
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60; }
   .btn { @apply tracking-wide; }
-  .btn-gold { background-image: linear-gradient(135deg, #f6d99a, #e8b864); @apply text-ink shadow-[0_6px_24px_-8px_rgba(232,184,100,0.55)] hover:brightness-110; }
+  .btn-gold { @apply bg-gold text-ink hover:bg-gold-light; }
   .btn-dark { @apply border border-[color:var(--c-line)] bg-[color:var(--c-alt2)] text-paper hover:border-gold hover:text-gold-light; }
-  .btn-ghost-light { @apply border border-gold/40 text-paper hover:border-gold-light hover:text-gold-light; }
+  .btn-ghost-light { @apply border border-white/25 text-paper hover:border-gold hover:text-gold-light; }
   .btn-ghost-dark { @apply border border-[color:var(--c-line)] hover:border-gold; color: var(--c-text); }
   .field { @apply w-full rounded-xl border px-4 py-3 text-base transition-colors focus:border-gold; background-color: var(--c-field); border-color: var(--c-line); color: var(--c-text); }
   .field::placeholder { color: var(--c-muted); opacity: 0.8; }
-  .field option { background: #14120d; color: #f6efe0; }
+  .field option { background: #1c1b18; color: #f3eee4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -92,10 +92,9 @@ h1, h2, h3 { line-height: 1.15; }
 
 .zone .ring-ink, .zone .border-ink { --tw-ring-color: var(--c-gold-text); border-color: var(--c-gold-text); }
 /* fundo dourado suave nas áreas de destaque */
-.gold-glow { background: radial-gradient(ellipse at 72% 35%, #33230b, #0a0a0b 66%); }
-.gold-line { position: absolute; left: -10%; right: -10%; bottom: 8%; height: 2px; background: linear-gradient(90deg, transparent, #e8b864, transparent); transform: rotate(-5deg); box-shadow: 0 0 34px 7px rgba(232, 184, 100, 0.25); pointer-events: none; }
-.glass { backdrop-filter: blur(12px); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(232, 184, 100, 0.25); }
-.eyebrow { font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--c-gold-text, #e8b864); }
-.zone-dark .glow-soft { background: radial-gradient(ellipse at 80% 20%, #2b1d0a99, transparent 60%); }
-.zone-light .glow-soft { background-color: #f7f3ea; }
+.gold-glow { background-color: #171612; }
+.gold-line { display: none; }
+.glass { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--c-line); }
+.eyebrow { font-size: 0.74rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-gold-text, #cda862); }
+.glow-soft { background-color: var(--c-alt); }
 .zone-light .text-gold, .zone-light em.text-gold { color: var(--c-gold-text); }

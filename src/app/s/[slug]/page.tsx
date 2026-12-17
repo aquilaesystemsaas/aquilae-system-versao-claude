@@ -39,7 +39,7 @@ export default async function SiteHome({ params }: { params: Promise<{ slug: str
   ]);
 
   return (
-    <Blocks blocks={blocks} site={site} base={base} slug={slug} accentText={tone === "dark" ? accentOnTone(t.accent, "#0A0A0B") : t.accentText}
+    <Blocks blocks={blocks} site={site} base={base} slug={slug} accentText={tone === "dark" ? accentOnTone(t.accent, "#141311") : t.accentText}
       featured={(featured.data ?? []) as PublicProperty[]} latest={latest.items} testimonials={testimonials ?? []}
       extras={siteExtras(site.settings)} propertyCount={latest.total ?? latest.items.length} />
   );

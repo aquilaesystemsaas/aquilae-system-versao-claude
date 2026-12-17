@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { PHOTO_SPECS, checkPhoto, specHint } from "@/lib/photo-specs";
 import { createClient } from "@/lib/supabase/client";
 
 export type Photo = { id: string; storage_path: string; is_cover: boolean; position: number; alt_text?: string | null };
@@ -34,9 +35,12 @@ export function PhotoManager({ orgId, propertyId, initial, onChange, disabled }:
     setError(null);
     let list = photos;
     const arr = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    const rejected: string[] = [];
     for (let i = 0; i < arr.length; i++) {
       setBusy(`Enviando foto ${i + 1} de ${arr.length}...`);
       try {
+        const chk = await checkPhoto(arr[i], PHOTO_SPECS.imovel);
+        if (!chk.ok) { rejected.push(chk.problem); continue; }
         const blob = await shrink(arr[i]);
         const path = `${orgId}/${propertyId}/${crypto.randomUUID()}.webp`;
         const up = await supabase.storage.from("property-images").upload(path, blob, { contentType: "image/webp" });
@@ -51,6 +55,7 @@ export function PhotoManager({ orgId, propertyId, initial, onChange, disabled }:
         setError("Não foi possível enviar uma das fotos. Use JPG, PNG ou WebP de até 8 MB.");
       }
     }
+    if (rejected.length) setError(rejected.join(" "));
     setBusy(null);
     if (input.current) input.current.value = "";
   }
@@ -90,6 +95,7 @@ export function PhotoManager({ orgId, propertyId, initial, onChange, disabled }:
       <label htmlFor="photos" className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-line bg-white px-6 py-10 text-center transition-colors focus-within:border-ink focus-within:ring-2 focus-within:ring-gold ${disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer hover:border-gold-dark"}`}>
         <span className="font-semibold">Clique para escolher as fotos</span>
         <span className="mt-1 text-sm text-muted">{disabled ? "Marque a declaração de direito de uso das imagens para liberar o envio." : "JPG, PNG ou WebP. Você pode selecionar várias de uma vez. A primeira será a capa."}</span>
+        <span className="mt-1 text-sm text-muted">{specHint(PHOTO_SPECS.imovel)}</span>
       </label>
       <input ref={input} id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" disabled={!!busy || disabled} onChange={(e) => upload(e.target.files)} />
       {busy && <p role="status" className="mt-3 text-sm text-muted">{busy}</p>}
