@@ -31,30 +31,29 @@ export default function HomePage() {
     <>
       <section id="conteudo" className="relative overflow-hidden bg-ink text-paper">
         <SiteHeader />
-        <div className="pointer-events-none absolute -right-40 top-10 h-[34rem] w-[34rem] rounded-full bg-gold/10 blur-3xl" aria-hidden="true" />
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 pb-24 pt-40 lg:grid-cols-[1.1fr_0.9fr] lg:pb-32">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-14 pt-28 sm:px-6 md:pt-40 md:pb-24 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:pb-32">
           <div className="hero-rise">
-            <h1 className="font-display text-4xl leading-[1.12] md:text-6xl">
+            <h1 className="font-display text-[2.1rem] leading-[1.15] sm:text-5xl md:text-6xl">
               Seu site, seus imóveis e seus clientes. <span className="text-gold-light">Tudo no mesmo lugar.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/70">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-paper/75 md:mt-6 md:text-lg">
               A Aquilae dá ao corretor autônomo um site profissional e um painel para organizar imóveis, contatos e visitas.
             </p>
-            <div className="mt-10 flex flex-wrap gap-4">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-10 md:gap-4">
               <Link href="/cadastro" className="btn btn-gold">Começar agora</Link>
               <Link href="/#funcionalidades" className="btn btn-ghost-light">Conhecer a plataforma</Link>
             </div>
           </div>
 
-          {/* Composição: site do corretor em desktop e celular */}
-          <div className="hero-rise relative mx-auto w-full max-w-md lg:max-w-none" style={{ animationDelay: "0.15s" }} aria-hidden="true">
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-ink-2 shadow-2xl">
+          {/* Composição: site do corretor (computador no desktop, celular em tela pequena) */}
+          <div className="hero-rise relative mx-auto w-full max-w-[16rem] lg:max-w-none" style={{ animationDelay: "0.15s" }} aria-hidden="true">
+            <div className="hidden overflow-hidden rounded-2xl border border-white/10 bg-ink-2 lg:block">
               <div className="flex items-center gap-1.5 border-b border-white/10 px-4 py-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-white/20" /><span className="h-2.5 w-2.5 rounded-full bg-white/20" /><span className="h-2.5 w-2.5 rounded-full bg-white/20" />
                 <span className="ml-4 rounded-full bg-white/5 px-3 py-1 text-[11px] text-paper/50">marina.aquilae.com.br</span>
               </div>
               <div className="space-y-4 p-5">
-                <div className="h-36 rounded-xl bg-gradient-to-br from-gold/30 via-ink-2 to-ink" />
+                <div className="h-36 rounded-xl bg-white/[0.06]" />
                 <div className="h-3 w-2/3 rounded bg-white/15" />
                 <div className="h-3 w-1/2 rounded bg-white/10" />
                 <div className="grid grid-cols-3 gap-3 pt-2">
@@ -68,19 +67,20 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
-            <div className="absolute -bottom-10 -left-4 w-32 rounded-[1.6rem] border border-white/15 bg-ink p-2 shadow-2xl sm:-left-10 sm:w-36">
-              <div className="space-y-2 rounded-[1.2rem] bg-ink-2 p-2.5">
-                <div className="h-20 rounded-lg bg-gradient-to-br from-gold/40 to-ink-2" />
+            <div className="mx-auto w-full max-w-[14rem] rounded-[1.8rem] border border-white/15 bg-ink p-2.5 lg:absolute lg:-bottom-10 lg:-left-10 lg:w-36 lg:max-w-none lg:rounded-[1.6rem] lg:p-2">
+              <div className="space-y-2.5 rounded-[1.4rem] bg-ink-2 p-3 lg:rounded-[1.2rem] lg:p-2.5">
+                <div className="h-24 rounded-lg bg-white/[0.07] lg:h-20" />
                 <div className="h-2 w-3/4 rounded bg-white/15" />
                 <div className="h-2 w-1/3 rounded bg-gold/60" />
-                <div className="h-7 rounded-full bg-gold" />
+                <div className="grid grid-cols-2 gap-2"><div className="h-14 rounded-md bg-white/10" /><div className="h-14 rounded-md bg-white/10" /></div>
+                <div className="h-8 rounded-full bg-gold lg:h-7" />
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="funcionalidades" className="mx-auto grid max-w-6xl gap-12 px-6 py-24 lg:grid-cols-[0.8fr_1.2fr]">
+      <section id="funcionalidades" className="mx-auto grid max-w-6xl gap-8 px-5 py-16 sm:px-6 md:gap-12 md:py-24 lg:grid-cols-[0.8fr_1.2fr]">
         <div className="lg:sticky lg:top-24 lg:self-start">
           <h2 className="font-display text-3xl md:text-4xl">Tudo o que o corretor usa no dia a dia</h2>
           <p className="mt-4 max-w-sm text-muted">Sem planilhas soltas, sem contatos perdidos no WhatsApp e sem depender de terceiros para atualizar seu site.</p>
@@ -95,10 +95,10 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <section id="como-funciona" className="bg-ink py-24 text-paper">
-        <div className="mx-auto max-w-6xl px-6">
+      <section id="como-funciona" className="bg-ink py-16 text-paper md:py-24">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6">
           <h2 className="max-w-2xl font-display text-3xl md:text-4xl">Do cadastro ao primeiro cliente em quatro passos</h2>
-          <ol className="mt-14 grid gap-10 md:grid-cols-4">
+          <ol className="mt-10 grid gap-8 md:mt-14 md:grid-cols-4 md:gap-10">
             {steps.map((s, i) => (
               <li key={s.title} className="border-t border-gold/50 pt-5">
                 <span className="font-display text-3xl text-gold-light">{i + 1}</span>
@@ -110,13 +110,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="planos" className="mx-auto max-w-6xl px-6 py-24">
-        <h2 className="mb-12 text-center font-display text-3xl md:text-4xl">Planos</h2>
+      <section id="planos" className="mx-auto max-w-6xl px-5 py-16 sm:px-6 md:py-24">
+        <h2 className="mb-10 md:mb-12 text-center font-display text-3xl md:text-4xl">Planos</h2>
         <PlansSection />
       </section>
 
-      <section id="duvidas" className="mx-auto max-w-3xl px-6 pb-24">
-        <h2 className="mb-8 font-display text-4xl">Dúvidas frequentes</h2>
+      <section id="duvidas" className="mx-auto max-w-3xl px-5 pb-16 sm:px-6 md:pb-24">
+        <h2 className="mb-6 font-display text-3xl md:mb-8 md:text-4xl">Dúvidas frequentes</h2>
         <div className="divide-y divide-line border-y border-line">
           {faqs.map((f) => (
             <details key={f.q} className="group py-5">
@@ -130,8 +130,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-ink py-20 text-center text-paper">
-        <div className="mx-auto max-w-2xl px-6">
+      <section className="bg-ink py-14 text-center text-paper md:py-20">
+        <div className="mx-auto max-w-2xl px-5 sm:px-6">
           <h2 className="font-display text-3xl md:text-4xl">Coloque sua presença digital no ar</h2>
           <p className="mt-4 text-paper/70">Crie sua conta e monte sua presença digital hoje mesmo.</p>
           <Link href="/cadastro" className="btn btn-gold mt-8">Criar minha conta</Link>

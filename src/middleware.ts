@@ -39,8 +39,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.rewrite(url, { request: { headers } });
   }
 
-  const { response, user } = await updateSession(request);
   const path = request.nextUrl.pathname;
+  // Admin, login e cadastro: confirmação completa no Supabase. Resto (painel e páginas públicas): só lê/renova o cookie,
+  // sem ida ao servidor do Supabase a cada clique. O painel confirma o usuário em getWorkspace() e o banco tem RLS.
+  const strict = path === "/admin" || path.startsWith("/admin/") || path === "/login" || path === "/cadastro";
+  const { response, user } = await updateSession(request, strict);
 
   const isPrivate = path === "/app" || path.startsWith("/app/") || path === "/admin" || path.startsWith("/admin/");
   if (isPrivate && !user) {

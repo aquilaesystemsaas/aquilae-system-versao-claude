@@ -4,7 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { addActivity } from "@/app/app/crm-actions";
 import { activityTypes, type ActivityType } from "@/lib/crm";
 
-export function ActivityForm({ leadId, contactId }: { leadId?: string; contactId?: string }) {
+export function ActivityForm({ leadId, contactId, dealId }: { leadId?: string; contactId?: string; dealId?: string }) {
   const uid = useId();
   const [type, setType] = useState<ActivityType>("note");
   const [text, setText] = useState("");
@@ -17,7 +17,7 @@ export function ActivityForm({ leadId, contactId }: { leadId?: string; contactId
       onSubmit={(e) => {
         e.preventDefault();
         start(async () => {
-          const r = await addActivity({ leadId, contactId, type, text });
+          const r = await addActivity({ leadId, contactId, dealId, type, text });
           if (r.ok) { setText(""); setMsg({ ok: true, text: "Registrado no histórico." }); } else setMsg({ ok: false, text: r.error ?? "Erro." });
         });
       }}

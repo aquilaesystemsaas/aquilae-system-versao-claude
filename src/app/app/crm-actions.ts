@@ -17,6 +17,7 @@ function refresh() {
   revalidatePath("/app/leads");
   revalidatePath("/app/contatos");
   revalidatePath("/app/agenda");
+  revalidatePath("/app/negociacoes");
   revalidatePath("/app", "layout");
 }
 
@@ -30,7 +31,7 @@ function splitText(text: string): { subject: string; content: string | null } {
 }
 
 /** Lança uma anotação, ligação, conversa etc. no histórico de um lead e/ou contato. */
-export async function addActivity(input: { leadId?: string | null; contactId?: string | null; type: string; text: string }): Promise<Result> {
+export async function addActivity(input: { leadId?: string | null; contactId?: string | null; dealId?: string | null; type: string; text: string }): Promise<Result> {
   const ws = await getWorkspace();
   const type = input.type as ActivityType;
   if (!(type in activityTypes)) return { ok: false, error: "Tipo inválido." };
@@ -38,15 +39,24 @@ export async function addActivity(input: { leadId?: string | null; contactId?: s
   if (text.length < 2) return { ok: false, error: "Escreva o que aconteceu." };
   let leadId = id(input.leadId);
   let contactId = id(input.contactId);
-  if (!leadId && !contactId) return { ok: false, error: "Escolha um lead ou contato." };
+  const dealId = id(input.dealId);
+  let propertyId: string | null = null;
+  if (!leadId && !contactId && !dealId) return { ok: false, error: "Escolha um lead, contato ou negociação." };
   const supabase = await createClient();
+  if (dealId) {
+    const { data: deal } = await supabase.from("deals").select("id, contact_id, lead_id, property_id").eq("id", dealId).eq("organization_id", ws.organization.id).maybeSingle();
+    if (!deal) return { ok: false, error: "Negociação não encontrada." };
+    contactId = contactId ?? (deal.contact_id as string | null);
+    leadId = leadId ?? (deal.lead_id as string | null);
+    propertyId = deal.property_id as string | null;
+  }
   if (leadId) {
     const { data: lead } = await supabase.from("leads").select("id, contact_id").eq("id", leadId).eq("organization_id", ws.organization.id).maybeSingle();
     if (!lead) return { ok: false, error: "Lead não encontrado." };
     contactId = contactId ?? (lead.contact_id as string | null);
   }
   const { subject, content } = splitText(text);
-  const { error } = await supabase.from("activities").insert({ organization_id: ws.organization.id, lead_id: leadId, contact_id: contactId, type, subject, content, created_by: ws.userId });
+  const { error } = await supabase.from("activities").insert({ organization_id: ws.organization.id, lead_id: leadId, contact_id: contactId, deal_id: dealId, property_id: propertyId, type, subject, content, created_by: ws.userId });
   if (error) return { ok: false, error: "Não foi possível salvar." };
   if (leadId && contactActivityTypes.includes(type)) await supabase.from("leads").update({ last_contact_at: new Date().toISOString() }).eq("id", leadId).eq("organization_id", ws.organization.id);
   refresh();

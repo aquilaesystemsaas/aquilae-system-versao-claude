@@ -9,7 +9,12 @@ import { AppointmentForm, TaskForm } from "@/components/crm/schedule-forms";
 import { AppointmentItem, TaskItem, type AppointmentView, type TaskView } from "@/components/crm/agenda-items";
 import { ContactForm } from "@/components/crm/contact-form";
 import { DeleteContactButton } from "@/components/crm/delete-contact-button";
-import { contactKinds, fmtDateTime, type ContactKind } from "@/lib/crm";
+import { SearchProfileForm } from "@/components/crm/search-profile-form";
+import { InterestControl } from "@/components/crm/interest-control";
+import { contactKinds, fmtDateTime, type ContactKind, type InterestLevel } from "@/lib/crm";
+import { findMatches, hasProfile, profileFromContact } from "@/lib/matching";
+import { imageUrl, propertyTypes } from "@/lib/properties";
+import { formatBRL } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Ficha do contato" };
@@ -23,13 +28,21 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
   const { data: c } = await supabase.from("contacts").select("*").eq("id", id).eq("organization_id", ws.organization.id).maybeSingle();
   if (!c) notFound();
 
-  const [{ data: acts }, { data: leads }, { data: tasks }, { data: apps }] = await Promise.all([
+  const profile = profileFromContact(c as Record<string, unknown>);
+  const [{ data: acts }, { data: leads }, { data: tasks }, { data: apps }, matches, { data: interests }] = await Promise.all([
     supabase.from("activities").select("id, type, subject, content, occurred_at").eq("organization_id", ws.organization.id).eq("contact_id", id).order("occurred_at", { ascending: false }).limit(100),
     supabase.from("leads").select("id, name, status, created_at, property:properties(code, title)").eq("organization_id", ws.organization.id).eq("contact_id", id).order("created_at", { ascending: false }),
     supabase.from("tasks").select("id, title, description, due_at, priority, status").eq("organization_id", ws.organization.id).eq("contact_id", id).neq("status", "canceled").order("status", { ascending: false }).order("due_at", { nullsFirst: false }),
     supabase.from("appointments").select("id, title, type, starts_at, location, notes, status").eq("organization_id", ws.organization.id).eq("contact_id", id).order("starts_at", { ascending: false }).limit(20),
+    hasProfile(profile) ? findMatches(supabase, ws.organization.id, profile) : Promise.resolve([]),
+    supabase.from("property_interests").select("property_id, level").eq("organization_id", ws.organization.id).eq("contact_id", id),
   ]);
+  const levelOf = new Map((interests ?? []).map((i) => [i.property_id as string, i.level as InterestLevel]));
 
+  const extraIds = Array.from(levelOf.keys()).filter((pid) => !matches.some((m) => m.id === pid));
+  const { data: saved } = extraIds.length
+    ? await supabase.from("properties").select("id, code, title, city, neighborhood").eq("organization_id", ws.organization.id).in("id", extraIds)
+    : { data: [] as { id: string; code: string; title: string; city: string | null; neighborhood: string | null }[] };
   const wa = whatsappDigits(c.whatsapp ?? c.phone);
   const tel = (c.phone ?? c.whatsapp)?.replace(/[^\d+]/g, "");
   const now = Date.now();
@@ -54,6 +67,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
             {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="btn btn-gold !py-2.5">WhatsApp<span className="sr-only"> (nova aba)</span></a>}
             {tel && <a href={`tel:${tel}`} className="btn btn-ghost-dark !py-2.5">Ligar</a>}
             {c.email && <a href={`mailto:${c.email}`} className="btn btn-ghost-dark !py-2.5">E-mail</a>}
+            <Link href={`/app/negociacoes/novo?contato=${c.id}`} className="btn btn-ghost-dark !py-2.5">Abrir negociação</Link>
           </div>
         </div>
       </div>
@@ -66,6 +80,60 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
               const p = l.property as unknown as { code: string; title: string } | null;
               return <li key={l.id}><Link className="font-medium underline" href={`/app/leads/${l.id}`}>{l.name}</Link><span className="text-muted"> · {fmtDateTime(l.created_at as string)}{p ? ` · ${p.code} ${p.title}` : ""}</span></li>;
             })}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="busca" className="rounded-2xl border border-line bg-white p-4 sm:p-6">
+        <h2 id="busca" className="font-display text-xl">O que ele procura</h2>
+        <p className="mb-4 mt-1 text-sm text-muted">Preencha só o que o cliente disse. O sistema mostra, entre os seus imóveis publicados, os que combinam.</p>
+        <SearchProfileForm contactId={c.id} p={profile} />
+      </section>
+
+      {hasProfile(profile) && (
+        <section aria-labelledby="comp" className="rounded-2xl border border-line bg-white p-4 sm:p-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="comp" className="font-display text-xl">Imóveis compatíveis <span className="font-sans text-base text-muted">({matches.length})</span></h2>
+            <Link href={`/app/negociacoes/novo?contato=${c.id}`} className="min-h-11 py-2.5 text-sm font-semibold underline">Abrir negociação</Link>
+          </div>
+          {matches.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-dashed border-line p-5 text-center text-sm text-muted">Nenhum imóvel publicado combina com esse perfil. Tente ampliar o valor, os bairros ou o tipo.</p>
+          ) : (
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+              {matches.map((m) => {
+                const imgs = [...(m.property_images ?? [])].sort((a, b) => Number(b.is_cover) - Number(a.is_cover) || a.position - b.position);
+                const price = profile.purpose === "rent" ? m.rent_price : m.sale_price ?? m.rent_price;
+                return (
+                  <li key={m.id} className="overflow-hidden rounded-xl border border-line">
+                    <div className="aspect-[16/9] bg-stone-100">
+                      {imgs[0] && /* eslint-disable-next-line @next/next/no-img-element */ <img src={imageUrl(imgs[0].storage_path)} alt="" loading="lazy" className="h-full w-full object-cover" />}
+                    </div>
+                    <div className="p-3">
+                      <p className="text-xs text-muted">{m.code} · {propertyTypes[m.property_type] ?? m.property_type}</p>
+                      <p className="font-semibold leading-snug"><Link href={`/app/imoveis/${m.id}`} className="hover:underline">{m.title}</Link></p>
+                      <p className="text-sm text-muted">{[m.neighborhood, m.city].filter(Boolean).join(", ")}</p>
+                      <p className="mt-1 font-display text-lg">{price != null ? formatBRL(Number(price)) : "Sob consulta"}</p>
+                      <p className="text-xs text-muted">{[m.bedrooms != null ? `${m.bedrooms} quartos` : null, m.parking_spaces != null ? `${m.parking_spaces} vagas` : null, m.total_area != null ? `${m.total_area} m²` : null].filter(Boolean).join(" · ")}</p>
+                      <InterestControl contactId={c.id} propertyId={m.id} level={levelOf.get(m.id) ?? null} title={m.title} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {(saved ?? []).length > 0 && (
+        <section aria-labelledby="marc" className="rounded-2xl border border-line bg-white p-4 sm:p-6">
+          <h2 id="marc" className="font-display text-xl">Outros imóveis marcados</h2>
+          <ul className="mt-3 space-y-2">
+            {(saved ?? []).map((m) => (
+              <li key={m.id} className="rounded-xl border border-line p-3">
+                <p className="text-sm"><Link href={`/app/imoveis/${m.id}`} className="font-semibold underline">{m.code} — {m.title}</Link><span className="text-muted"> · {[m.neighborhood, m.city].filter(Boolean).join(", ")}</span></p>
+                <InterestControl contactId={c.id} propertyId={m.id} level={levelOf.get(m.id) ?? null} title={m.title} />
+              </li>
+            ))}
           </ul>
         </section>
       )}

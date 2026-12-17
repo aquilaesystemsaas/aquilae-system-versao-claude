@@ -17,9 +17,9 @@ export async function SiteHeader() {
 
   return (
     <header className="absolute inset-x-0 top-0 z-30">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-6 md:py-6">
         <Link href="/" aria-label="Aquilae System — início">
-          <Logo height={52} />
+          <Logo height={44} />
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-8 text-sm text-paper/80 md:flex">
           {links.map((l) => (
@@ -38,25 +38,31 @@ export async function SiteHeader() {
             </>
           )}
         </div>
-        <details className="relative md:hidden">
-          <summary className="btn btn-ghost-light cursor-pointer list-none px-4 py-2">Menu</summary>
-          <div className="absolute right-0 mt-3 w-64 rounded-2xl border border-white/10 bg-ink-2 p-4 text-sm text-paper shadow-2xl">
-            <nav className="flex flex-col gap-1" aria-label="Menu móvel">
-              {links.map((l) => (
-                <Link key={l.href} href={l.href} className="rounded-lg px-3 py-2 hover:bg-white/5">{l.label}</Link>
-              ))}
-              <hr className="my-2 border-white/10" />
-              {user ? (
-                <Link href="/app" className="btn btn-gold">Abrir painel</Link>
-              ) : (
-                <>
-                  <Link href="/login" className="rounded-lg px-3 py-2 hover:bg-white/5">Entrar</Link>
+        <div className="flex items-center gap-2 md:hidden">
+          {user ? (
+            <Link href="/app" className="btn btn-gold !min-h-10 !px-4 !py-2 text-sm">Painel</Link>
+          ) : (
+            <Link href="/login" className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-paper/90">Entrar</Link>
+          )}
+          <details className="group">
+            <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-full border border-white/25 px-4 text-sm font-medium">
+              <span className="group-open:hidden">Menu</span><span className="hidden group-open:inline">Fechar</span>
+            </summary>
+            <div className="fixed inset-x-4 top-[4.75rem] z-40 rounded-2xl border border-white/10 bg-ink-2 p-3 text-paper">
+              <nav className="flex flex-col" aria-label="Menu móvel">
+                {links.map((l) => (
+                  <Link key={l.href} href={l.href} className="flex min-h-12 items-center rounded-lg px-3 text-base hover:bg-white/5">{l.label}</Link>
+                ))}
+                <hr className="my-2 border-white/10" />
+                {user ? (
+                  <Link href="/app" className="btn btn-gold">Abrir painel</Link>
+                ) : (
                   <Link href="/cadastro" className="btn btn-gold">Criar conta</Link>
-                </>
-              )}
-            </nav>
-          </div>
-        </details>
+                )}
+              </nav>
+            </div>
+          </details>
+        </div>
       </div>
     </header>
   );

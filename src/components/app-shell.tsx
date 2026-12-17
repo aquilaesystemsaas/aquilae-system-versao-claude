@@ -14,7 +14,7 @@ const nav = [
   { href: "/app/avaliacoes", label: "Avaliação de imóvel", ready: true },
   { href: "/app/site", label: "Meu site", ready: true },
   { href: "/app/contatos", label: "Contatos", ready: true },
-  { href: "/app/negociacoes", label: "Negociações", ready: false },
+  { href: "/app/negociacoes", label: "Negociações", ready: true },
   { href: "/app/agenda", label: "Agenda", ready: true },
   { href: "/app/relatorios", label: "Relatórios", ready: false },
   { href: "/app/assinatura", label: "Assinatura", ready: false },

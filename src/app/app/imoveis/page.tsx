@@ -12,8 +12,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
   const sp = await searchParams;
   const ws = await getWorkspace();
   const supabase = await createClient();
-  const { data: site } = await supabase.from("sites").select("slug, is_published").eq("organization_id", ws.organization.id).maybeSingle();
-  const siteBase = site ? `${getSiteUrl()}/s/${site.slug}` : null;
+  const sitePromise = supabase.from("sites").select("slug, is_published").eq("organization_id", ws.organization.id).maybeSingle();
 
   let query = supabase
     .from("properties")
@@ -25,7 +24,8 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
     const t = sp.q.trim().replace(/[%,()]/g, " ");
     query = query.or(`title.ilike.%${t}%,code.ilike.%${t}%,neighborhood.ilike.%${t}%,city.ilike.%${t}%`);
   }
-  const { data: props, error } = await query;
+  const [{ data: site }, { data: props, error }] = await Promise.all([sitePromise, query]);
+  const siteBase = site ? `${getSiteUrl()}/s/${site.slug}` : null;
 
   const tabs = [["", "Ativos"], ["published", "Publicados"], ["draft", "Rascunhos"], ["sold", "Vendidos"], ["rented", "Alugados"], ["archived", "Arquivados"]];
 

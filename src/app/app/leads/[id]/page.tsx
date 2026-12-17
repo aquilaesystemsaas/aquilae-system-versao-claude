@@ -68,6 +68,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
             {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="btn btn-gold !py-2.5">WhatsApp<span className="sr-only"> (nova aba)</span></a>}
             {tel && <a href={`tel:${tel}`} className="btn btn-ghost-dark !py-2.5">Ligar</a>}
             {lead.email && <a href={`mailto:${lead.email}`} className="btn btn-ghost-dark !py-2.5">E-mail</a>}
+            <Link href={`/app/negociacoes/novo?lead=${lead.id}${lead.contact_id ? `&contato=${lead.contact_id}` : ""}${prop ? `&imovel=${prop.id}` : ""}`} className="btn btn-ghost-dark !py-2.5">Abrir negociação</Link>
           </div>
         </div>
       </div>

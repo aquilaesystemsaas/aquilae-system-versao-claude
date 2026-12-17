@@ -4,6 +4,7 @@ import { getWorkspace } from "@/lib/workspace";
 import { whatsappDigits } from "@/lib/site-shared";
 import { KanbanBoard, type BoardLead, type Stage } from "@/components/crm/kanban-board";
 import { fmtDateTime } from "@/lib/crm";
+import { moveLead } from "./actions";
 
 export const metadata = { title: "Leads" };
 export const dynamic = "force-dynamic";
@@ -55,7 +56,7 @@ export default async function LeadsPage() {
           </div>
         </div>
       )}
-      {board.length > 0 && <div className="mt-6"><KanbanBoard stages={(stages ?? []) as Stage[]} leads={board} /></div>}
+      {board.length > 0 && <div className="mt-6"><KanbanBoard stages={(stages ?? []) as Stage[]} leads={board} move={moveLead} base="/app/leads" /></div>}
     </div>
   );
 }

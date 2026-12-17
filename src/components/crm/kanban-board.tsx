@@ -2,22 +2,24 @@
 
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
-import { moveLead } from "@/app/app/leads/actions";
 import { leadLostReasons } from "@/lib/crm";
 
 export type Stage = { id: string; name: string; color: string | null; kind: "open" | "won" | "lost" };
 export type BoardLead = {
   id: string; name: string; stageId: string; contact: string; preview: string | null; property: string | null;
-  when: string; nextAction: string | null; overdue: boolean; wa: string | null; isNew: boolean;
+  when: string; nextAction: string | null; overdue: boolean; wa: string | null; isNew: boolean; meta?: string | null;
 };
+export type MoveFn = (id: string, stageId: string, lostReason?: string) => Promise<{ ok: boolean; error?: string }>;
 
-export function KanbanBoard({ stages, leads: initial }: { stages: Stage[]; leads: BoardLead[] }) {
+export function KanbanBoard({ stages, leads: initial, move, base, label = "Funil de leads", lostTitle = "Por que o lead foi perdido?", lostReasons = leadLostReasons }: {
+  stages: Stage[]; leads: BoardLead[]; move: MoveFn; base: string; label?: string; lostTitle?: string; lostReasons?: string[];
+}) {
   const [leads, setLeads] = useState(initial);
   const [msg, setMsg] = useState<string>("");
   const [pending, start] = useTransition();
   const [over, setOver] = useState<string | null>(null);
   const [loss, setLoss] = useState<{ leadId: string; stageId: string } | null>(null);
-  const [reason, setReason] = useState(leadLostReasons[0]);
+  const [reason, setReason] = useState(lostReasons[0]);
   const dlg = useRef<HTMLDialogElement>(null);
 
   function apply(leadId: string, stageId: string, lostReason?: string) {
@@ -27,7 +29,7 @@ export function KanbanBoard({ stages, leads: initial }: { stages: Stage[]; leads
     setLeads((ls) => ls.map((l) => (l.id === leadId ? { ...l, stageId, isNew: false } : l)));
     const stageName = stages.find((s) => s.id === stageId)?.name ?? "";
     start(async () => {
-      const r = await moveLead(leadId, stageId, lostReason);
+      const r = await move(leadId, stageId, lostReason);
       if (r.ok) setMsg(`${lead.name} movido para "${stageName}".`);
       else { setLeads(prev); setMsg(r.error ?? "Não foi possível mover."); }
     });
@@ -35,7 +37,7 @@ export function KanbanBoard({ stages, leads: initial }: { stages: Stage[]; leads
 
   function request(leadId: string, stageId: string) {
     const st = stages.find((s) => s.id === stageId);
-    if (st?.kind === "lost") { setLoss({ leadId, stageId }); setReason(leadLostReasons[0]); dlg.current?.showModal(); return; }
+    if (st?.kind === "lost") { setLoss({ leadId, stageId }); setReason(lostReasons[0]); dlg.current?.showModal(); return; }
     apply(leadId, stageId);
   }
 
@@ -43,7 +45,7 @@ export function KanbanBoard({ stages, leads: initial }: { stages: Stage[]; leads
     <>
       <p role="status" aria-live="polite" className="sr-only">{msg}</p>
       {msg && <p className="mb-3 text-sm text-muted" aria-hidden="true">{msg}</p>}
-      <div className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 md:mx-0 md:px-0" role="group" aria-label="Funil de leads">
+      <div className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 md:mx-0 md:px-0" role="group" aria-label={label}>
         {stages.map((st) => {
           const items = leads.filter((l) => l.stageId === st.id);
           const shown = st.kind === "open" ? items : items.slice(0, 20);
@@ -64,10 +66,11 @@ export function KanbanBoard({ stages, leads: initial }: { stages: Stage[]; leads
                 {shown.map((l) => (
                   <li key={l.id} draggable onDragStart={(e) => { e.dataTransfer.setData("text/plain", l.id); e.dataTransfer.effectAllowed = "move"; }} className="cursor-grab rounded-xl border border-line bg-white p-3 active:cursor-grabbing">
                     <div className="flex items-start justify-between gap-2">
-                      <Link href={`/app/leads/${l.id}`} className="min-w-0 font-semibold leading-snug underline-offset-2 hover:underline">{l.name}</Link>
+                      <Link href={`${base}/${l.id}`} className="min-w-0 font-semibold leading-snug underline-offset-2 hover:underline">{l.name}</Link>
                       {l.isNew && <span className="shrink-0 rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold text-ink">novo</span>}
                     </div>
                     {l.contact && <p className="mt-0.5 truncate text-xs text-muted">{l.contact}</p>}
+                    {l.meta && <p className="mt-1 text-sm font-semibold">{l.meta}</p>}
                     {l.property && <p className="mt-1 truncate text-xs">Imóvel: {l.property}</p>}
                     {l.preview && <p className="mt-1.5 line-clamp-2 text-xs text-muted">{l.preview}</p>}
                     {l.nextAction && <p className={`mt-1.5 text-xs ${l.overdue ? "font-semibold text-red-700" : "text-muted"}`}>{l.overdue ? "Atrasado: " : "Próximo passo: "}{l.nextAction}</p>}
@@ -93,10 +96,10 @@ export function KanbanBoard({ stages, leads: initial }: { stages: Stage[]; leads
 
       <dialog ref={dlg} aria-labelledby="loss-t" className="m-auto w-[min(92vw,24rem)] rounded-2xl bg-white p-0 text-ink backdrop:bg-black/60" onClose={() => setLoss(null)}>
         <form method="dialog" className="space-y-4 p-5" onSubmit={() => { if (loss) apply(loss.leadId, loss.stageId, reason); }}>
-          <h2 id="loss-t" className="font-display text-xl">Por que o lead foi perdido?</h2>
+          <h2 id="loss-t" className="font-display text-xl">{lostTitle}</h2>
           <p className="text-sm text-muted">Isso ajuda você a entender o que pode melhorar.</p>
           <label className="block space-y-1.5"><span className="text-sm font-medium">Motivo</span>
-            <select value={reason} onChange={(e) => setReason(e.target.value)} className="field">{leadLostReasons.map((r) => <option key={r}>{r}</option>)}</select>
+            <select value={reason} onChange={(e) => setReason(e.target.value)} className="field">{lostReasons.map((r) => <option key={r}>{r}</option>)}</select>
           </label>
           <div className="flex justify-end gap-3">
             <button type="button" className="btn btn-ghost-dark !py-2.5" onClick={() => dlg.current?.close()}>Cancelar</button>

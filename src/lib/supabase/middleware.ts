@@ -1,7 +1,12 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-export async function updateSession(request: NextRequest) {
+/**
+ * strict = confirma o login no servidor do Supabase (1 viagem de rede). Sem strict, só lê o cookie de sessão
+ * (renova se expirou): serve para decidir redirecionamento rápido. Os dados continuam protegidos
+ * pelo RLS e a página confirma o usuário com getUser() em getWorkspace().
+ */
+export async function updateSession(request: NextRequest, strict = true) {
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -21,7 +26,12 @@ export async function updateSession(request: NextRequest) {
     },
   );
 
-  // getUser() valida o token no servidor do Supabase (não confie em getSession no servidor).
+  if (!strict) {
+    const { data: { session } } = await supabase.auth.getSession();
+    // só interessa saber se há sessão (não lemos session.user de propósito: o cookie não é verificado aqui)
+    return { response, user: session ? { soft: true } : null };
+  }
+  // getUser() valida o token no servidor do Supabase.
   const {
     data: { user },
   } = await supabase.auth.getUser();

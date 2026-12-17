@@ -24,15 +24,15 @@ type Summary = {
 export default async function DashboardPage() {
   const ws = await getWorkspace();
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("dashboard_summary", { p_org: ws.organization.id });
-  const s = data as Summary | null;
   const endToday = new Date(`${dayKey(new Date())}T23:59:59-03:00`).toISOString();
-  const [{ data: site }, { data: recent }, { data: dueTasks }, { data: nextApps }] = await Promise.all([
+  const [{ data, error }, { data: site }, { data: recent }, { data: dueTasks }, { data: nextApps }] = await Promise.all([
+    supabase.rpc("dashboard_summary", { p_org: ws.organization.id }),
     supabase.from("sites").select("slug, is_published, creci, broker_name").eq("organization_id", ws.organization.id).maybeSingle(),
     supabase.from("leads").select("id, name, phone, whatsapp, status, created_at, message").order("created_at", { ascending: false }).limit(5),
     supabase.from("tasks").select("id, title, due_at").eq("organization_id", ws.organization.id).eq("status", "pending").lte("due_at", endToday).order("due_at").limit(5),
     supabase.from("appointments").select("id, title, type, starts_at").eq("organization_id", ws.organization.id).eq("status", "scheduled").gte("starts_at", new Date().toISOString()).order("starts_at").limit(4),
   ]);
+  const s = data as Summary | null;
   const siteUrl = site ? `${getSiteUrl()}/s/${site.slug}` : null;
   const when = (v: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(v));
 

@@ -61,3 +61,11 @@ export const onlyText = (v: FormDataEntryValue | null | undefined, max: number):
   const s = String(v ?? "").trim().slice(0, max);
   return s || null;
 };
+
+export const dealTypes = { sale: "Venda", rent: "Aluguel" } as const;
+export type DealType = keyof typeof dealTypes;
+export const commissionStatuses = { expected: "Prevista", received: "Recebida", canceled: "Cancelada" } as const;
+export type CommissionStatus = keyof typeof commissionStatuses;
+export const interestLevels = { low: "Baixo", medium: "Médio", high: "Alto" } as const;
+export type InterestLevel = keyof typeof interestLevels;
+export const dealLostReasons = ["Cliente desistiu", "Fechou com outro corretor", "Sem financiamento aprovado", "Valor não chegou a acordo", "Problema na documentação", "Outro motivo"];
