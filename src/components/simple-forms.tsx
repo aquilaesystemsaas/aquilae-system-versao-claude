@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import { PasswordField } from "./password-field";
 import { requestPasswordReset, updatePassword } from "@/app/(auth)/actions";
 import { SubmitButton } from "./submit-button";
 import { FormFeedback } from "./form-feedback";
@@ -22,13 +23,10 @@ export function NewPasswordForm() {
   const [state, action] = useActionState(updatePassword, undefined);
   return (
     <form action={action} className="space-y-5">
-      <div className="space-y-1.5">
-        <label htmlFor="password" className="text-sm font-medium">Nova senha</label>
-        <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required className="field" />
-      </div>
+      <PasswordField label="Nova senha" />
       <div className="space-y-1.5">
         <label htmlFor="confirm" className="text-sm font-medium">Confirmar nova senha</label>
-        <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required className="field" />
+        <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={10} required className="field" />
       </div>
       <FormFeedback state={state} />
       <SubmitButton pending="Salvando...">Salvar nova senha</SubmitButton>

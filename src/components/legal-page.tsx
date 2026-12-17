@@ -13,7 +13,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
           <p className="mt-3 text-sm text-paper/70">Última atualização: {LEGAL_DATE_LABEL}</p>
         </div>
       </div>
-      <main id="conteudo" className="mx-auto max-w-3xl space-y-5 px-6 py-14 leading-relaxed text-[#2b2c29]">{children}</main>
+      <main id="conteudo" className="mx-auto max-w-3xl space-y-5 px-6 py-14 leading-relaxed text-[color:var(--c-t1)]">{children}</main>
       <SiteFooter />
     </>
   );

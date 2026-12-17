@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { PasswordField } from "./password-field";
 import { useActionState } from "react";
 import { signUp } from "@/app/(auth)/actions";
 import { SubmitButton } from "./submit-button";
@@ -31,21 +32,18 @@ export function SignupForm({ plan, period }: { plan: string; period: string }) {
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor="password" className="text-sm font-medium">Senha</label>
-          <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required className="field" />
-        </div>
+        <PasswordField />
         <div className="space-y-1.5">
           <label htmlFor="confirm" className="text-sm font-medium">Confirmar senha</label>
-          <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required className="field" />
+          <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={10} required className="field" />
         </div>
       </div>
-      <label className="flex items-start gap-3 text-sm text-[#2b2c29]">
-        <input type="checkbox" name="terms" required className="mt-1 h-4 w-4 accent-[#B58B43]" />
+      <label className="flex items-start gap-3 text-sm text-[color:var(--c-t1)]">
+        <input type="checkbox" name="terms" required className="mt-1 h-4 w-4 accent-[#E8B864]" />
         <span>Li e aceito os <Link href="/termos" className="font-medium underline">termos de uso</Link> e a <Link href="/privacidade" className="font-medium underline">política de privacidade</Link>.</span>
       </label>
-      <label className="flex items-start gap-3 text-sm text-[#2b2c29]">
-        <input type="checkbox" name="marketing" className="mt-1 h-4 w-4 accent-[#B58B43]" />
+      <label className="flex items-start gap-3 text-sm text-[color:var(--c-t1)]">
+        <input type="checkbox" name="marketing" className="mt-1 h-4 w-4 accent-[#E8B864]" />
         <span>Quero receber novidades e dicas da Aquilae por e-mail <span className="text-muted">(opcional)</span>.</span>
       </label>
       <FormFeedback state={state} />

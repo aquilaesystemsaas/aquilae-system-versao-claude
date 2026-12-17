@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { passwordProblem } from "@/lib/password";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { safeNext } from "@/lib/utils";
@@ -47,7 +48,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
 
   if (fullName.length < 3) return { error: "Informe seu nome completo." };
   if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Informe um e-mail válido." };
-  if (password.length < 8) return { error: "A senha precisa ter pelo menos 8 caracteres." };
+  { const problem = passwordProblem(password); if (problem) return { error: problem }; }
   if (password !== confirm) return { error: "As senhas não conferem." };
   if (formData.get("terms") !== "on") return { error: "Aceite os termos de uso e a política de privacidade para continuar." };
 
@@ -73,7 +74,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   });
 
   if (error) {
-    if (error.message.toLowerCase().includes("password")) return { error: "Escolha uma senha mais forte." };
+    if (error.message.toLowerCase().includes("password")) return { error: "Essa senha não foi aceita. Use 10 ou mais caracteres, com letra minúscula, maiúscula e número, e evite senhas muito comuns." };
     return { error: "Não foi possível criar a conta agora. Tente novamente em instantes." };
   }
   if (data.session) redirect("/app");
@@ -93,11 +94,11 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
 export async function updatePassword(_: FormState, formData: FormData): Promise<FormState> {
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
-  if (password.length < 8) return { error: "A senha precisa ter pelo menos 8 caracteres." };
+  { const problem = passwordProblem(password); if (problem) return { error: problem }; }
   if (password !== confirm) return { error: "As senhas não conferem." };
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
-  if (error) return { error: "Não foi possível alterar a senha. Abra o link do e-mail novamente." };
+  if (error) return { error: /password/i.test(error.message) ? "Essa senha não foi aceita. Use 10 ou mais caracteres, com letra minúscula, maiúscula e número, e evite senhas muito comuns." : "Não foi possível alterar a senha. Abra o link do e-mail novamente." };
   redirect("/app");
 }
 
