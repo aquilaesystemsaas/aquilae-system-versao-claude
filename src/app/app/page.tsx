@@ -5,6 +5,7 @@ import Link from "next/link";
 import { formatBRL } from "@/lib/utils";
 import { whatsappDigits } from "@/lib/site-shared";
 import { getSiteUrl } from "@/lib/site-url";
+import { appointmentTypes, dayKey, fmtDateTime } from "@/lib/crm";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -25,9 +26,12 @@ export default async function DashboardPage() {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("dashboard_summary", { p_org: ws.organization.id });
   const s = data as Summary | null;
-  const [{ data: site }, { data: recent }] = await Promise.all([
+  const endToday = new Date(`${dayKey(new Date())}T23:59:59-03:00`).toISOString();
+  const [{ data: site }, { data: recent }, { data: dueTasks }, { data: nextApps }] = await Promise.all([
     supabase.from("sites").select("slug, is_published, creci, broker_name").eq("organization_id", ws.organization.id).maybeSingle(),
     supabase.from("leads").select("id, name, phone, whatsapp, status, created_at, message").order("created_at", { ascending: false }).limit(5),
+    supabase.from("tasks").select("id, title, due_at").eq("organization_id", ws.organization.id).eq("status", "pending").lte("due_at", endToday).order("due_at").limit(5),
+    supabase.from("appointments").select("id, title, type, starts_at").eq("organization_id", ws.organization.id).eq("status", "scheduled").gte("starts_at", new Date().toISOString()).order("starts_at").limit(4),
   ]);
   const siteUrl = site ? `${getSiteUrl()}/s/${site.slug}` : null;
   const when = (v: string) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(v));
@@ -94,6 +98,29 @@ export default async function DashboardPage() {
               </li>
             ))}
           </ol>
+        </section>
+      )}
+
+      {((dueTasks ?? []).length > 0 || (nextApps ?? []).length > 0) && (
+        <section className="mt-10" aria-labelledby="hoje">
+          <div className="mb-3 flex items-end justify-between">
+            <h2 id="hoje" className="font-display text-2xl">Para fazer</h2>
+            <Link href="/app/agenda" className="min-h-11 py-2.5 text-sm font-semibold underline">Abrir agenda</Link>
+          </div>
+          <ul className="space-y-2">
+            {(nextApps ?? []).map((a) => (
+              <li key={a.id} className="rounded-2xl border border-line bg-white p-4">
+                <p className="font-semibold">{a.title}</p>
+                <p className="text-sm text-muted">{fmtDateTime(a.starts_at as string)} · {appointmentTypes[a.type as keyof typeof appointmentTypes] ?? a.type}</p>
+              </li>
+            ))}
+            {(dueTasks ?? []).map((t) => (
+              <li key={t.id} className="rounded-2xl border border-line bg-white p-4">
+                <p className="font-semibold">{t.title}</p>
+                <p className={`text-sm ${t.due_at && new Date(t.due_at as string).getTime() < Date.now() ? "font-semibold text-red-700" : "text-muted"}`}>{t.due_at && new Date(t.due_at as string).getTime() < Date.now() ? "Atrasada · " : "Hoje · "}{t.due_at ? fmtDateTime(t.due_at as string) : ""}</p>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

@@ -13,9 +13,9 @@ const nav = [
   { href: "/app/leads", label: "Leads", ready: true },
   { href: "/app/avaliacoes", label: "Avaliação de imóvel", ready: true },
   { href: "/app/site", label: "Meu site", ready: true },
-  { href: "/app/contatos", label: "Contatos", ready: false },
+  { href: "/app/contatos", label: "Contatos", ready: true },
   { href: "/app/negociacoes", label: "Negociações", ready: false },
-  { href: "/app/agenda", label: "Agenda", ready: false },
+  { href: "/app/agenda", label: "Agenda", ready: true },
   { href: "/app/relatorios", label: "Relatórios", ready: false },
   { href: "/app/assinatura", label: "Assinatura", ready: false },
 ];
@@ -41,7 +41,7 @@ function NavList({ path, badge, badge2 }: { path: string; badge: number; badge2:
         <li key={n.href}>
           {n.ready ? (
             <Link href={n.href} aria-current={active(path, n.href) ? "page" : undefined}
-              className={`flex min-h-11 items-center justify-between rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-gradient-to-r from-gold-light to-gold font-semibold !text-ink" : "text-paper/80 hover:bg-white/5 hover:text-paper"}`}>
+              className={`flex min-h-11 items-center justify-between rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-gold font-semibold !text-ink" : "text-paper/80 hover:bg-white/5 hover:text-paper"}`}>
               {n.label}
               {((n.href === "/app/leads" && badge > 0) || (n.href === "/app/avaliacoes" && badge2 > 0)) && <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink ring-1 ring-ink/30">{n.href === "/app/leads" ? badge : badge2}<span className="sr-only"> novos</span></span>}
             </Link>
@@ -69,7 +69,7 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
   const inMore = !tabs.some((t) => active(path, t));
 
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[16rem_1fr]">
+    <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       {/* menu lateral (computador) */}
       <aside className="hidden flex-col border-r border-white/10 bg-[#0e0d0a] p-6 text-paper lg:flex">
         <Logo height={44} />
