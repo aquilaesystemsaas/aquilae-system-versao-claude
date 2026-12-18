@@ -49,6 +49,7 @@ function Check() {
 export default function HomePage() {
   return (
     <>
+      <div className="home-m hidden" aria-hidden="true" />
       <ScrollReveal />
       <AutoScroll />
       <section id="conteudo" className="zone-dark relative overflow-hidden bg-ink text-paper">
@@ -75,7 +76,7 @@ export default function HomePage() {
 
           {/* Composição: o site que o cliente vê + o aviso que o corretor recebe */}
           <div className="hero-rise relative mx-auto w-full max-w-sm lg:max-w-none" style={{ animationDelay: "0.15s" }} aria-hidden="true">
-            <div className="mx-auto w-[13.5rem] rounded-[2rem] border border-white/15 bg-ink p-2.5 sm:w-[17rem] lg:ml-auto">
+            <div className="mx-auto w-[15rem] rounded-[2rem] border border-white/15 bg-ink p-2.5 sm:w-[17rem] lg:ml-auto">
               <div className="overflow-hidden rounded-[1.5rem]" style={{ background: "#f3f6f9", color: "#121821" }}>
                 <div className="flex items-center justify-between px-4 pb-2 pt-4">
                   <span className="font-display text-sm">Marina Duarte</span>

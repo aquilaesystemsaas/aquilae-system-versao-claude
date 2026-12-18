@@ -145,3 +145,6 @@ body { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "l
   .snap-row > .m-wide { flex-basis: 88%; }
   .snap-row > .m-card { border: 1px solid var(--c-line); border-radius: 1rem; background: var(--c-card); padding: 1.25rem; }
 }
+
+/* Página inicial no celular: letras um pouco menores (tudo na página é medido em rem) */
+@media (max-width: 640px) { html:has(.home-m) { font-size: 14.5px; } }
