@@ -5,6 +5,7 @@ import { getPublicSite, propertyImageUrl, siteBase, themeOf, whatsappLink } from
 import { getPublicProperty } from "@/lib/site-queries";
 import { propertyTypes, purposes, youtubeId } from "@/lib/properties";
 import { formatBRL } from "@/lib/utils";
+import { SpecIcons } from "@/components/site/spec-icons";
 import { getSiteUrl } from "@/lib/site-url";
 import { priceLabel } from "@/components/site/property-card";
 import { Gallery } from "@/components/site/gallery";
@@ -89,6 +90,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
             <p className="text-sm uppercase tracking-wider text-slate-700">{propertyTypes[p.property_type]} · {p.code}</p>
             <h1 className="mt-1 font-display text-3xl font-semibold md:text-4xl">{p.title}</h1>
             <p className="mt-2 text-slate-800">{place}</p>
+            <SpecIcons p={p} size={20} className="mt-3 text-slate-800" />
             <h2 id="sobre-imovel" className="sr-only">Sobre o imóvel</h2>
             {p.description && <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-slate-800">{p.description}</p>}
           </section>

@@ -8,6 +8,7 @@ import { ColorPicker } from "./color-picker";
 import { BrokerPhotoField } from "./broker-photo-field";
 import { HEX } from "@/lib/color";
 import { layoutInfo, layoutOf, layoutDefaults, blockLabels, newBlock, type Block, type BlockType, type LayoutKey } from "@/lib/site-layouts";
+import { socialNetworks } from "@/lib/social";
 import { saveSite, setSitePublished, type SiteInput } from "@/app/app/site/actions";
 import { siteAssetUrl, siteExtras, themes, type Site, type ThemeKey } from "@/lib/site-shared";
 
@@ -67,6 +68,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
     slug: site.slug, theme_preset: site.theme?.preset === "custom" || (site.theme?.preset as string) in themes ? (site.theme!.preset as string) : "aco",
     broker_name: site.broker_name ?? "", agency_name: site.agency_name ?? "", creci: site.creci ?? "", tagline: site.tagline ?? "", about: site.about ?? "",
     whatsapp: site.whatsapp ?? "", whatsapp_message: site.whatsapp_message ?? "", contact_phone: site.contact_phone ?? "", contact_email: site.contact_email ?? "", address: site.address ?? "",
+    social: Object.fromEntries(socialNetworks.map((n) => [n.key, (site.social as Record<string, string> | null)?.[n.key] ?? ""])),
     theme_primary: HEX.test(site.theme?.primary ?? "") ? site.theme!.primary : "#0a0e13", theme_accent: HEX.test(site.theme?.accent ?? "") ? site.theme!.accent : "#CFB677",
     ...(() => { const l = layoutOf(site.settings); return { layout: l.layout, header: l.header, tone: l.tone, blocks: l.blocks }; })(),
     logo_path: site.logo_path ?? "", broker_photo_path: site.broker_photo_path ?? "", hero_image_path: site.hero_image_path ?? "",
@@ -153,6 +155,13 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
           <Field id="contact_phone" label="Telefone"><input {...bind("contact_phone")} type="tel" className="field" /></Field>
           <Field id="contact_email" label="E-mail de contato"><input {...bind("contact_email")} type="email" className="field" /></Field>
           <Field id="address" label="Endereço do escritório (opcional)"><input {...bind("address")} className="field" /></Field>
+        </div>
+        <div className="grid gap-5 md:grid-cols-2">
+          {socialNetworks.map((n) => (
+            <Field key={n.key} id={`social_${n.key}`} label={`${n.label} (opcional)`} hint={n.key === "instagram" ? "Aparece como ícone no seu site." : undefined}>
+              <input id={`social_${n.key}`} value={v.social[n.key] ?? ""} onChange={(e) => setV((p) => ({ ...p, social: { ...p.social, [n.key]: e.target.value } }))} className="field" placeholder={n.placeholder} autoCapitalize="none" autoCorrect="off" />
+            </Field>
+          ))}
         </div>
         <Field id="whatsapp_message" label="Mensagem inicial do WhatsApp" hint="Texto que já vem escrito quando o cliente clica no botão."><input {...bind("whatsapp_message")} maxLength={300} className="field" placeholder="Olá! Vim pelo seu site e gostaria de mais informações." /></Field>
       </fieldset>

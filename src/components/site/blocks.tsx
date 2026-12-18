@@ -1,3 +1,5 @@
+import { PhoneIcon, MailIcon, MapPinIcon } from "@/components/icons";
+import { SocialLinks } from "./social-links";
 import Link from "next/link";
 import type { Block } from "@/lib/site-layouts";
 import { emParts, siteAssetUrl, whatsappLink, type PublicProperty, type Site } from "@/lib/site-shared";
@@ -217,10 +219,11 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
                     <h2 className="font-display text-3xl font-semibold">{b.title || "Vamos conversar?"}</h2>
                     <p className="mt-4 text-lg text-slate-800">{b.text || "Conte o que você procura e retornamos o mais rápido possível."}</p>
                     <ul className="mt-6 space-y-2 text-slate-800">
-                      {site.contact_phone && <li>Telefone: <a className="font-semibold underline" href={`tel:${site.contact_phone.replace(/[^\d+]/g, "")}`}>{site.contact_phone}</a></li>}
-                      {site.contact_email && <li>E-mail: <a className="font-semibold underline" href={`mailto:${site.contact_email}`}>{site.contact_email}</a></li>}
-                      {site.address && <li>{site.address}</li>}
+                      {site.contact_phone && <li className="flex items-center gap-3"><PhoneIcon size={20} className="shrink-0" /><a className="font-semibold underline" href={`tel:${site.contact_phone.replace(/[^\d+]/g, "")}`}>{site.contact_phone}</a></li>}
+                      {site.contact_email && <li className="flex items-center gap-3"><MailIcon size={20} className="shrink-0" /><a className="font-semibold underline" href={`mailto:${site.contact_email}`}>{site.contact_email}</a></li>}
+                      {site.address && <li className="flex items-start gap-3"><MapPinIcon size={20} className="mt-0.5 shrink-0" />{site.address}</li>}
                     </ul>
+                    <SocialLinks social={site.social} className="mt-5 text-slate-800" />
                   </div>
                   <LeadForm slug={slug} base={base} />
                 </div>

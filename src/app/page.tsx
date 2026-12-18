@@ -1,19 +1,20 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { GlobeIcon, BuildingIcon, FunnelIcon, UsersIcon, CalendarIcon, DealIcon, KeyIcon, SmartphoneIcon } from "@/components/icons";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { AutoScroll } from "@/components/auto-scroll";
 import { PlansSection } from "@/components/plans-section";
 
 const features = [
-  { n: "01", title: "Site próprio, com a sua cara", text: "Cinco layouts, suas cores e a sua foto com fundo recortado. Seus imóveis aparecem sozinhos, com busca, galeria, mapa e botão de WhatsApp." },
-  { n: "02", title: "Imóveis em poucos passos", text: "Cadastre fotos, vídeo, preço e localização pelo celular ou pelo computador. Publique ou oculte com um toque." },
-  { n: "03", title: "Funil de leads", text: "Quem chama pelo site cai no seu funil. Arraste de etapa em etapa e responda pelo WhatsApp direto do cartão." },
-  { n: "04", title: "Contatos que você entende", text: "Histórico de cada conversa e o que o cliente procura. A Aquilae mostra os seus imóveis que combinam com ele." },
-  { n: "05", title: "Agenda e tarefas", text: "Visitas, retornos e lembretes ligados ao cliente e ao imóvel certos. O que está atrasado aparece no seu painel." },
-  { n: "06", title: "Negociações e comissão", text: "Acompanhe cada proposta até o fechamento e registre a sua comissão. Ao fechar, o imóvel sai da vitrine." },
-  { n: "07", title: "Capte proprietários", text: "Seu site tem a página “Quero vender meu imóvel” e o pedido de avaliação. O proprietário cai no seu painel." },
-  { n: "08", title: "No bolso, como um app", text: "Instale no celular e use entre uma visita e outra. O painel foi desenhado para a tela pequena." },
+  { Icon: GlobeIcon, n: "01", title: "Site próprio, com a sua cara", text: "Cinco layouts, suas cores e a sua foto com fundo recortado. Seus imóveis aparecem sozinhos, com busca, galeria, mapa e botão de WhatsApp." },
+  { Icon: BuildingIcon, n: "02", title: "Imóveis em poucos passos", text: "Cadastre fotos, vídeo, preço e localização pelo celular ou pelo computador. Publique ou oculte com um toque." },
+  { Icon: FunnelIcon, n: "03", title: "Funil de leads", text: "Quem chama pelo site cai no seu funil. Arraste de etapa em etapa e responda pelo WhatsApp direto do cartão." },
+  { Icon: UsersIcon, n: "04", title: "Contatos que você entende", text: "Histórico de cada conversa e o que o cliente procura. A Aquilae mostra os seus imóveis que combinam com ele." },
+  { Icon: CalendarIcon, n: "05", title: "Agenda e tarefas", text: "Visitas, retornos e lembretes ligados ao cliente e ao imóvel certos. O que está atrasado aparece no seu painel." },
+  { Icon: DealIcon, n: "06", title: "Negociações e comissão", text: "Acompanhe cada proposta até o fechamento e registre a sua comissão. Ao fechar, o imóvel sai da vitrine." },
+  { Icon: KeyIcon, n: "07", title: "Capte proprietários", text: "Seu site tem a página “Quero vender meu imóvel” e o pedido de avaliação. O proprietário cai no seu painel." },
+  { Icon: SmartphoneIcon, n: "08", title: "No bolso, como um app", text: "Instale no celular e use entre uma visita e outra. O painel foi desenhado para a tela pequena." },
 ];
 
 const alone = [
@@ -151,6 +152,7 @@ export default function HomePage() {
           <ul data-autoscroll className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-x-16 md:border-t md:border-line">
             {features.map((f) => (
               <li key={f.title} data-reveal className="m-card md:border-b md:border-line md:py-6">
+                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-line text-gold-dark"><f.Icon size={20} /></span>
                 <h3 className="font-display text-xl md:text-2xl">{f.title}</h3>
                 <p className="mt-2 text-sm text-muted md:text-base">{f.text}</p>
               </li>

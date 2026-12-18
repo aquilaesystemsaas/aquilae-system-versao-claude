@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { themes } from "@/lib/site-shared";
 import { HEX } from "@/lib/color";
+import { cleanSocial, socialNetworks, socialUrl } from "@/lib/social";
 import { sanitizeBlocks, type Block, type HeaderStyle, type LayoutKey } from "@/lib/site-layouts";
 
 export type SiteInput = {
@@ -13,6 +14,7 @@ export type SiteInput = {
   logo_path: string; broker_photo_path: string; hero_image_path: string;
   layout: LayoutKey; header: HeaderStyle; tone: "dark" | "light"; blocks: Block[];
   photo_cutout: boolean; stat_years: string; stat_deals: string;
+  social: Record<string, string>;
 };
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/;
@@ -25,6 +27,10 @@ export async function saveSite(siteId: string, input: SiteInput): Promise<{ ok: 
   if (input.theme_preset !== "custom" && !(input.theme_preset in themes)) return { ok: false, error: "Escolha um tema válido." };
   if (input.theme_preset === "custom" && !(HEX.test(input.theme_primary) && HEX.test(input.theme_accent))) return { ok: false, error: "Cor personalizada inválida." };
   if (input.contact_email && !/^\S+@\S+\.\S+$/.test(input.contact_email)) return { ok: false, error: "E-mail de contato inválido." };
+  for (const n of socialNetworks) {
+    const raw = input.social?.[n.key]?.trim();
+    if (raw && !socialUrl(n.key, raw)) return { ok: false, error: `Endereço do ${n.label} inválido. Use o @usuário ou o link do perfil.` };
+  }
   for (const k of ["logo_path", "broker_photo_path", "hero_image_path"] as const) {
     if (input[k] && !input[k].startsWith(`${ws.organization.id}/`)) return { ok: false, error: "Imagem inválida." };
   }
@@ -54,6 +60,7 @@ export async function saveSite(siteId: string, input: SiteInput): Promise<{ ok: 
     contact_phone: t(input.contact_phone, 30),
     contact_email: t(input.contact_email, 254),
     address: t(input.address, 250),
+    social: cleanSocial(input.social),
     settings: {
       ...((current.settings as object) ?? {}), layout: input.layout, header: input.header === "light" ? "light" : "bar", tone: input.tone === "dark" ? "dark" : "light",
       blocks: input.layout === "livre" ? blocks : [], photo_cutout: input.photo_cutout === true && Boolean(input.broker_photo_path),

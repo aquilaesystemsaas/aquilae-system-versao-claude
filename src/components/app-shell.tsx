@@ -6,21 +6,22 @@ import { Logo } from "./logo";
 import { InstallApp } from "./install-app";
 import { ThemeToggle } from "./theme-toggle";
 import { HelpFab } from "./help-fab";
+import { HomeIcon, BuildingIcon, FunnelIcon, ValuationIcon, GlobeIcon, UsersIcon, DealIcon, CalendarIcon, ChartIcon, CardIcon, HelpIcon } from "./icons";
 import { signOut } from "@/app/(auth)/actions";
 import type { Workspace } from "@/lib/workspace";
 
 const nav = [
-  { href: "/app", label: "Início", ready: true },
-  { href: "/app/imoveis", label: "Imóveis", ready: true },
-  { href: "/app/leads", label: "Leads", ready: true },
-  { href: "/app/avaliacoes", label: "Avaliação de imóvel", ready: true },
-  { href: "/app/site", label: "Meu site", ready: true },
-  { href: "/app/contatos", label: "Contatos", ready: true },
-  { href: "/app/negociacoes", label: "Negociações", ready: true },
-  { href: "/app/agenda", label: "Agenda", ready: true },
-  { href: "/app/relatorios", label: "Relatórios", ready: false },
-  { href: "/app/assinatura", label: "Assinatura", ready: false },
-  { href: "/app/ajuda", label: "Ajuda", ready: true },
+  { href: "/app", Icon: HomeIcon, label: "Início", ready: true },
+  { href: "/app/imoveis", Icon: BuildingIcon, label: "Imóveis", ready: true },
+  { href: "/app/leads", Icon: FunnelIcon, label: "Leads", ready: true },
+  { href: "/app/avaliacoes", Icon: ValuationIcon, label: "Avaliação de imóvel", ready: true },
+  { href: "/app/site", Icon: GlobeIcon, label: "Meu site", ready: true },
+  { href: "/app/contatos", Icon: UsersIcon, label: "Contatos", ready: true },
+  { href: "/app/negociacoes", Icon: DealIcon, label: "Negociações", ready: true },
+  { href: "/app/agenda", Icon: CalendarIcon, label: "Agenda", ready: true },
+  { href: "/app/relatorios", Icon: ChartIcon, label: "Relatórios", ready: false },
+  { href: "/app/assinatura", Icon: CardIcon, label: "Assinatura", ready: false },
+  { href: "/app/ajuda", Icon: HelpIcon, label: "Ajuda", ready: true },
 ];
 const tabs = ["/app", "/app/imoveis", "/app/leads", "/app/site"];
 
@@ -33,7 +34,7 @@ const icons: Record<string, React.ReactNode> = {
   "/app/site": <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9S14.500 18.300 12 21c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3Z" />,
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3.2" />,
 };
-const Icon = ({ k }: { k: string }) => (
+const MoreIcon = ({ k }: { k: string }) => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[k]}</svg>
 );
 
@@ -45,12 +46,12 @@ function NavList({ path, badge, badge2 }: { path: string; badge: number; badge2:
           {n.ready ? (
             <Link href={n.href} aria-current={active(path, n.href) ? "page" : undefined}
               className={`flex min-h-11 items-center justify-between rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-gold font-semibold !text-ink" : "text-paper/80 hover:bg-white/5 hover:text-paper"}`}>
-              {n.label}
+              <span className="flex items-center gap-3"><n.Icon size={18} className="shrink-0 opacity-80" />{n.label}</span>
               {((n.href === "/app/leads" && badge > 0) || (n.href === "/app/avaliacoes" && badge2 > 0)) && <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink ring-1 ring-ink/30">{n.href === "/app/leads" ? badge : badge2}<span className="sr-only"> novos</span></span>}
             </Link>
           ) : (
             <span className="flex min-h-11 items-center justify-between rounded-lg px-3 py-2 text-paper/60" aria-disabled="true">
-              {n.label}<span className="text-[11px]">em breve</span>
+              <span className="flex items-center gap-3"><n.Icon size={18} className="shrink-0 opacity-70" />{n.label}</span><span className="text-[11px]">em breve</span>
             </span>
           )}
         </li>
@@ -107,7 +108,7 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
               <li key={href}>
                 <Link href={href} aria-current={on ? "page" : undefined}
                   className={`relative flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${on ? "text-gold-light" : "text-paper/75"}`}>
-                  <Icon k={href} />
+                  <item.Icon size={24} />
                   {item.label}
                   {href === "/app/leads" && newLeads > 0 && <span className="absolute right-[22%] top-1.5 min-w-[1.25rem] rounded-full bg-gold px-1 text-center text-[11px] font-bold leading-5 text-ink">{newLeads}<span className="sr-only"> novos</span></span>}
                 </Link>
@@ -117,7 +118,7 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
           <li>
             <button type="button" onClick={() => sheet.current?.showModal()} aria-haspopup="dialog"
               className={`flex min-h-[3.75rem] w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${inMore ? "text-gold-light" : "text-paper/75"}`}>
-              <span className="relative"><Icon k="more" />{newValuations > 0 && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-gold ring-2 ring-ink" aria-hidden="true" />}</span>Mais{newValuations > 0 && <span className="sr-only"> — há pedidos de avaliação novos</span>}
+              <span className="relative"><MoreIcon k="more" />{newValuations > 0 && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-gold ring-2 ring-ink" aria-hidden="true" />}</span>Mais{newValuations > 0 && <span className="sr-only"> — há pedidos de avaliação novos</span>}
             </button>
           </li>
         </ul>
