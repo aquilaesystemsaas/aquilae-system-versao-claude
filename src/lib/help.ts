@@ -102,6 +102,32 @@ export const helpTopics: HelpTopic[] = [
     tips: ["Um proprietário captado é um contato do tipo “proprietário”."],
   },
   {
+    slug: "relatorios",
+    title: "Relatórios",
+    path: "/app/relatorios",
+    summary: "Os números do seu trabalho: leads, visitas, negócios fechados e comissões.",
+    steps: [
+      "Escolha o período no alto da tela: 30 dias, 90 dias ou 1 ano.",
+      "Nos quadros do topo, veja quantos leads chegaram, quantos viraram clientes, visitas feitas, negócios fechados e comissões recebidas.",
+      "Em “De onde vêm os leads”, descubra de qual origem eles chegam.",
+      "Em “Imóveis que mais geram contato”, veja quais imóveis atraem mais gente.",
+    ],
+    tips: ["Os números vêm do que você registra no sistema. Quanto mais você atualiza leads, agenda e negociações, mais certos eles ficam."],
+  },
+  {
+    slug: "configuracoes",
+    title: "Configurações",
+    path: "/app/configuracoes",
+    summary: "Seus dados, sua senha e a cópia dos seus dados.",
+    steps: [
+      "Em “Dados pessoais”, atualize seu nome, telefone, WhatsApp, CRECI e cidade.",
+      "Em “Dados do negócio”, ajuste o nome do negócio e os contatos dele (só o responsável pela conta altera).",
+      "Em “Senha”, informe a senha atual e escolha uma nova.",
+      "Em “Seus dados (LGPD)”, baixe uma cópia dos seus dados ou peça correção ou exclusão da conta.",
+    ],
+    tips: ["Para trocar o e-mail de acesso ou o plano, fale com o suporte."],
+  },
+  {
     slug: "meu-site",
     title: "Meu site",
     path: "/app/site",
