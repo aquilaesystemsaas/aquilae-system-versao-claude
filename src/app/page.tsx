@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { AutoScroll } from "@/components/auto-scroll";
 import { PlansSection } from "@/components/plans-section";
 
 const features = [
@@ -49,6 +50,7 @@ export default function HomePage() {
   return (
     <>
       <ScrollReveal />
+      <AutoScroll />
       <section id="conteudo" className="zone-dark relative overflow-hidden bg-ink text-paper">
         <SiteHeader />
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-28 sm:px-6 md:pt-40 md:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-32">
@@ -116,7 +118,7 @@ export default function HomePage() {
           <p className="eyebrow">Dois lados, um só produto</p>
           <h2 className="mt-3 font-display text-3xl md:text-4xl">Bonito para o seu cliente. Prático para você.</h2>
         </div>
-        <div className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-5">
+        <div data-autoscroll className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-5">
           <div data-reveal className="lift m-wide rounded-2xl border border-line bg-white p-7 md:p-9">
             <p className="eyebrow">Para o seu cliente</p>
             <h3 className="mt-3 font-display text-2xl md:text-3xl">Um site que passa confiança</h3>
@@ -145,7 +147,7 @@ export default function HomePage() {
             <h2 className="mt-3 font-display text-3xl md:text-4xl">Tudo o que o corretor usa no dia a dia</h2>
             <p className="mt-4 text-muted">Sem planilhas soltas, sem contatos perdidos no WhatsApp e sem depender de terceiros para atualizar o seu site.</p>
           </div>
-          <ul className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-x-16 md:border-t md:border-line">
+          <ul data-autoscroll className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-x-16 md:border-t md:border-line">
             {features.map((f) => (
               <li key={f.title} data-reveal className="m-card md:border-b md:border-line md:py-6">
                 <h3 className="font-display text-xl md:text-2xl">{f.title}</h3>
@@ -163,7 +165,7 @@ export default function HomePage() {
               <p className="eyebrow">Feito para quem faz tudo sozinho</p>
               <h2 className="mt-3 font-display text-3xl md:text-4xl">Você é o corretor, o atendimento e o marketing. A Aquilae cuida do resto.</h2>
             </div>
-            <ul className="snap-row md:block md:space-y-6">
+            <ul data-autoscroll className="snap-row md:block md:space-y-6">
               {alone.map((a) => (
                 <li key={a.title} data-reveal className="m-card md:border-t md:border-white/15 md:pt-5">
                   <h3 className="text-lg font-semibold">{a.title}</h3>

@@ -30,7 +30,7 @@ export function PlansGrid({ plans }: { plans: Plan[] }) {
         <button type="button" aria-pressed={yearly} onClick={() => setYearly(true)}
           className={`rounded-full px-5 py-2 font-medium transition-colors ${yearly ? "bg-gold text-ink" : "text-muted"}`}>Anual</button>
       </div>
-      <div className="snap-row md:grid md:grid-cols-3 md:gap-6">
+      <div data-autoscroll className="snap-row md:grid md:grid-cols-3 md:gap-6">
         {plans.map((p, i) => {
           const dark = i === highlight;
           const price = yearly ? p.price_yearly / 12 : p.price_monthly;
