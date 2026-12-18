@@ -28,7 +28,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="ml-auto flex items-center gap-3 text-sm">
             <span className="hidden text-paper/60 sm:inline">{adminRoleLabels[a.role]}</span>
             <ThemeToggle className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-paper/80 hover:text-gold-light" />
-            <Link href="/app" className="hidden text-paper/80 hover:text-gold-light sm:inline">Meu painel</Link>
             <form action={signOut}><button type="submit" className="min-h-10 rounded-lg px-3 text-paper/80 hover:text-gold-light">Sair</button></form>
           </div>
         </div>

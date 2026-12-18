@@ -6,7 +6,7 @@ import { Logo } from "./logo";
 import { InstallApp } from "./install-app";
 import { ThemeToggle } from "./theme-toggle";
 import { HelpFab } from "./help-fab";
-import { HomeIcon, BuildingIcon, FunnelIcon, ValuationIcon, GlobeIcon, UsersIcon, DealIcon, CalendarIcon, ChartIcon, CardIcon, HelpIcon, SettingsIcon, ShieldIcon } from "./icons";
+import { HomeIcon, BuildingIcon, FunnelIcon, ValuationIcon, GlobeIcon, UsersIcon, DealIcon, CalendarIcon, ChartIcon, CardIcon, HelpIcon, SettingsIcon } from "./icons";
 import { signOut } from "@/app/(auth)/actions";
 import type { Workspace } from "@/lib/workspace";
 
@@ -39,7 +39,7 @@ const MoreIcon = ({ k }: { k: string }) => (
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[k]}</svg>
 );
 
-function NavList({ path, badge, badge2, isAdmin = false }: { path: string; badge: number; badge2: number; isAdmin?: boolean }) {
+function NavList({ path, badge, badge2 }: { path: string; badge: number; badge2: number }) {
   return (
     <ul className="space-y-1 text-[15px]">
       {nav.map((n) => (
@@ -57,13 +57,6 @@ function NavList({ path, badge, badge2, isAdmin = false }: { path: string; badge
           )}
         </li>
       ))}
-      {isAdmin && (
-        <li>
-          <Link href="/admin" className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-gold-light hover:bg-white/5">
-            <ShieldIcon size={18} className="shrink-0" />Administração
-          </Link>
-        </li>
-      )}
     </ul>
   );
 }
@@ -75,7 +68,7 @@ function Banner({ ws }: { ws: Workspace }) {
   return null;
 }
 
-export function AppShell({ ws, newLeads = 0, newValuations = 0, isAdmin = false, children }: { ws: Workspace; newLeads?: number; newValuations?: number; isAdmin?: boolean; children: React.ReactNode }) {
+export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws: Workspace; newLeads?: number; newValuations?: number; children: React.ReactNode }) {
   const path = usePathname();
   const sheet = useRef<HTMLDialogElement>(null);
   const inMore = !tabs.some((t) => active(path, t));
@@ -86,7 +79,7 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, isAdmin = false,
       <aside className="zone-dark hidden flex-col border-r border-white/10 bg-[#0a0e13] p-6 text-paper lg:flex">
         <Logo height={44} />
         <p className="mt-8 truncate text-xs text-paper/60">{ws.organization.name}</p>
-        <nav aria-label="Painel" className="mt-3 flex-1"><NavList path={path} badge={newLeads} badge2={newValuations} isAdmin={isAdmin} /></nav>
+        <nav aria-label="Painel" className="mt-3 flex-1"><NavList path={path} badge={newLeads} badge2={newValuations} /></nav>
         <div className="mb-3"><InstallApp className="btn btn-ghost-light w-full !py-2.5" label="Instalar o app" /></div>
         <ThemeToggle className="mb-1 flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-paper/80 hover:bg-white/5 hover:text-gold-light" />
         <form action={signOut}>
@@ -138,7 +131,7 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, isAdmin = false,
         <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) sheet.current?.close(); }}>
           <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-white/25" aria-hidden="true" />
           <p className="mb-2 truncate text-xs text-paper/60">{ws.organization.name}</p>
-          <NavList path={path} badge={newLeads} badge2={newValuations} isAdmin={isAdmin} />
+          <NavList path={path} badge={newLeads} badge2={newValuations} />
           <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
             <InstallApp className="btn btn-gold w-full" label="Instalar o app no celular" />
             <ThemeToggle className="btn btn-ghost-light w-full" />
