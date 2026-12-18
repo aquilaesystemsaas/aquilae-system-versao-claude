@@ -37,7 +37,7 @@ export function SubmissionCard({ s }: { s: SubmissionView }) {
         {s.priceLabel && <div><dt className="text-muted">Valor que o proprietário imagina</dt><dd className="font-medium">{s.priceLabel}</dd></div>}
         {(s.phone || s.email) && <div><dt className="text-muted">Contato</dt><dd className="font-medium">{[s.phone, s.email].filter(Boolean).join(" · ")}</dd></div>}
       </dl>
-      {s.description && <p className="mt-3 whitespace-pre-line rounded-xl bg-stone-100 p-3 text-sm">{s.description}</p>}
+      {s.description && <p className="mt-3 whitespace-pre-line rounded-xl bg-slate-100 p-3 text-sm">{s.description}</p>}
 
       {s.photos.length > 0 && (
         <ul className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8" aria-label="Fotos enviadas">

@@ -16,15 +16,15 @@ export function PropertyMap({ lat, lon, exact, label }: { lat: number; lon: numb
       {consent?.embeds || loaded ? (
         <iframe title={`Mapa: ${label}`} src={src} loading="lazy" className="h-72 w-full rounded-xl border-0" referrerPolicy="strict-origin-when-cross-origin" />
       ) : (
-        <div className="flex h-72 flex-col items-center justify-center gap-3 rounded-xl bg-stone-100 p-6 text-center">
-          <p className="max-w-md text-sm text-stone-800">O mapa é fornecido pelo OpenStreetMap. Ao carregá-lo, o serviço pode coletar dados sobre você.</p>
+        <div className="flex h-72 flex-col items-center justify-center gap-3 rounded-xl bg-slate-100 p-6 text-center">
+          <p className="max-w-md text-sm text-slate-800">O mapa é fornecido pelo OpenStreetMap. Ao carregá-lo, o serviço pode coletar dados sobre você.</p>
           <div className="flex flex-wrap justify-center gap-3">
             <button type="button" onClick={() => setLoaded(true)} className="rounded-full bg-[var(--sa)] text-[var(--sa-fg)] px-5 py-2.5 text-sm font-semibold">Carregar mapa</button>
-            <button type="button" onClick={() => saveConsent({ analytics: consent?.analytics ?? false, embeds: true })} className="rounded-full px-5 py-2.5 text-sm font-semibold ring-1 ring-stone-400">Permitir sempre</button>
+            <button type="button" onClick={() => saveConsent({ analytics: consent?.analytics ?? false, embeds: true })} className="rounded-full px-5 py-2.5 text-sm font-semibold ring-1 ring-slate-400">Permitir sempre</button>
           </div>
         </div>
       )}
-      <p className="mt-2 text-sm text-stone-700">{exact ? "Localização do imóvel." : "Localização aproximada: o endereço exato é informado no atendimento."}</p>
+      <p className="mt-2 text-sm text-slate-700">{exact ? "Localização do imóvel." : "Localização aproximada: o endereço exato é informado no atendimento."}</p>
     </div>
   );
 }

@@ -15,12 +15,12 @@ export const propertyTypes: Record<string, string> = {
 export const purposes: Record<string, string> = { sale: "Venda", rent: "Aluguel", both: "Venda e aluguel" };
 
 export const statuses: Record<string, { label: string; tone: string }> = {
-  draft: { label: "Rascunho", tone: "bg-stone-100 text-stone-700" },
+  draft: { label: "Rascunho", tone: "bg-slate-100 text-slate-700" },
   published: { label: "Publicado", tone: "bg-emerald-100 text-emerald-800" },
   hidden: { label: "Oculto", tone: "bg-amber-100 text-amber-800" },
   sold: { label: "Vendido", tone: "bg-sky-100 text-sky-800" },
   rented: { label: "Alugado", tone: "bg-sky-100 text-sky-800" },
-  archived: { label: "Arquivado", tone: "bg-stone-200 text-stone-600" },
+  archived: { label: "Arquivado", tone: "bg-slate-200 text-slate-600" },
 };
 
 export type PropertyInput = {

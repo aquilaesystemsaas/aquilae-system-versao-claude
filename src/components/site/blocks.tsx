@@ -44,7 +44,7 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={hero} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45" />
                     )}
-                    <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#131314f0_8%,#13131466_62%,#13131499),linear-gradient(0deg,#131314,transparent_26%)]" aria-hidden="true" />
+                    <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0F1318f0_8%,#0F131866_62%,#0F131899),linear-gradient(0deg,#0F1318,transparent_26%)]" aria-hidden="true" />
                                         <div className="mx-auto grid max-w-6xl items-end gap-4 px-6 pt-14 md:min-h-[36rem] md:grid-cols-[1.05fr_0.95fr] md:pt-20">
                       <div className="pb-20 md:pb-28">
                         <p className="eyebrow">{sub}</p>
@@ -85,7 +85,7 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
                     <div>
                       <p className="text-sm font-semibold uppercase tracking-widest" style={{ color: accentText }}>{sub}</p>
                       <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.1] md:text-6xl">{title}</h1>
-                      {b.text && <p className="mt-5 max-w-lg text-lg text-stone-700">{b.text}</p>}
+                      {b.text && <p className="mt-5 max-w-lg text-lg text-slate-700">{b.text}</p>}
                     </div>
                     {img && (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -123,7 +123,7 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
                   <Link href={`${base}/imoveis`} className="font-semibold underline" style={{ color: accentText }}>Ver todos</Link>
                 </div>
                 {list.length === 0 ? (
-                  <p className="rounded-2xl bg-stone-100 px-6 py-12 text-center text-stone-700">Em breve novos imóveis por aqui.</p>
+                  <p className="rounded-2xl bg-slate-100 px-6 py-12 text-center text-slate-700">Em breve novos imóveis por aqui.</p>
                 ) : (
                   <ul className={`grid gap-6 ${gridCols[b.cols ?? 3]}`}>{list.map((p) => <li key={p.id}><PropertyCard p={p} base={base} /></li>)}</ul>
                 )}
@@ -133,7 +133,7 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
 
           case "sobre":
             return (
-              <section key={b.id} id="sobre" className={`${extras.photoCutout && photo ? "border-y border-line glow-soft pb-0 pt-16" : "bg-stone-50 py-16"}`} aria-labelledby={`b-${b.id}`}>
+              <section key={b.id} id="sobre" className={`${extras.photoCutout && photo ? "border-y border-line glow-soft pb-0 pt-16" : "bg-slate-50 py-16"}`} aria-labelledby={`b-${b.id}`}>
                 <div className={`mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-[20rem_1fr] ${extras.photoCutout && photo ? "items-end" : "items-center"}`}>
                   {photo ? (
                     extras.photoCutout ? (
@@ -146,8 +146,8 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
                   ) : <div className="hidden md:block" />}
                   <div className={extras.photoCutout && photo ? "pb-14" : ""}>
                     <h2 id={`b-${b.id}`} className="font-display text-4xl font-medium"><Em text={b.title || `Sobre ${name}`} /></h2>
-                    <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-stone-800">{b.text || site.about || "Atendimento personalizado do primeiro contato até a entrega das chaves."}</p>
-                    {site.creci && <p className="mt-4 text-sm text-stone-700">Corretor(a) de imóveis · CRECI {site.creci}</p>}
+                    <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-slate-800">{b.text || site.about || "Atendimento personalizado do primeiro contato até a entrega das chaves."}</p>
+                    {site.creci && <p className="mt-4 text-sm text-slate-700">Corretor(a) de imóveis · CRECI {site.creci}</p>}
                   </div>
                 </div>
               </section>
@@ -162,7 +162,7 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
                   {testimonials.map((d) => (
                     <li key={d.id} className="rounded-2xl border border-black/10 p-6">
                       <blockquote className="leading-relaxed">“{d.content}”</blockquote>
-                      <p className="mt-4 text-sm font-semibold">{d.author_name}{d.author_role ? <span className="font-normal text-stone-700"> · {d.author_role}</span> : null}</p>
+                      <p className="mt-4 text-sm font-semibold">{d.author_name}{d.author_role ? <span className="font-normal text-slate-700"> · {d.author_role}</span> : null}</p>
                     </li>
                   ))}
                 </ul>
@@ -176,8 +176,8 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
                   <div>
                     <p className="eyebrow">Venda com segurança</p>
                     <h2 id={`b-${b.id}`} className="mt-3 font-display text-4xl font-medium leading-tight md:text-5xl"><Em text={b.title || "Quer vender seu imóvel? *Descubra quanto ele vale.*"} /></h2>
-                    <p className="mt-4 max-w-md text-lg text-stone-700">{b.text || "Conte sobre o imóvel e envie algumas fotos. Eu analiso e entro em contato com uma avaliação, sem compromisso."}</p>
-                    <ul className="mt-6 space-y-3 text-stone-800">
+                    <p className="mt-4 max-w-md text-lg text-slate-700">{b.text || "Conte sobre o imóvel e envie algumas fotos. Eu analiso e entro em contato com uma avaliação, sem compromisso."}</p>
+                    <ul className="mt-6 space-y-3 text-slate-800">
                       {["Resposta direta do corretor", "Seus dados e fotos só servem para a avaliação", "Atendimento personalizado"].map((t) => (
                         <li key={t} className="flex items-center gap-3"><span className="flex h-6 w-6 items-center justify-center rounded-full border border-gold text-xs text-gold" aria-hidden="true">✓</span>{t}</li>
                       ))}
@@ -205,18 +205,18 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
             return (
               <section key={b.id} className="mx-auto max-w-3xl px-6 py-12" aria-labelledby={`b-${b.id}`}>
                 {b.title && <h2 id={`b-${b.id}`} className="font-display text-3xl font-semibold">{b.title}</h2>}
-                {b.text && <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-stone-800">{b.text}</p>}
+                {b.text && <p className="mt-4 whitespace-pre-line text-lg leading-relaxed text-slate-800">{b.text}</p>}
               </section>
             );
 
           case "contato":
             return (
-              <section key={b.id} id="contato" className="bg-stone-50 py-16" aria-label="Contato">
+              <section key={b.id} id="contato" className="bg-slate-50 py-16" aria-label="Contato">
                 <div className="mx-auto grid max-w-6xl gap-10 px-6 md:grid-cols-[1fr_1.1fr]">
                   <div>
                     <h2 className="font-display text-3xl font-semibold">{b.title || "Vamos conversar?"}</h2>
-                    <p className="mt-4 text-lg text-stone-800">{b.text || "Conte o que você procura e retornamos o mais rápido possível."}</p>
-                    <ul className="mt-6 space-y-2 text-stone-800">
+                    <p className="mt-4 text-lg text-slate-800">{b.text || "Conte o que você procura e retornamos o mais rápido possível."}</p>
+                    <ul className="mt-6 space-y-2 text-slate-800">
                       {site.contact_phone && <li>Telefone: <a className="font-semibold underline" href={`tel:${site.contact_phone.replace(/[^\d+]/g, "")}`}>{site.contact_phone}</a></li>}
                       {site.contact_email && <li>E-mail: <a className="font-semibold underline" href={`mailto:${site.contact_email}`}>{site.contact_email}</a></li>}
                       {site.address && <li>{site.address}</li>}

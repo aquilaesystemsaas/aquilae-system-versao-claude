@@ -56,7 +56,7 @@ export function KanbanBoard({ stages, leads: initial, move, base, label = "Funil
               onDragOver={(e) => { e.preventDefault(); setOver(st.id); }}
               onDragLeave={() => setOver((o) => (o === st.id ? null : o))}
               onDrop={(e) => { e.preventDefault(); setOver(null); const id = e.dataTransfer.getData("text/plain"); if (id) request(id, st.id); }}
-              className={`w-[82vw] shrink-0 snap-start rounded-2xl border bg-stone-50 p-3 sm:w-72 ${over === st.id ? "border-gold" : "border-line"}`}
+              className={`w-[82vw] shrink-0 snap-start rounded-2xl border bg-slate-50 p-3 sm:w-72 ${over === st.id ? "border-gold" : "border-line"}`}
             >
               <h2 className="mb-3 flex items-center justify-between gap-2 text-sm font-semibold">
                 <span className="flex items-center gap-2"><span aria-hidden="true" className="h-2.5 w-2.5 rounded-full" style={{ background: st.color ?? "#999" }} />{st.name}</span>

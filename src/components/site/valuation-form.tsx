@@ -69,7 +69,7 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
       <div role="status" className="rounded-2xl border border-black/10 bg-white p-8 text-center">
         <p className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-gold text-xl text-gold" aria-hidden="true">✓</p>
         <p className="font-display text-2xl font-semibold">Pedido enviado!</p>
-        <p className="mt-2 text-stone-700">{state?.message}</p>
+        <p className="mt-2 text-slate-700">{state?.message}</p>
       </div>
     );
   }
@@ -118,7 +118,7 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
       </div>
 
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-[#BF9F6E]" />
+        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-[#7BA3CC]" />
         <span>Concordo em ser contatado(a) sobre a avaliação e que meus dados e fotos sejam tratados conforme a <Link href={`${base}/politica-de-privacidade`} className="font-medium underline" target="_blank">política de privacidade</Link>. Tenho direito de enviar estas fotos.</span>
       </label>
       <Turnstile />

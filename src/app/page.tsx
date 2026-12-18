@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { PlansSection } from "@/components/plans-section";
 
 const features = [
@@ -47,6 +48,7 @@ function Check() {
 export default function HomePage() {
   return (
     <>
+      <ScrollReveal />
       <section id="conteudo" className="zone-dark relative overflow-hidden bg-ink text-paper">
         <SiteHeader />
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-28 sm:px-6 md:pt-40 md:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-32">
@@ -72,25 +74,25 @@ export default function HomePage() {
           {/* Composição: o site que o cliente vê + o aviso que o corretor recebe */}
           <div className="hero-rise relative mx-auto w-full max-w-sm lg:max-w-none" style={{ animationDelay: "0.15s" }} aria-hidden="true">
             <div className="mx-auto w-[15.5rem] rounded-[2rem] border border-white/15 bg-ink p-2.5 sm:w-[17rem] lg:ml-auto">
-              <div className="overflow-hidden rounded-[1.5rem]" style={{ background: "#f6f2ea", color: "#1c1a16" }}>
+              <div className="overflow-hidden rounded-[1.5rem]" style={{ background: "#f3f6f9", color: "#121821" }}>
                 <div className="flex items-center justify-between px-4 pb-2 pt-4">
                   <span className="font-display text-sm">Marina Duarte</span>
                   <span className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.5 }}>Corretora</span>
                 </div>
-                <div className="mx-3 rounded-xl px-4 py-5" style={{ background: "#161617", color: "#f3eee4" }}>
+                <div className="mx-3 rounded-xl px-4 py-5" style={{ background: "#12161D", color: "#eef2f7" }}>
                   <p className="font-display text-lg leading-tight">Encontre o lugar <span className="text-gold-light">certo para você.</span></p>
                   <div className="mt-4 rounded-full bg-white/10 px-3 py-2 text-[11px] text-paper/60">Bairro, cidade ou código</div>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5 p-3">
                   {[["Apto. nos Jardins", "R$ 890 mil"], ["Casa com quintal", "R$ 1,2 mi"]].map(([t, p]) => (
-                    <div key={t} className="rounded-lg p-2" style={{ background: "#fff", border: "1px solid #e4dccb" }}>
-                      <div className="h-14 rounded-md" style={{ background: "#e6dfd0" }} />
+                    <div key={t} className="rounded-lg p-2" style={{ background: "#fff", border: "1px solid #d5dde7" }}>
+                      <div className="h-14 rounded-md" style={{ background: "#dde4ed" }} />
                       <p className="mt-2 text-[11px] font-medium leading-tight">{t}</p>
-                      <p className="mt-0.5 text-[11px] font-semibold" style={{ color: "#7a5e33" }}>{p}</p>
+                      <p className="mt-0.5 text-[11px] font-semibold" style={{ color: "#2F5F8F" }}>{p}</p>
                     </div>
                   ))}
                 </div>
-                <div className="px-3 pb-4"><div className="rounded-full py-2 text-center text-[11px] font-semibold" style={{ background: "#bf9f6e", color: "#17120a" }}>Falar no WhatsApp</div></div>
+                <div className="px-3 pb-4"><div className="rounded-full py-2 text-center text-[11px] font-semibold" style={{ background: "#7BA3CC", color: "#0b1118" }}>Falar no WhatsApp</div></div>
               </div>
             </div>
 
@@ -115,7 +117,7 @@ export default function HomePage() {
           <h2 className="mt-3 font-display text-3xl md:text-4xl">Bonito para o seu cliente. Prático para você.</h2>
         </div>
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          <div className="rounded-2xl border border-line bg-white p-7 md:p-9">
+          <div data-reveal className="lift rounded-2xl border border-line bg-white p-7 md:p-9">
             <p className="eyebrow">Para o seu cliente</p>
             <h3 className="mt-3 font-display text-2xl md:text-3xl">Um site que passa confiança</h3>
             <ul className="mt-5 space-y-3 text-muted">
@@ -124,7 +126,7 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <div className="rounded-2xl border border-line bg-white p-7 md:p-9">
+          <div data-reveal className="lift rounded-2xl border border-line bg-white p-7 md:p-9">
             <p className="eyebrow">Para você</p>
             <h3 className="mt-3 font-display text-2xl md:text-3xl">Um painel que organiza o seu dia</h3>
             <ul className="mt-5 space-y-3 text-muted">
@@ -136,7 +138,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="funcionalidades" className="border-t border-line bg-stone-50 py-16 md:py-24">
+      <section id="funcionalidades" className="border-t border-line bg-slate-50 py-16 md:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
           <div className="max-w-2xl">
             <p className="eyebrow">Funcionalidades</p>
@@ -145,7 +147,7 @@ export default function HomePage() {
           </div>
           <ul className="mt-10 grid border-t border-line md:grid-cols-2 md:gap-x-16">
             {features.map((f) => (
-              <li key={f.title} className="border-b border-line py-6">
+              <li key={f.title} data-reveal className="border-b border-line py-6">
                 <h3 className="font-display text-xl md:text-2xl">{f.title}</h3>
                 <p className="mt-2 text-muted">{f.text}</p>
               </li>
@@ -163,7 +165,7 @@ export default function HomePage() {
             </div>
             <ul className="space-y-6">
               {alone.map((a) => (
-                <li key={a.title} className="border-t border-white/15 pt-5">
+                <li key={a.title} data-reveal className="border-t border-white/15 pt-5">
                   <h3 className="text-lg font-semibold">{a.title}</h3>
                   <p className="mt-1.5 text-paper/70">{a.text}</p>
                 </li>
@@ -173,7 +175,7 @@ export default function HomePage() {
           <h3 className="mt-16 font-display text-2xl md:mt-20 md:text-3xl">Do cadastro ao primeiro cliente</h3>
           <ol className="mt-8 grid gap-8 md:grid-cols-4 md:gap-10">
             {steps.map((s, i) => (
-              <li key={s.title} className="border-t border-gold/50 pt-5">
+              <li key={s.title} data-reveal className="border-t border-gold/50 pt-5">
                 <span className="font-display text-3xl text-gold-light">{i + 1}</span>
                 <h4 className="mt-3 text-lg font-semibold">{s.title}</h4>
                 <p className="mt-2 text-sm leading-relaxed text-paper/65">{s.text}</p>

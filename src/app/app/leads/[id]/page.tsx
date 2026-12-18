@@ -83,7 +83,7 @@ export default async function LeadPage({ params }: { params: Promise<{ id: strin
           {lead.consent_accepted && lead.consent_at && <div><dt className="text-muted">Autorizou contato (LGPD)</dt><dd className="font-medium">{fmtShortDate(lead.consent_at as string)}</dd></div>}
           {lead.lost_reason && <div><dt className="text-muted">Motivo da perda</dt><dd className="font-medium">{lead.lost_reason}</dd></div>}
         </dl>
-        {lead.message && <p className="mt-4 whitespace-pre-line rounded-xl bg-stone-100 p-3 text-sm">{lead.message}</p>}
+        {lead.message && <p className="mt-4 whitespace-pre-line rounded-xl bg-slate-100 p-3 text-sm">{lead.message}</p>}
         {lead.contact_id && <p className="mt-4 text-sm"><Link className="font-medium underline" href={`/app/contatos/${lead.contact_id}`}>Abrir a ficha do contato →</Link></p>}
       </section>
 

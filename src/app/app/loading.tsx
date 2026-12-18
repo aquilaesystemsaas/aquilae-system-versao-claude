@@ -1,6 +1,6 @@
 /** Aparece na hora ao trocar de aba, enquanto os dados da tela chegam do banco. */
 export default function Loading() {
-  const bar = "rounded-xl bg-stone-100 motion-safe:animate-pulse";
+  const bar = "rounded-xl bg-slate-100 motion-safe:animate-pulse";
   return (
     <div className="mx-auto max-w-5xl" role="status" aria-busy="true">
       <span className="sr-only">Carregando...</span>

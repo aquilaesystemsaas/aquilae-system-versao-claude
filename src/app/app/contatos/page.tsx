@@ -56,7 +56,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
           <li key={c.id}>
             <Link href={`/app/contatos/${c.id}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-xl border border-line bg-white p-4 hover:border-gold">
               <div className="min-w-0">
-                <p className="font-semibold">{c.full_name} <span className="ml-1 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-medium text-muted">{contactKinds[c.kind as ContactKind] ?? c.kind}</span></p>
+                <p className="font-semibold">{c.full_name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-muted">{contactKinds[c.kind as ContactKind] ?? c.kind}</span></p>
                 <p className="truncate text-sm text-muted">{[c.whatsapp ?? c.phone, c.email, [c.city, c.state].filter(Boolean).join("/")].filter(Boolean).join(" · ") || "Sem dados de contato"}</p>
                 {(c.tags as string[] | null)?.length ? <p className="mt-1 text-xs text-muted">{(c.tags as string[]).map((t) => `#${t}`).join("  ")}</p> : null}
               </div>

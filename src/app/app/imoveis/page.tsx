@@ -82,7 +82,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
           return (
             <li key={p.id}>
               <Link href={`/app/imoveis/${p.id}`} className="group block overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lg">
-                <div className="relative aspect-[4/3] bg-stone-100">
+                <div className="relative aspect-[4/3] bg-slate-100">
                   {cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imageUrl(cover.storage_path)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />

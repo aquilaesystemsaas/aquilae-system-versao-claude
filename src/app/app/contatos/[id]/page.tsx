@@ -105,7 +105,7 @@ export default async function ContactPage({ params }: { params: Promise<{ id: st
                 const price = profile.purpose === "rent" ? m.rent_price : m.sale_price ?? m.rent_price;
                 return (
                   <li key={m.id} className="overflow-hidden rounded-xl border border-line">
-                    <div className="aspect-[16/9] bg-stone-100">
+                    <div className="aspect-[16/9] bg-slate-100">
                       {imgs[0] && /* eslint-disable-next-line @next/next/no-img-element */ <img src={imageUrl(imgs[0].storage_path)} alt="" loading="lazy" className="h-full w-full object-cover" />}
                     </div>
                     <div className="p-3">

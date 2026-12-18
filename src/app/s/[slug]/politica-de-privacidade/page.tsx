@@ -18,9 +18,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const h2 = "pt-6 font-display text-2xl font-semibold";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 px-6 py-12 leading-relaxed text-stone-800">
+    <div className="mx-auto max-w-3xl space-y-4 px-6 py-12 leading-relaxed text-slate-800">
       <h1 className="font-display text-3xl font-semibold md:text-4xl">Política de privacidade</h1>
-      <p className="text-sm text-stone-700">Última atualização: {LEGAL_DATE_LABEL}</p>
+      <p className="text-sm text-slate-700">Última atualização: {LEGAL_DATE_LABEL}</p>
 
       <h2 className={h2}>Quem é responsável pelos seus dados</h2>
       <p>O responsável (controlador) pelos dados que você informa neste site é <strong>{site.broker_name || name}</strong>{site.agency_name ? ` (${site.agency_name})` : ""}{site.creci ? `, CRECI ${site.creci}` : ""}{site.address ? `, ${site.address}` : ""}. Contato: {contact}.</p>

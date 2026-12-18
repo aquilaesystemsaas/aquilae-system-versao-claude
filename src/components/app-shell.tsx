@@ -72,7 +72,7 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       {/* menu lateral (computador) */}
-      <aside className="zone-dark hidden flex-col border-r border-white/10 bg-[#0e0d0a] p-6 text-paper lg:flex">
+      <aside className="zone-dark hidden flex-col border-r border-white/10 bg-[#0a0e13] p-6 text-paper lg:flex">
         <Logo height={44} />
         <p className="mt-8 truncate text-xs text-paper/60">{ws.organization.name}</p>
         <nav aria-label="Painel" className="mt-3 flex-1"><NavList path={path} badge={newLeads} badge2={newValuations} /></nav>

@@ -24,7 +24,7 @@ export async function SiteHeader() {
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-8 text-sm text-paper/80 md:flex">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="transition-colors hover:text-gold-light">
+            <Link key={l.href} href={l.href} className="nav-link transition-colors hover:text-gold-light">
               {l.label}
             </Link>
           ))}

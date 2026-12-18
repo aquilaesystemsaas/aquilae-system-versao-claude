@@ -105,7 +105,7 @@ export function PhotoManager({ orgId, propertyId, initial, onChange, disabled }:
         <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
           {photos.map((p, i) => (
             <li key={p.id} className="overflow-hidden rounded-xl border border-line bg-white">
-              <div className="relative aspect-[4/3] bg-stone-100">
+              <div className="relative aspect-[4/3] bg-slate-100">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={base() + p.storage_path} alt={p.alt_text || `Foto ${i + 1} do imóvel`} loading="lazy" className="h-full w-full object-cover" />
                 {p.is_cover && <span className="absolute left-2 top-2 rounded-full bg-gold px-2.5 py-1 text-xs font-semibold text-ink">Capa</span>}

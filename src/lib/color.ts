@@ -1,6 +1,6 @@
 /** Utilitários de cor (seguros para cliente e servidor): contraste WCAG e conversões HSV. */
 export const HEX = /^#[0-9a-f]{6}$/i;
-export const INK = "#0C0D0E";
+export const INK = "#0a0e13";
 
 export function hexToRgb(hex: string): [number, number, number] {
   const h = hex.replace("#", "");
@@ -51,5 +51,5 @@ export function hsvToRgb(h: number, s: number, v: number): [number, number, numb
 
 /** Cor de destaque legível sobre um fundo escuro: usa a própria cor se tiver contraste, senão o dourado da casa. */
 export function accentOnTone(accent: string, bg: string) {
-  return contrast(accent, bg) >= 4.5 ? accent : "#BF9F6E";
+  return contrast(accent, bg) >= 4.5 ? accent : "#7BA3CC";
 }

@@ -18,11 +18,11 @@ export function Gallery({ images, title }: { images: Img[]; title: string }) {
     return () => d.removeEventListener("keydown", key);
   });
 
-  if (n === 0) return <div className="flex aspect-[16/10] items-center justify-center rounded-2xl bg-stone-100 text-stone-700">Sem fotos</div>;
+  if (n === 0) return <div className="flex aspect-[16/10] items-center justify-center rounded-2xl bg-slate-100 text-slate-700">Sem fotos</div>;
   const cur = images[i];
   return (
     <div>
-      <button type="button" onClick={() => dlg.current?.showModal()} className="group relative block w-full overflow-hidden rounded-2xl bg-stone-100" aria-label={`Ampliar foto ${i + 1} de ${n}`}>
+      <button type="button" onClick={() => dlg.current?.showModal()} className="group relative block w-full overflow-hidden rounded-2xl bg-slate-100" aria-label={`Ampliar foto ${i + 1} de ${n}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={cur.url} alt={cur.alt} className="aspect-[16/10] w-full object-cover" />
         <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-3 py-1 text-sm text-white">{i + 1} / {n}</span>

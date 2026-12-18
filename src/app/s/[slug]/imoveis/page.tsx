@@ -34,16 +34,16 @@ export default async function ListPage({ params, searchParams }: { params: Promi
     <div className="mx-auto max-w-6xl px-6 py-12">
       <h1 className="font-display text-3xl font-semibold md:text-4xl">Imóveis</h1>
       <div className="mt-6"><SearchForm action={`${base}/imoveis`} values={sp as Record<string, string>} /></div>
-      <p className="mt-8 text-stone-700" aria-live="polite">{total === 0 ? "Nenhum imóvel encontrado." : `${total} ${total === 1 ? "imóvel encontrado" : "imóveis encontrados"}`}</p>
+      <p className="mt-8 text-slate-700" aria-live="polite">{total === 0 ? "Nenhum imóvel encontrado." : `${total} ${total === 1 ? "imóvel encontrado" : "imóveis encontrados"}`}</p>
       {total === 0 && <p className="mt-2"><Link href={`${base}/imoveis`} className="font-semibold underline">Limpar filtros</Link></p>}
       <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((p) => <li key={p.id}><PropertyCard p={p} base={base} /></li>)}
       </ul>
       {pages > 1 && (
         <nav aria-label="Paginação" className="mt-10 flex items-center justify-center gap-4">
-          {page > 1 && <Link href={qs(page - 1)} className="rounded-full px-5 py-2 font-semibold ring-1 ring-stone-400">Anterior</Link>}
+          {page > 1 && <Link href={qs(page - 1)} className="rounded-full px-5 py-2 font-semibold ring-1 ring-slate-400">Anterior</Link>}
           <span className="text-sm">Página {page} de {pages}</span>
-          {page < pages && <Link href={qs(page + 1)} className="rounded-full px-5 py-2 font-semibold ring-1 ring-stone-400">Próxima</Link>}
+          {page < pages && <Link href={qs(page + 1)} className="rounded-full px-5 py-2 font-semibold ring-1 ring-slate-400">Próxima</Link>}
         </nav>
       )}
     </div>

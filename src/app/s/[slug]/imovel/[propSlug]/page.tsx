@@ -77,7 +77,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
   return (
     <div className="mx-auto max-w-6xl px-6 py-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <nav aria-label="Você está em" className="mb-4 text-sm text-stone-700">
+      <nav aria-label="Você está em" className="mb-4 text-sm text-slate-700">
         <Link href={base || "/"} className="underline">Início</Link> / <Link href={`${base}/imoveis`} className="underline">Imóveis</Link> / <span>{p.code}</span>
       </nav>
 
@@ -86,24 +86,24 @@ export default async function PropertyPage({ params }: { params: Params }) {
           <Gallery title={p.title} images={images.map((im, k) => ({ id: im.id, url: propertyImageUrl(im.storage_path)!, alt: im.alt_text || `${p.title} — foto ${k + 1}` }))} />
 
           <section aria-labelledby="sobre-imovel">
-            <p className="text-sm uppercase tracking-wider text-stone-700">{propertyTypes[p.property_type]} · {p.code}</p>
+            <p className="text-sm uppercase tracking-wider text-slate-700">{propertyTypes[p.property_type]} · {p.code}</p>
             <h1 className="mt-1 font-display text-3xl font-semibold md:text-4xl">{p.title}</h1>
-            <p className="mt-2 text-stone-800">{place}</p>
+            <p className="mt-2 text-slate-800">{place}</p>
             <h2 id="sobre-imovel" className="sr-only">Sobre o imóvel</h2>
-            {p.description && <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-stone-800">{p.description}</p>}
+            {p.description && <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-slate-800">{p.description}</p>}
           </section>
 
           <section aria-labelledby="detalhes">
             <h2 id="detalhes" className="mb-4 font-display text-2xl font-semibold">Detalhes</h2>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-              {specs.map(([k, v]) => (<div key={k}><dt className="text-sm text-stone-700">{k}</dt><dd className="font-semibold">{v}</dd></div>))}
+              {specs.map(([k, v]) => (<div key={k}><dt className="text-sm text-slate-700">{k}</dt><dd className="font-semibold">{v}</dd></div>))}
             </dl>
           </section>
 
           {features.length > 0 && (
             <section aria-labelledby="carac">
               <h2 id="carac" className="mb-4 font-display text-2xl font-semibold">Características</h2>
-              <ul className="flex flex-wrap gap-2">{features.map((f) => <li key={f} className="rounded-full bg-stone-100 px-4 py-1.5 text-sm">{f}</li>)}</ul>
+              <ul className="flex flex-wrap gap-2">{features.map((f) => <li key={f} className="rounded-full bg-slate-100 px-4 py-1.5 text-sm">{f}</li>)}</ul>
             </section>
           )}
 
@@ -124,7 +124,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
 
         <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start" aria-label="Valores e contato">
           <div className="rounded-2xl border border-black/10 bg-white p-6 shadow-sm">
-            <p className="text-sm text-stone-700">{purposes[p.purpose]}</p>
+            <p className="text-sm text-slate-700">{purposes[p.purpose]}</p>
             <p className="mt-1 font-display text-3xl font-semibold" style={{ color: t.accentText }}>{priceLabel(p)}</p>
             {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="mt-5 block rounded-full bg-[var(--sa)] px-6 py-3.5 text-center font-semibold text-[var(--sa-fg)]">Conversar no WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>}
           </div>

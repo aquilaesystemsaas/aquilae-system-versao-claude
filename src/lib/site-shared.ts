@@ -1,6 +1,7 @@
 import { HEX, readableOnWhite, textOn } from "./color";
 
 export const themes = {
+  aco: { label: "Grafite e azul", primary: "#0F1318", accent: "#7BA3CC", accentText: "#2F5F8F" },
   ouro: { label: "Ouro e preto", primary: "#131314", accent: "#BF9F6E", accentText: "#7A5E33" },
   azul: { label: "Azul clássico", primary: "#0B3D91", accent: "#F5A524", accentText: "#0B3D91" },
   verde: { label: "Verde floresta", primary: "#14532D", accent: "#B58B43", accentText: "#14532D" },
@@ -25,7 +26,7 @@ export function themeOf(site: Pick<Site, "theme">) {
     key = "custom"; primary = th.primary.toUpperCase(); accent = th.accent.toUpperCase();
     accentText = readableOnWhite(accent === primary ? primary : accent);
   } else {
-    const k = (th.preset as ThemeKey) in themes ? (th.preset as ThemeKey) : "ouro";
+    const k = (th.preset as ThemeKey) in themes ? (th.preset as ThemeKey) : "aco";
     key = k; ({ primary, accent, accentText } = themes[k]);
   }
   // textos sobre cada cor escolhidos automaticamente para garantir contraste

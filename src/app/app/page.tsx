@@ -134,7 +134,7 @@ export default async function DashboardPage() {
             {recent.map((l) => {
               const wa = whatsappDigits(l.whatsapp ?? l.phone);
               return (
-                <li key={l.id} className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
+                <li key={l.id} className="lift flex items-center gap-3 rounded-2xl border border-line bg-white p-4">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-semibold">{l.name}{l.status === "new" && <span className="ml-2 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink">novo</span>}</p>
                     <p className="truncate text-sm text-muted">{l.message || (l.phone ?? l.whatsapp) || ""}</p>

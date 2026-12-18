@@ -38,9 +38,9 @@ export function LeadForm({ slug, base, propertyId, propertyCode, title = "Fale c
           <input id={`e-${id}`} name="email" type="email" autoComplete="email" className="field" aria-describedby={`h-${id}`} />
         </div>
       </div>
-      <p id={`h-${id}`} className="-mt-2 text-sm text-stone-700">Informe ao menos um: WhatsApp/telefone ou e-mail.</p>
+      <p id={`h-${id}`} className="-mt-2 text-sm text-slate-700">Informe ao menos um: WhatsApp/telefone ou e-mail.</p>
       <div className="space-y-1.5">
-        <label htmlFor={`m-${id}`} className="text-sm font-medium">Mensagem <span className="font-normal text-stone-700">(opcional)</span></label>
+        <label htmlFor={`m-${id}`} className="text-sm font-medium">Mensagem <span className="font-normal text-slate-700">(opcional)</span></label>
         <textarea id={`m-${id}`} name="message" rows={3} maxLength={1000} className="field" defaultValue={propertyCode ? `Tenho interesse no imóvel ${propertyCode}.` : ""} />
       </div>
 

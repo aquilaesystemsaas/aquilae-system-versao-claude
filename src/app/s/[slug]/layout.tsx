@@ -20,7 +20,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const wa = whatsappLink(site);
   const name = site.broker_name || site.title;
   const logo = siteAssetUrl(site.logo_path);
-  const style = { "--sp": t.primary, "--sa": t.accent, "--st": tone === "dark" ? accentOnTone(t.accent, "#131314") : t.accentText, "--sp-fg": t.primaryText, "--sa-fg": t.accentOn } as CSSProperties;
+  const style = { "--sp": t.primary, "--sa": t.accent, "--st": tone === "dark" ? accentOnTone(t.accent, "#0F1318") : t.accentText, "--sp-fg": t.primaryText, "--sa-fg": t.accentOn } as CSSProperties;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -34,7 +34,7 @@ export default async function SiteLayout({ children, params }: { children: React
   return (
     <div style={style} className={`zone ${tone === "dark" ? "zone-dark" : "zone-light"} min-h-screen`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <header className={light ? "border-b border-black/10 bg-white text-stone-900" : "bg-[var(--sp)] text-[var(--sp-fg)]"}>
+      <header className={light ? "border-b border-black/10 bg-white text-slate-900" : "bg-[var(--sp)] text-[var(--sp-fg)]"}>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <Link href={base || "/"} className="flex items-center gap-3">
             {logo ? (
