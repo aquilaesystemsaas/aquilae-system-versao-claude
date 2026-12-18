@@ -143,7 +143,7 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
                 </div>
               )}
               <label className="flex items-center gap-3 text-sm">
-                <input type="checkbox" checked={v.is_featured} onChange={(e) => set("is_featured", e.target.checked)} className="h-4 w-4 accent-[#C5BC8E]" />
+                <input type="checkbox" checked={v.is_featured} onChange={(e) => set("is_featured", e.target.checked)} className="h-4 w-4 accent-[#CFB677]" />
                 Destacar este imóvel no meu site
               </label>
             </>
@@ -167,7 +167,7 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
                 <Field id="state" label="UF"><input {...bind("state")} maxLength={2} className="field uppercase" /></Field>
               </div>
               <label className="flex items-start gap-3 text-sm">
-                <input type="checkbox" checked={v.show_exact_address} onChange={(e) => set("show_exact_address", e.target.checked)} className="mt-1 h-4 w-4 accent-[#C5BC8E]" />
+                <input type="checkbox" checked={v.show_exact_address} onChange={(e) => set("show_exact_address", e.target.checked)} className="mt-1 h-4 w-4 accent-[#CFB677]" />
                 <span>Mostrar o endereço exato no site<br /><span className="text-muted">Desmarcado, o site mostra só o bairro e uma região aproximada no mapa.</span></span>
               </label>
             </>
@@ -206,7 +206,7 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
           {step === 4 && (
             <>
               <label className="flex items-start gap-3 rounded-xl bg-paper p-4 text-sm ring-1 ring-line">
-                <input type="checkbox" checked={v.images_rights} onChange={(e) => set("images_rights", e.target.checked)} className="mt-1 h-4 w-4 accent-[#C5BC8E]" />
+                <input type="checkbox" checked={v.images_rights} onChange={(e) => set("images_rights", e.target.checked)} className="mt-1 h-4 w-4 accent-[#CFB677]" />
                 <span>Declaro que sou o autor das imagens ou tenho autorização do titular (proprietário, fotógrafo, construtora) para divulgá-las, e que as pessoas identificáveis nelas autorizaram o uso.</span>
               </label>
               {id ? <PhotoManager orgId={orgId} propertyId={id} initial={initialPhotos} onChange={setPhotoCount} disabled={!v.images_rights} />

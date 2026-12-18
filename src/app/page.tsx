@@ -88,11 +88,11 @@ export default function HomePage() {
                     <div key={t} className="rounded-lg p-2" style={{ background: "#fff", border: "1px solid #d5dde7" }}>
                       <div className="h-14 rounded-md" style={{ background: "#dde4ed" }} />
                       <p className="mt-2 text-[11px] font-medium leading-tight">{t}</p>
-                      <p className="mt-0.5 text-[11px] font-semibold" style={{ color: "#6B6535" }}>{p}</p>
+                      <p className="mt-0.5 text-[11px] font-semibold" style={{ color: "#7A6226" }}>{p}</p>
                     </div>
                   ))}
                 </div>
-                <div className="px-3 pb-4"><div className="rounded-full py-2 text-center text-[11px] font-semibold" style={{ background: "#C5BC8E", color: "#0b1118" }}>Falar no WhatsApp</div></div>
+                <div className="px-3 pb-4"><div className="rounded-full py-2 text-center text-[11px] font-semibold" style={{ background: "#CFB677", color: "#0b1118" }}>Falar no WhatsApp</div></div>
               </div>
             </div>
 

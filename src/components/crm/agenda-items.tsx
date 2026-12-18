@@ -31,7 +31,7 @@ export function TaskItem({ t }: { t: TaskView }) {
   if (gone) return null;
   return (
     <li className="flex items-start gap-3 rounded-xl border border-line bg-white p-3">
-      <input type="checkbox" checked={done} disabled={pending} aria-label={`Concluir tarefa: ${t.title}`} className="mt-1 h-6 w-6 shrink-0 accent-[#C5BC8E]"
+      <input type="checkbox" checked={done} disabled={pending} aria-label={`Concluir tarefa: ${t.title}`} className="mt-1 h-6 w-6 shrink-0 accent-[#CFB677]"
         onChange={(e) => { const v = e.target.checked; setDone(v); start(async () => { const r = await setTaskDone(t.id, v); if (!r.ok) { setDone(!v); setErr(r.error ?? "Erro."); } else setErr(""); }); }} />
       <div className="min-w-0 flex-1">
         <p className={`font-medium ${done ? "text-muted line-through" : ""}`}>{t.title}</p>

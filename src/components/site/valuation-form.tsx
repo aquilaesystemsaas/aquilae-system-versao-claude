@@ -118,7 +118,7 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
       </div>
 
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-[#C5BC8E]" />
+        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-[#CFB677]" />
         <span>Concordo em ser contatado(a) sobre a avaliação e que meus dados e fotos sejam tratados conforme a <Link href={`${base}/politica-de-privacidade`} className="font-medium underline" target="_blank">política de privacidade</Link>. Tenho direito de enviar estas fotos.</span>
       </label>
       <Turnstile />

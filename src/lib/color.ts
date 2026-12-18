@@ -51,5 +51,5 @@ export function hsvToRgb(h: number, s: number, v: number): [number, number, numb
 
 /** Cor de destaque legível sobre um fundo escuro: usa a própria cor se tiver contraste, senão o dourado da casa. */
 export function accentOnTone(accent: string, bg: string) {
-  return contrast(accent, bg) >= 4.5 ? accent : "#C5BC8E";
+  return contrast(accent, bg) >= 4.5 ? accent : "#CFB677";
 }
