@@ -54,7 +54,7 @@ export default function HomePage() {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-28 sm:px-6 md:pt-40 md:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-32">
           <div className="hero-rise">
             <p className="eyebrow">Para o corretor autônomo</p>
-            <h1 className="mt-4 font-display text-[2.35rem] leading-[1.1] sm:text-5xl md:text-[3.75rem]">
+            <h1 className="mt-3 font-display text-[2.1rem] leading-[1.1] sm:text-5xl md:text-[3.75rem]">
               O escritório inteiro de quem <span className="text-gold-light">trabalha sozinho.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-paper/75 md:mt-6 md:text-lg">
@@ -73,7 +73,7 @@ export default function HomePage() {
 
           {/* Composição: o site que o cliente vê + o aviso que o corretor recebe */}
           <div className="hero-rise relative mx-auto w-full max-w-sm lg:max-w-none" style={{ animationDelay: "0.15s" }} aria-hidden="true">
-            <div className="mx-auto w-[15.5rem] rounded-[2rem] border border-white/15 bg-ink p-2.5 sm:w-[17rem] lg:ml-auto">
+            <div className="mx-auto w-[13.5rem] rounded-[2rem] border border-white/15 bg-ink p-2.5 sm:w-[17rem] lg:ml-auto">
               <div className="overflow-hidden rounded-[1.5rem]" style={{ background: "#f3f6f9", color: "#121821" }}>
                 <div className="flex items-center justify-between px-4 pb-2 pt-4">
                   <span className="font-display text-sm">Marina Duarte</span>
@@ -96,7 +96,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="mx-auto mt-4 w-full max-w-[17rem] rounded-2xl border border-white/10 bg-ink-2 p-4 sm:max-w-xs lg:ml-auto lg:mr-0 lg:-translate-x-12 lg:w-64">
+            <div className="mx-auto mt-4 hidden w-full max-w-[17rem] rounded-2xl sm:block border border-white/10 bg-ink-2 p-4 sm:max-w-xs lg:ml-auto lg:mr-0 lg:-translate-x-12 lg:w-64">
               <div className="flex items-center justify-between text-[11px] text-paper/50">
                 <span className="uppercase tracking-widest">Novo lead</span><span>agora</span>
               </div>
@@ -111,13 +111,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-6 md:py-24">
+      <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 md:py-24">
         <div className="max-w-2xl">
           <p className="eyebrow">Dois lados, um só produto</p>
           <h2 className="mt-3 font-display text-3xl md:text-4xl">Bonito para o seu cliente. Prático para você.</h2>
         </div>
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
-          <div data-reveal className="lift rounded-2xl border border-line bg-white p-7 md:p-9">
+        <div className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-5">
+          <div data-reveal className="lift m-wide rounded-2xl border border-line bg-white p-7 md:p-9">
             <p className="eyebrow">Para o seu cliente</p>
             <h3 className="mt-3 font-display text-2xl md:text-3xl">Um site que passa confiança</h3>
             <ul className="mt-5 space-y-3 text-muted">
@@ -126,7 +126,7 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <div data-reveal className="lift rounded-2xl border border-line bg-white p-7 md:p-9">
+          <div data-reveal className="lift m-wide rounded-2xl border border-line bg-white p-7 md:p-9">
             <p className="eyebrow">Para você</p>
             <h3 className="mt-3 font-display text-2xl md:text-3xl">Um painel que organiza o seu dia</h3>
             <ul className="mt-5 space-y-3 text-muted">
@@ -138,60 +138,60 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="funcionalidades" className="border-t border-line bg-slate-50 py-16 md:py-24">
+      <section id="funcionalidades" className="border-t border-line bg-slate-50 py-12 md:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
           <div className="max-w-2xl">
             <p className="eyebrow">Funcionalidades</p>
             <h2 className="mt-3 font-display text-3xl md:text-4xl">Tudo o que o corretor usa no dia a dia</h2>
             <p className="mt-4 text-muted">Sem planilhas soltas, sem contatos perdidos no WhatsApp e sem depender de terceiros para atualizar o seu site.</p>
           </div>
-          <ul className="mt-10 grid border-t border-line md:grid-cols-2 md:gap-x-16">
+          <ul className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-x-16 md:border-t md:border-line">
             {features.map((f) => (
-              <li key={f.title} data-reveal className="border-b border-line py-6">
+              <li key={f.title} data-reveal className="m-card md:border-b md:border-line md:py-6">
                 <h3 className="font-display text-xl md:text-2xl">{f.title}</h3>
-                <p className="mt-2 text-muted">{f.text}</p>
+                <p className="mt-2 text-sm text-muted md:text-base">{f.text}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <section id="como-funciona" className="zone-dark bg-ink py-16 text-paper md:py-24">
+      <section id="como-funciona" className="zone-dark bg-ink py-12 text-paper md:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <div>
               <p className="eyebrow">Feito para quem faz tudo sozinho</p>
               <h2 className="mt-3 font-display text-3xl md:text-4xl">Você é o corretor, o atendimento e o marketing. A Aquilae cuida do resto.</h2>
             </div>
-            <ul className="space-y-6">
+            <ul className="snap-row md:block md:space-y-6">
               {alone.map((a) => (
-                <li key={a.title} data-reveal className="border-t border-white/15 pt-5">
+                <li key={a.title} data-reveal className="m-card md:border-t md:border-white/15 md:pt-5">
                   <h3 className="text-lg font-semibold">{a.title}</h3>
                   <p className="mt-1.5 text-paper/70">{a.text}</p>
                 </li>
               ))}
             </ul>
           </div>
-          <h3 className="mt-16 font-display text-2xl md:mt-20 md:text-3xl">Do cadastro ao primeiro cliente</h3>
-          <ol className="mt-8 grid gap-8 md:grid-cols-4 md:gap-10">
+          <h3 className="mt-10 font-display text-2xl md:mt-20 md:text-3xl">Do cadastro ao primeiro cliente</h3>
+          <ol className="mt-6 grid grid-cols-2 gap-x-5 gap-y-6 md:mt-8 md:grid-cols-4 md:gap-10">
             {steps.map((s, i) => (
-              <li key={s.title} data-reveal className="border-t border-gold/50 pt-5">
-                <span className="font-display text-3xl text-gold-light">{i + 1}</span>
-                <h4 className="mt-3 text-lg font-semibold">{s.title}</h4>
-                <p className="mt-2 text-sm leading-relaxed text-paper/65">{s.text}</p>
+              <li key={s.title} data-reveal className="border-t border-gold/50 pt-3 md:pt-5">
+                <span className="font-display text-2xl text-gold-light md:text-3xl">{i + 1}</span>
+                <h4 className="mt-1.5 text-base font-semibold md:mt-3 md:text-lg">{s.title}</h4>
+                <p className="mt-1 text-[13px] leading-snug text-paper/65 md:mt-2 md:text-sm md:leading-relaxed">{s.text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section id="planos" className="mx-auto max-w-6xl px-5 py-16 sm:px-6 md:py-24">
-        <h2 className="mb-10 text-center font-display text-3xl md:mb-12 md:text-4xl">Planos</h2>
+      <section id="planos" className="mx-auto max-w-6xl px-5 py-12 sm:px-6 md:py-24">
+        <h2 className="mb-6 text-center font-display text-3xl md:mb-12 md:text-4xl">Planos</h2>
         <PlansSection />
       </section>
 
-      <section id="duvidas" className="mx-auto max-w-3xl px-5 pb-16 sm:px-6 md:pb-24">
-        <h2 className="mb-6 font-display text-3xl md:mb-8 md:text-4xl">Dúvidas frequentes</h2>
+      <section id="duvidas" className="mx-auto max-w-3xl px-5 pb-12 sm:px-6 md:pb-24">
+        <h2 className="mb-5 font-display text-3xl md:mb-8 md:text-4xl">Dúvidas frequentes</h2>
         <div className="divide-y divide-line border-y border-line">
           {faqs.map((f) => (
             <details key={f.q} className="group py-5">
@@ -205,7 +205,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="zone-dark bg-ink py-16 text-center text-paper md:py-24">
+      <section className="zone-dark bg-ink py-12 text-center text-paper md:py-24">
         <div className="mx-auto max-w-2xl px-5 sm:px-6">
           <h2 className="font-display text-3xl md:text-5xl">Seu escritório digital, pronto para atender.</h2>
           <p className="mt-4 text-paper/70">Crie sua conta e coloque seu site no ar.</p>
