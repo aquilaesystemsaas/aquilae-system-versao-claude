@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
 import { InstallApp } from "./install-app";
 import { ThemeToggle } from "./theme-toggle";
+import { HelpFab } from "./help-fab";
 import { signOut } from "@/app/(auth)/actions";
 import type { Workspace } from "@/lib/workspace";
 
@@ -19,6 +20,7 @@ const nav = [
   { href: "/app/agenda", label: "Agenda", ready: true },
   { href: "/app/relatorios", label: "Relatórios", ready: false },
   { href: "/app/assinatura", label: "Assinatura", ready: false },
+  { href: "/app/ajuda", label: "Ajuda", ready: true },
 ];
 const tabs = ["/app", "/app/imoveis", "/app/leads", "/app/site"];
 
@@ -92,6 +94,8 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
         <Banner ws={ws} />
         <main id="conteudo" className="flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 md:px-10 md:py-10 lg:pb-10">{children}</main>
       </div>
+
+      <HelpFab />
 
       {/* barra de abas (celular) */}
       <nav aria-label="Painel" className="zone-dark fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink pb-[env(safe-area-inset-bottom)] lg:hidden">

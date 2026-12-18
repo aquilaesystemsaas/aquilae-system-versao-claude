@@ -1,0 +1,137 @@
+export type HelpTopic = {
+  slug: string;
+  title: string;
+  path: string; // tela do painel a que o tópico se refere
+  summary: string;
+  steps: string[];
+  tips: string[];
+};
+
+export const helpTopics: HelpTopic[] = [
+  {
+    slug: "primeiros-passos",
+    title: "Primeiros passos",
+    path: "/app",
+    summary: "Por onde começar para ter o site no ar e os primeiros clientes chegando.",
+    steps: [
+      "Em Imóveis, cadastre pelo menos um imóvel com fotos e publique.",
+      "Em Meu site, escolha o layout, as cores, preencha seus dados e seu WhatsApp, e publique o site.",
+      "Divulgue o endereço do seu site. Quem chamar por ele cai em Leads.",
+      "Todo dia, comece pelo Início: lá aparecem leads novos, visitas e tarefas do dia.",
+    ],
+    tips: ["O bloco “Para fazer” do Início mostra o que está atrasado ou marcado para hoje.", "Você pode instalar a Aquilae no celular pelo botão “Instalar o app”."],
+  },
+  {
+    slug: "imoveis",
+    title: "Imóveis",
+    path: "/app/imoveis",
+    summary: "Cadastre e organize os imóveis que aparecem no seu site.",
+    steps: [
+      "Toque em “Novo imóvel” e preencha as cinco etapas: Básico, Detalhes, Localização, Descrição e Fotos.",
+      "Envie as fotos (a primeira é a capa) e, se quiser, um vídeo.",
+      "Defina o status: publicado aparece no site; oculto fica só para você.",
+      "Para mudar qualquer dado depois, abra o imóvel na lista e edite.",
+    ],
+    tips: ["Fotos boas vendem mais: prefira imagens claras e na horizontal.", "Ao fechar uma negociação, o imóvel sai da vitrine automaticamente."],
+  },
+  {
+    slug: "leads",
+    title: "Leads",
+    path: "/app/leads",
+    summary: "O funil com todo mundo que entrou em contato com você.",
+    steps: [
+      "Cada contato que chega pelo seu site aparece como um cartão na primeira coluna.",
+      "Arraste o cartão para a etapa certa, ou use o seletor dentro do cartão (melhor no celular).",
+      "Toque em “WhatsApp” no cartão para responder na hora.",
+      "Abra o lead para registrar anotações, definir o próximo passo e agendar visita ou tarefa.",
+      "Se o lead não for adiante, mova para “Perdido” e informe o motivo.",
+      "Quando virar cliente de verdade, converta em contato.",
+    ],
+    tips: ["Um próximo passo com data aparece em vermelho quando atrasa.", "Você também pode cadastrar um lead à mão, em “Novo lead”."],
+  },
+  {
+    slug: "contatos",
+    title: "Contatos",
+    path: "/app/contatos",
+    summary: "Sua carteira de clientes, proprietários e parceiros.",
+    steps: [
+      "Use “Novo contato” ou converta um lead em contato.",
+      "Classifique como cliente, proprietário, parceiro ou outro, e use etiquetas para organizar.",
+      "No contato, registre ligações, mensagens e visitas: tudo fica no histórico.",
+      "Em “O que ele procura”, informe o perfil de busca. A Aquilae mostra seus imóveis publicados que combinam.",
+      "Marque o nível de interesse do cliente em cada imóvel sugerido.",
+    ],
+    tips: ["Use a busca e os filtros para achar alguém rápido.", "Apagar um contato apaga também o histórico dele."],
+  },
+  {
+    slug: "negociacoes",
+    title: "Negociações",
+    path: "/app/negociacoes",
+    summary: "Acompanhe cada proposta até o fechamento e controle sua comissão.",
+    steps: [
+      "Crie uma negociação ligando um contato a um imóvel, informando venda ou aluguel e o valor.",
+      "Mova a negociação pelas etapas até “Concluído” ou “Perdido”.",
+      "Informe a comissão (percentual ou valor), o status e a data prevista de recebimento.",
+      "Ao concluir, o imóvel é marcado como vendido ou alugado e sai do seu site.",
+    ],
+    tips: ["O histórico da negociação fica no contato.", "Os números do Início são calculados a partir do que você registra aqui."],
+  },
+  {
+    slug: "agenda",
+    title: "Agenda",
+    path: "/app/agenda",
+    summary: "Visitas, reuniões e tarefas, ligadas ao cliente e ao imóvel.",
+    steps: [
+      "Agende uma visita ou reunião informando data, horário e local, a partir da tela de um lead.",
+      "Crie tarefas com prazo, como “enviar fotos” ou “ligar de volta”.",
+      "Na Agenda, veja o dia a dia e marque como realizado, não compareceu ou cancelado.",
+      "Marque as tarefas como feitas ao concluir.",
+    ],
+    tips: ["Os compromissos de hoje e as tarefas atrasadas aparecem no Início."],
+  },
+  {
+    slug: "avaliacoes",
+    title: "Avaliação de imóvel",
+    path: "/app/avaliacoes",
+    summary: "Pedidos de proprietários que querem vender ou avaliar um imóvel.",
+    steps: [
+      "O proprietário preenche a página “Quero vender meu imóvel” do seu site.",
+      "O pedido aparece aqui, com os dados do imóvel e as fotos que ele enviou.",
+      "Entre em contato com ele e acompanhe o andamento do pedido.",
+    ],
+    tips: ["Um proprietário captado é um contato do tipo “proprietário”."],
+  },
+  {
+    slug: "meu-site",
+    title: "Meu site",
+    path: "/app/site",
+    summary: "Deixe o seu site com a sua cara e publique.",
+    steps: [
+      "Escolha o endereço do site (o nome que vem depois do endereço da Aquilae).",
+      "Preencha identificação e contato: nome, CRECI, telefone e WhatsApp.",
+      "Escolha o layout da página inicial e as cores.",
+      "Envie a sua foto. A Aquilae pode recortar o fundo para você.",
+      "Marque como publicado para o site ficar visível para todos.",
+    ],
+    tips: ["Veja o resultado no computador e no celular antes de divulgar.", "Fotos com boa resolução deixam o site mais bonito."],
+  },
+  {
+    slug: "celular-e-aparencia",
+    title: "Celular e aparência",
+    path: "/app",
+    summary: "Use a Aquilae como app e escolha o modo claro ou escuro.",
+    steps: [
+      "Para instalar no celular, toque em “Instalar o app”. No iPhone, use Compartilhar > Adicionar à Tela de Início.",
+      "Para trocar o modo claro ou escuro, use o botão “Aparência”.",
+    ],
+    tips: ["A escolha de aparência fica salva no aparelho."],
+  },
+];
+
+export const topicBySlug = (slug: string) => helpTopics.find((t) => t.slug === slug);
+
+/** Descobre o tópico de ajuda da tela atual. */
+export function topicForPath(path: string): HelpTopic {
+  const hit = helpTopics.filter((t) => t.slug !== "primeiros-passos" && t.slug !== "celular-e-aparencia" && t.path !== "/app").find((t) => path === t.path || path.startsWith(t.path + "/"));
+  return hit ?? helpTopics[0];
+}
