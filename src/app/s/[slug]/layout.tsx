@@ -20,7 +20,7 @@ export default async function SiteLayout({ children, params }: { children: React
   const wa = whatsappLink(site);
   const name = site.broker_name || site.title;
   const logo = siteAssetUrl(site.logo_path);
-  const style = { "--sp": t.primary, "--sa": t.accent, "--st": tone === "dark" ? accentOnTone(t.accent, "#141311") : t.accentText, "--sp-fg": t.primaryText, "--sa-fg": t.accentOn } as CSSProperties;
+  const style = { "--sp": t.primary, "--sa": t.accent, "--st": tone === "dark" ? accentOnTone(t.accent, "#131314") : t.accentText, "--sp-fg": t.primaryText, "--sa-fg": t.accentOn } as CSSProperties;
 
   const jsonLd = {
     "@context": "https://schema.org",

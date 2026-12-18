@@ -6,7 +6,7 @@
   --ink: #0c0d0e;
   --gold: #bf9f6e;
   --paper: #fcfbf8;
-  --c-bg: #141311; --c-text: #f3eee4;
+  --c-bg: #131314; --c-text: #f3eee4;
 }
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
@@ -33,10 +33,10 @@ body { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "l
   color-scheme: light;
 }
 .zone-dark, .zone-auto, html[data-theme="dark"] .zone-auto {
-  --c-bg: #141311; --c-card: #1c1b18; --c-alt: #181714; --c-alt2: #24221e; --c-line: rgba(255, 255, 255, 0.11);
+  --c-bg: #131314; --c-card: #1B1B1D; --c-alt: #161617; --c-alt2: #252527; --c-line: rgba(255, 255, 255, 0.11);
   --c-text: #f3eee4; --c-t1: #e6dfd0; --c-t2: #c9c1b1; --c-muted: #a39d90; --c-gold-text: #cdb285;
-  --c-field: #171613; --c-red-bg: rgba(229, 100, 90, 0.14); --c-red-tx: #ffaaa2; --c-green-bg: rgba(76, 195, 138, 0.14); --c-green-tx: #8be5b8; --c-amber-tx: #f2c46d;
-  --c-ring-red: rgba(229, 100, 90, 0.4); --c-ring-green: rgba(76, 195, 138, 0.4); --c-opt-bg: #1c1b18; --c-opt-tx: #f3eee4;
+  --c-field: #161617; --c-red-bg: rgba(229, 100, 90, 0.14); --c-red-tx: #ffaaa2; --c-green-bg: rgba(76, 195, 138, 0.14); --c-green-tx: #8be5b8; --c-amber-tx: #f2c46d;
+  --c-ring-red: rgba(229, 100, 90, 0.4); --c-ring-green: rgba(76, 195, 138, 0.4); --c-opt-bg: #1B1B1D; --c-opt-tx: #f3eee4;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
@@ -90,7 +90,7 @@ body { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "l
   .btn-ghost-dark { @apply border border-[color:var(--c-line)] hover:border-gold; color: var(--c-text); }
   .field { @apply w-full rounded-xl border px-4 py-3 text-base transition-colors focus:border-gold; background-color: var(--c-field); border-color: var(--c-line); color: var(--c-text); }
   .field::placeholder { color: var(--c-muted); opacity: 0.8; }
-  .field option { background: var(--c-opt-bg, #1c1b18); color: var(--c-opt-tx, #f3eee4); }
+  .field option { background: var(--c-opt-bg, #1B1B1D); color: var(--c-opt-tx, #f3eee4); }
 }
 
 @media (prefers-reduced-motion: reduce) {

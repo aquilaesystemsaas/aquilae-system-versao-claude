@@ -47,7 +47,7 @@ function ImageField({ label, hint, orgId, kind, value, onChange, max, spec }: { 
       <p className="text-sm font-medium">{label}</p>
       {url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={`Pré-visualização: ${label}`} className="h-24 w-full rounded-xl bg-[#141311] object-contain" />
+        <img src={url} alt={`Pré-visualização: ${label}`} className="h-24 w-full rounded-xl bg-[#131314] object-contain" />
       ) : <div className="flex h-24 w-full items-center justify-center rounded-xl bg-line text-sm text-muted">Sem imagem</div>}
       <div className="flex flex-wrap items-center gap-3">
         <label htmlFor={id} className={`btn btn-dark !px-4 !py-2 focus-within:ring-2 focus-within:ring-gold ${busy ? "opacity-60" : "cursor-pointer"}`}>
@@ -255,7 +255,7 @@ function LayoutThumb({ kind }: { kind: LayoutKey }) {
   const bar = "bg-stone-500", soft = "bg-line";
   return (
     <span aria-hidden="true" className="block h-20 overflow-hidden rounded-lg bg-white ring-1 ring-line">
-      {kind === "aquilae" && (<span className="relative block h-full bg-[#141311]"><span className="absolute left-2 top-3 block h-2 w-1/2 rounded bg-white/70" /><span className="absolute left-2 top-7 block h-1.5 w-1/3 rounded bg-[#BF9F6E]" /><span className="absolute bottom-0 right-3 block h-14 w-7 rounded-t-full bg-[#BF9F6E]/70" /><span className="absolute bottom-2 left-2 block h-1 w-1/2 rounded bg-[#BF9F6E]/40" /></span>)}
+      {kind === "aquilae" && (<span className="relative block h-full bg-[#131314]"><span className="absolute left-2 top-3 block h-2 w-1/2 rounded bg-white/70" /><span className="absolute left-2 top-7 block h-1.5 w-1/3 rounded bg-[#BF9F6E]" /><span className="absolute bottom-0 right-3 block h-14 w-7 rounded-t-full bg-[#BF9F6E]/70" /><span className="absolute bottom-2 left-2 block h-1 w-1/2 rounded bg-[#BF9F6E]/40" /></span>)}
       {kind === "classico" && (<><span className={`block h-9 ${bar}`} /><span className="mt-1.5 grid grid-cols-3 gap-1 px-1.5"><span className={`h-6 rounded ${soft}`} /><span className={`h-6 rounded ${soft}`} /><span className={`h-6 rounded ${soft}`} /></span></>)}
       {kind === "moderno" && (<span className="grid h-full grid-cols-2 gap-1.5 p-1.5"><span className="space-y-1 pt-2"><span className={`block h-2 w-3/4 rounded ${bar}`} /><span className={`block h-1.5 w-1/2 rounded ${soft}`} /></span><span className={`rounded ${soft}`} /></span>)}
       {kind === "vitrine" && (<><span className={`block h-5 ${bar}`} /><span className="mt-1.5 grid grid-cols-4 gap-1 px-1.5"><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /></span></>)}

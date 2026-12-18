@@ -5,8 +5,8 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#15130F",
-        "ink-2": "#1E1C17",
+        ink: "#131314",
+        "ink-2": "#1C1C1E",
         gold: "#BF9F6E",
         "gold-dark": "#7A5E33",
         "gold-light": "#D6BE97",

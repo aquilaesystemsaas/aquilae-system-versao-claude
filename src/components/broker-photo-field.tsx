@@ -68,7 +68,7 @@ export function BrokerPhotoField({ orgId, value, cutout, onChange }: { orgId: st
     <div className="min-w-0 space-y-3 md:col-span-3">
       <p className="text-sm font-medium">Sua foto</p>
       <div className="grid gap-4 sm:grid-cols-[11rem_1fr]">
-        <div className={`flex h-48 items-end justify-center overflow-hidden rounded-xl ring-1 ring-line ${onGold ? "bg-[#1e1c17]" : "bg-stone-100"}`}>
+        <div className={`flex h-48 items-end justify-center overflow-hidden rounded-xl ring-1 ring-line ${onGold ? "bg-[#1C1C1E]" : "bg-stone-100"}`}>
           {busy === "cut" ? <span className="m-auto px-3 text-center text-sm text-muted">Recortando… na 1ª vez pode levar até 1 minuto.</span>
             : preview ? (
               // eslint-disable-next-line @next/next/no-img-element

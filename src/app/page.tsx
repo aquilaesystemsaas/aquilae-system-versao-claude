@@ -77,7 +77,7 @@ export default function HomePage() {
                   <span className="font-display text-sm">Marina Duarte</span>
                   <span className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.5 }}>Corretora</span>
                 </div>
-                <div className="mx-3 rounded-xl px-4 py-5" style={{ background: "#171512", color: "#f3eee4" }}>
+                <div className="mx-3 rounded-xl px-4 py-5" style={{ background: "#161617", color: "#f3eee4" }}>
                   <p className="font-display text-lg leading-tight">Encontre o lugar <span className="text-gold-light">certo para você.</span></p>
                   <div className="mt-4 rounded-full bg-white/10 px-3 py-2 text-[11px] text-paper/60">Bairro, cidade ou código</div>
                 </div>

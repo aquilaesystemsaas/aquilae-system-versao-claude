@@ -44,7 +44,7 @@ export function Blocks({ blocks, site, base, slug, featured, latest, testimonial
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={hero} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45" />
                     )}
-                    <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#141311f0_8%,#14131166_62%,#14131199),linear-gradient(0deg,#141311,transparent_26%)]" aria-hidden="true" />
+                    <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#131314f0_8%,#13131466_62%,#13131499),linear-gradient(0deg,#131314,transparent_26%)]" aria-hidden="true" />
                                         <div className="mx-auto grid max-w-6xl items-end gap-4 px-6 pt-14 md:min-h-[36rem] md:grid-cols-[1.05fr_0.95fr] md:pt-20">
                       <div className="pb-20 md:pb-28">
                         <p className="eyebrow">{sub}</p>
