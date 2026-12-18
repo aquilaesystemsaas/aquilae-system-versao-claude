@@ -4,7 +4,7 @@
 
 :root {
   --ink: #0a0e13;
-  --gold: #7BA3CC;
+  --gold: #C5BC8E;
   --paper: #F7F9FC;
   --c-bg: #0F1318; --c-text: #eef2f7;
 }
@@ -27,14 +27,14 @@ body { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "l
    .zone-auto (corpo da página) segue a escolha da pessoa (html[data-theme]) ou, sem escolha, o tema do aparelho. */
 .zone-light, html[data-theme="light"] .zone-auto {
   --c-bg: #f3f6f9; --c-card: #ffffff; --c-alt: #e9eef4; --c-alt2: #e0e7ef; --c-line: #d5dde7;
-  --c-text: #121821; --c-t1: #1c2430; --c-t2: #3a4757; --c-muted: #5d6a7b; --c-gold-text: #2F5F8F;
+  --c-text: #121821; --c-t1: #1c2430; --c-t2: #3a4757; --c-muted: #5d6a7b; --c-gold-text: #6B6535;
   --c-field: #ffffff; --c-red-bg: #fef2f2; --c-red-tx: #991b1b; --c-green-bg: #ecfdf5; --c-green-tx: #065f46; --c-amber-tx: #92400e;
   --c-ring-red: #fecaca; --c-ring-green: #a7f3d0; --c-opt-bg: #ffffff; --c-opt-tx: #121821;
   color-scheme: light;
 }
 .zone-dark, .zone-auto, html[data-theme="dark"] .zone-auto {
   --c-bg: #0F1318; --c-card: #161B23; --c-alt: #12161D; --c-alt2: #1D232D; --c-line: rgba(255, 255, 255, 0.11);
-  --c-text: #eef2f7; --c-t1: #dde4ed; --c-t2: #bcc6d3; --c-muted: #94a0b0; --c-gold-text: #9DBCDD;
+  --c-text: #eef2f7; --c-t1: #dde4ed; --c-t2: #bcc6d3; --c-muted: #94a0b0; --c-gold-text: #D2CA9F;
   --c-field: #12161D; --c-red-bg: rgba(229, 100, 90, 0.14); --c-red-tx: #ffaaa2; --c-green-bg: rgba(76, 195, 138, 0.14); --c-green-tx: #8be5b8; --c-amber-tx: #f2c46d;
   --c-ring-red: rgba(229, 100, 90, 0.4); --c-ring-green: rgba(76, 195, 138, 0.4); --c-opt-bg: #161B23; --c-opt-tx: #eef2f7;
   color-scheme: dark;
@@ -42,7 +42,7 @@ body { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "l
 @media (prefers-color-scheme: light) {
   html:not([data-theme]) .zone-auto {
   --c-bg: #f3f6f9; --c-card: #ffffff; --c-alt: #e9eef4; --c-alt2: #e0e7ef; --c-line: #d5dde7;
-  --c-text: #121821; --c-t1: #1c2430; --c-t2: #3a4757; --c-muted: #5d6a7b; --c-gold-text: #2F5F8F;
+  --c-text: #121821; --c-t1: #1c2430; --c-t2: #3a4757; --c-muted: #5d6a7b; --c-gold-text: #6B6535;
   --c-field: #ffffff; --c-red-bg: #fef2f2; --c-red-tx: #991b1b; --c-green-bg: #ecfdf5; --c-green-tx: #065f46; --c-amber-tx: #92400e;
   --c-ring-red: #fecaca; --c-ring-green: #a7f3d0; --c-opt-bg: #ffffff; --c-opt-tx: #121821;
   color-scheme: light;
@@ -113,11 +113,11 @@ body { font-variant-numeric: lining-nums tabular-nums; font-feature-settings: "l
 .gold-glow { background-color: #12161D; }
 .gold-line { display: none; }
 .glass { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--c-line); }
-.eyebrow { font-size: 0.74rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-gold-text, #7BA3CC); }
+.eyebrow { font-size: 0.74rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--c-gold-text, #C5BC8E); }
 .glow-soft { background-color: var(--c-alt); }
 .zone-light .text-gold, .zone-light em.text-gold, html[data-theme="light"] .zone-auto .text-gold { color: var(--c-gold-text); }
 @media (prefers-color-scheme: light) { html:not([data-theme]) .zone-auto .text-gold { color: var(--c-gold-text); } }
-.zone-dark .text-gold { color: #7BA3CC; }
+.zone-dark .text-gold { color: #C5BC8E; }
 
 /* ===== Microanimações =====
    Com mouse: leve elevação e troca de cor ao passar por cima.

@@ -102,7 +102,7 @@ export function BrokerPhotoField({ orgId, value, cutout, onChange }: { orgId: st
             </>
           ) : value ? (
             <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input type="checkbox" checked={cutout} onChange={(e) => onChange(value, e.target.checked)} className="h-4 w-4 accent-[#7BA3CC]" />
+              <input type="checkbox" checked={cutout} onChange={(e) => onChange(value, e.target.checked)} className="h-4 w-4 accent-[#C5BC8E]" />
               Esta foto está sem fundo (recortada)
             </label>
           ) : null}

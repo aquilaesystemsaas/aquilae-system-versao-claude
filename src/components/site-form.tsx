@@ -67,7 +67,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
     slug: site.slug, theme_preset: site.theme?.preset === "custom" || (site.theme?.preset as string) in themes ? (site.theme!.preset as string) : "aco",
     broker_name: site.broker_name ?? "", agency_name: site.agency_name ?? "", creci: site.creci ?? "", tagline: site.tagline ?? "", about: site.about ?? "",
     whatsapp: site.whatsapp ?? "", whatsapp_message: site.whatsapp_message ?? "", contact_phone: site.contact_phone ?? "", contact_email: site.contact_email ?? "", address: site.address ?? "",
-    theme_primary: HEX.test(site.theme?.primary ?? "") ? site.theme!.primary : "#0a0e13", theme_accent: HEX.test(site.theme?.accent ?? "") ? site.theme!.accent : "#7BA3CC",
+    theme_primary: HEX.test(site.theme?.primary ?? "") ? site.theme!.primary : "#0a0e13", theme_accent: HEX.test(site.theme?.accent ?? "") ? site.theme!.accent : "#C5BC8E",
     ...(() => { const l = layoutOf(site.settings); return { layout: l.layout, header: l.header, tone: l.tone, blocks: l.blocks }; })(),
     logo_path: site.logo_path ?? "", broker_photo_path: site.broker_photo_path ?? "", hero_image_path: site.hero_image_path ?? "",
     ...(() => { const x = siteExtras(site.settings); return { photo_cutout: x.photoCutout, stat_years: x.statYears, stat_deals: x.statDeals }; })(),
@@ -192,7 +192,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
                 <li key={b.id} className="rounded-xl bg-white p-4 ring-1 ring-line">
                   <div className="flex flex-wrap items-center gap-3">
                     <span className="min-w-0 flex-1 font-medium">{blockLabels[b.type]}</span>
-                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={b.visible} onChange={(e) => patchBlock(i, { visible: e.target.checked })} className="h-4 w-4 accent-[#7BA3CC]" />Mostrar</label>
+                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={b.visible} onChange={(e) => patchBlock(i, { visible: e.target.checked })} className="h-4 w-4 accent-[#C5BC8E]" />Mostrar</label>
                     <button type="button" onClick={() => moveBlock(i, -1)} disabled={i === 0} aria-label={`Mover ${blockLabels[b.type]} para cima`} className="min-h-11 min-w-11 rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↑</button>
                     <button type="button" onClick={() => moveBlock(i, 1)} disabled={i === v.blocks.length - 1} aria-label={`Mover ${blockLabels[b.type]} para baixo`} className="min-h-11 min-w-11 rounded-lg px-3 py-1.5 ring-1 ring-line disabled:opacity-40">↓</button>
                     <button type="button" onClick={() => removeBlock(i)} className="text-sm text-red-700 underline">Remover<span className="sr-only"> {blockLabels[b.type]}</span></button>
@@ -255,7 +255,7 @@ function LayoutThumb({ kind }: { kind: LayoutKey }) {
   const bar = "bg-slate-500", soft = "bg-line";
   return (
     <span aria-hidden="true" className="block h-20 overflow-hidden rounded-lg bg-white ring-1 ring-line">
-      {kind === "aquilae" && (<span className="relative block h-full bg-[#0F1318]"><span className="absolute left-2 top-3 block h-2 w-1/2 rounded bg-white/70" /><span className="absolute left-2 top-7 block h-1.5 w-1/3 rounded bg-[#7BA3CC]" /><span className="absolute bottom-0 right-3 block h-14 w-7 rounded-t-full bg-[#7BA3CC]/70" /><span className="absolute bottom-2 left-2 block h-1 w-1/2 rounded bg-[#7BA3CC]/40" /></span>)}
+      {kind === "aquilae" && (<span className="relative block h-full bg-[#0F1318]"><span className="absolute left-2 top-3 block h-2 w-1/2 rounded bg-white/70" /><span className="absolute left-2 top-7 block h-1.5 w-1/3 rounded bg-[#C5BC8E]" /><span className="absolute bottom-0 right-3 block h-14 w-7 rounded-t-full bg-[#C5BC8E]/70" /><span className="absolute bottom-2 left-2 block h-1 w-1/2 rounded bg-[#C5BC8E]/40" /></span>)}
       {kind === "classico" && (<><span className={`block h-9 ${bar}`} /><span className="mt-1.5 grid grid-cols-3 gap-1 px-1.5"><span className={`h-6 rounded ${soft}`} /><span className={`h-6 rounded ${soft}`} /><span className={`h-6 rounded ${soft}`} /></span></>)}
       {kind === "moderno" && (<span className="grid h-full grid-cols-2 gap-1.5 p-1.5"><span className="space-y-1 pt-2"><span className={`block h-2 w-3/4 rounded ${bar}`} /><span className={`block h-1.5 w-1/2 rounded ${soft}`} /></span><span className={`rounded ${soft}`} /></span>)}
       {kind === "vitrine" && (<><span className={`block h-5 ${bar}`} /><span className="mt-1.5 grid grid-cols-4 gap-1 px-1.5"><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /><span className={`h-5 rounded ${soft}`} /></span></>)}

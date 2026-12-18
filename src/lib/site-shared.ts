@@ -1,7 +1,7 @@
 import { HEX, readableOnWhite, textOn } from "./color";
 
 export const themes = {
-  aco: { label: "Grafite e azul", primary: "#0F1318", accent: "#7BA3CC", accentText: "#2F5F8F" },
+  aco: { label: "Grafite e dourado frio", primary: "#0F1318", accent: "#C5BC8E", accentText: "#6B6535" },
   ouro: { label: "Ouro e preto", primary: "#131314", accent: "#BF9F6E", accentText: "#7A5E33" },
   azul: { label: "Azul clássico", primary: "#0B3D91", accent: "#F5A524", accentText: "#0B3D91" },
   verde: { label: "Verde floresta", primary: "#14532D", accent: "#B58B43", accentText: "#14532D" },
