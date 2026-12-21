@@ -5,6 +5,7 @@ import { GlobeIcon, BuildingIcon, FunnelIcon, UsersIcon, CalendarIcon, DealIcon,
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { AutoScroll } from "@/components/auto-scroll";
 import { PlansSection } from "@/components/plans-section";
+import { VslPlayer } from "@/components/vsl-player";
 
 const features = [
   { Icon: GlobeIcon, n: "01", title: "Site próprio, com a sua cara", text: "Cinco layouts, suas cores e a sua foto com fundo recortado. Seus imóveis aparecem sozinhos, com busca, galeria, mapa e botão de WhatsApp." },
@@ -112,6 +113,19 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="video" className="zone-dark bg-ink px-5 pb-16 text-paper sm:px-6 md:pb-24" aria-labelledby="video-titulo">
+        <div className="mx-auto max-w-4xl">
+          <div className="text-center">
+            <p className="eyebrow">Veja funcionando</p>
+            <h2 id="video-titulo" className="mt-3 font-display text-2xl leading-tight sm:text-3xl md:text-4xl">
+              A Aquilae em <span className="text-gold-light">menos de 2 minutos.</span>
+            </h2>
+          </div>
+          <div className="mt-8 md:mt-10"><VslPlayer /></div>
+          <div className="mt-8 flex justify-center"><Link href="/cadastro" className="btn btn-gold">Criar minha conta</Link></div>
         </div>
       </section>
 
