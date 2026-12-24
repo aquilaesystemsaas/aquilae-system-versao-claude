@@ -81,6 +81,21 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   return { message: `Enviamos um link de confirmação para ${email}. Abra o e-mail e clique no link para ativar sua conta.` };
 }
 
+export async function acceptTerms(_: FormState, formData: FormData): Promise<FormState> {
+  if (formData.get("terms") !== "on") return { error: "Aceite os termos de uso e a política de privacidade para continuar." };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  const { error } = await supabase.from("profiles").update({
+    terms_accepted_at: new Date().toISOString(),
+    terms_version: LEGAL_VERSION,
+    privacy_version: LEGAL_VERSION,
+    marketing_opt_in: formData.get("marketing") === "on",
+  }).eq("id", user.id);
+  if (error) return { error: "Não foi possível salvar agora. Tente novamente em instantes." };
+  redirect(safeNext(text(formData, "next")));
+}
+
 export async function requestPasswordReset(_: FormState, formData: FormData): Promise<FormState> {
   const email = text(formData, "email");
   if (!/^\S+@\S+\.\S+$/.test(email)) return { error: "Informe um e-mail válido." };

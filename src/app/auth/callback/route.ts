@@ -10,10 +10,21 @@ export async function GET(request: Request) {
   if (code) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
+    if (!error) {
+      // Quem entra pelo Google ainda não aceitou os termos: o aceite vem antes do painel.
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data: profile } = await supabase.from("profiles").select("terms_accepted_at").eq("id", user.id).maybeSingle();
+        if (!profile?.terms_accepted_at) return NextResponse.redirect(`${origin}/aceitar-termos?next=${encodeURIComponent(next)}`);
+      }
+      return NextResponse.redirect(`${origin}${next}`);
+    }
   }
   // Link aberto em outro navegador/aparelho: o Supabase já confirmou o e-mail,
   // só não dá para criar a sessão aqui. Para confirmação de cadastro, é sucesso.
+  if (searchParams.get("error") || searchParams.get("error_description")) {
+    return NextResponse.redirect(`${origin}/login?erro=google`);
+  }
   if (next.startsWith("/redefinir-senha")) {
     return NextResponse.redirect(`${origin}/recuperar-senha?erro=link-expirado`);
   }

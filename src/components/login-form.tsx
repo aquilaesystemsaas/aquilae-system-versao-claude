@@ -4,11 +4,18 @@ import { useActionState } from "react";
 import { signIn } from "@/app/(auth)/actions";
 import { SubmitButton } from "./submit-button";
 import { FormFeedback } from "./form-feedback";
+import { GoogleButton, OrDivider } from "./google-button";
+import { LastUsedBadge } from "./last-used";
+import { rememberLogin } from "@/lib/last-login";
 
-export function LoginForm({ next, invalidLink, confirmed }: { next: string; invalidLink: boolean; confirmed?: boolean }) {
+export function LoginForm({ next, invalidLink, confirmed, googleError }: { next: string; invalidLink: boolean; confirmed?: boolean; googleError?: boolean }) {
   const [state, action] = useActionState(signIn, undefined);
   return (
-    <form action={action} className="space-y-5">
+    <>
+    {googleError && <p role="alert" className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Não foi possível entrar com o Google. Tente de novo ou use seu e-mail e senha.</p>}
+    <GoogleButton next={next} />
+    <OrDivider>entrar com e-mail <LastUsedBadge method="email" /></OrDivider>
+    <form action={action} onSubmit={() => rememberLogin("email")} className="space-y-5">
       <input type="hidden" name="next" value={next} />
       {confirmed && <p role="status" className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">E-mail confirmado com sucesso! Entre com seu e-mail e senha.</p>}
       {invalidLink && <p role="alert" className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">Se você acabou de confirmar seu e-mail, sua conta já está ativa. Entre com seu e-mail e senha.</p>}
@@ -26,5 +33,6 @@ export function LoginForm({ next, invalidLink, confirmed }: { next: string; inva
       <FormFeedback state={state} />
       <SubmitButton pending="Entrando...">Entrar</SubmitButton>
     </form>
+    </>
   );
 }

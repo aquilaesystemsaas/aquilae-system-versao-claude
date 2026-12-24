@@ -15,5 +15,6 @@ export default async function PlatformLayout({ children }: { children: React.Rea
     supabase.from("leads").select("id", { count: "exact", head: true }).eq("status", "new"),
     supabase.from("property_submissions").select("id", { count: "exact", head: true }).eq("status", "new"),
   ]);
+  if (!ws.termsAccepted) redirect("/aceitar-termos");
   return <AppShell ws={ws} newLeads={count ?? 0} newValuations={valuations ?? 0}>{children}</AppShell>;
 }
