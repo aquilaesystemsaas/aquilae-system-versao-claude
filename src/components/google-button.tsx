@@ -3,10 +3,11 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { rememberTry } from "@/lib/last-login";
 import { LastUsedBadge } from "./last-used";
+import { ChevronRightIcon } from "./icons";
 
 function GoogleMark() {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="h-[22px] w-[22px] shrink-0" aria-hidden="true">
       <path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.67-.22-2.45H12v4.64h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.27-2.09 3.57-5.17 3.57-8.81z" />
       <path fill="#34A853" d="M12 24c3.24 0 5.96-1.07 7.94-2.91l-3.87-3c-1.07.72-2.45 1.15-4.07 1.15-3.13 0-5.78-2.11-6.73-4.96H1.27v3.1A12 12 0 0 0 12 24z" />
       <path fill="#FBBC05" d="M5.27 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.37-2.28v-3.1H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.38l4-3.1z" />
@@ -42,9 +43,9 @@ export function GoogleButton({ next = "/app", label = "Continuar com Google" }: 
         disabled={busy}
         className="btn-auth"
       >
-        <GoogleMark />
-        <span>{busy ? "Abrindo o Google..." : label}</span>
-        <LastUsedBadge method="google" className="absolute -top-2.5 right-5" />
+        <span className="flex min-w-[11.5rem] items-center gap-4"><GoogleMark />{busy ? "Abrindo o Google..." : label}</span>
+        <ChevronRightIcon size={18} className="chev absolute right-5" />
+        <LastUsedBadge method="google" className="absolute -top-3 right-5" />
       </button>
       {error && <p role="alert" className="mt-2 text-center text-sm text-[color:var(--c-red-tx)]">{error}</p>}
     </div>
@@ -53,7 +54,7 @@ export function GoogleButton({ next = "/app", label = "Continuar com Google" }: 
 
 export function OrDivider({ children = "ou" }: { children?: React.ReactNode }) {
   return (
-    <div className="my-6 flex items-center gap-4 text-xs uppercase tracking-widest text-muted" role="separator">
+    <div className="my-7 flex items-center gap-4 text-sm text-muted" role="separator">
       <span className="h-px flex-1 bg-[color:var(--c-line)]" />
       <span className="flex items-center gap-2">{children}</span>
       <span className="h-px flex-1 bg-[color:var(--c-line)]" />

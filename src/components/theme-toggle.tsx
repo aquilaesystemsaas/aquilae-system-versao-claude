@@ -15,7 +15,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
   function toggle() {
     const next: Theme = theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = next;
+    const root = document.documentElement;
+    root.classList.add("theme-fade");
+    window.setTimeout(() => root.classList.remove("theme-fade"), 450);
+    root.dataset.theme = next;
     try { localStorage.setItem("theme", next); } catch { /* sem armazenamento: vale só nesta visita */ }
     setTheme(next);
     window.dispatchEvent(new Event("aq-theme"));

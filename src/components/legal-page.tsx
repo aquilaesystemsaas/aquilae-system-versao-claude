@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import { SiteHeader } from "./site-header";
+import { BrandBackdrop } from "./brand-backdrop";
 import { SiteFooter } from "./site-footer";
 import { LEGAL_DATE_LABEL } from "@/config/company";
 
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <div className="relative bg-band pb-16 pt-36">
+      <div className="relative isolate overflow-hidden bg-band pb-16 pt-36">
+        <BrandBackdrop wide corners="top" />
         <SiteHeader />
         <div className="mx-auto max-w-3xl px-6">
           <h1 className="font-display text-4xl text-tx md:text-5xl">{title}</h1>

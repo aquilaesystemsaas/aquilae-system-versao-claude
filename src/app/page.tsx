@@ -6,6 +6,7 @@ import { ScrollReveal } from "@/components/scroll-reveal";
 import { AutoScroll } from "@/components/auto-scroll";
 import { PlansSection } from "@/components/plans-section";
 import { VslPlayer } from "@/components/vsl-player";
+import { BrandBackdrop } from "@/components/brand-backdrop";
 
 const features = [
   { Icon: GlobeIcon, n: "01", title: "Site próprio, com a sua cara", text: "Cinco layouts, suas cores e a sua foto com fundo recortado. Seus imóveis aparecem sozinhos, com busca, galeria, mapa e botão de WhatsApp." },
@@ -54,7 +55,9 @@ export default function HomePage() {
       <div className="home-m hidden" aria-hidden="true" />
       <ScrollReveal />
       <AutoScroll />
-      <section id="conteudo" className="relative overflow-hidden bg-band text-tx">
+      <div className="relative isolate overflow-hidden bg-band">
+      <BrandBackdrop wide />
+      <section id="conteudo" className="relative text-tx">
         <SiteHeader />
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-28 sm:px-6 md:pt-40 md:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-32">
           <div className="hero-rise">
@@ -116,7 +119,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="video" className="bg-band px-5 pb-16 text-tx sm:px-6 md:pb-24" aria-labelledby="video-titulo">
+      <section id="video" className="relative px-5 pb-16 text-tx sm:px-6 md:pb-24" aria-labelledby="video-titulo">
         <div className="mx-auto max-w-4xl">
           <div className="text-center">
             <p className="eyebrow">Veja funcionando</p>
@@ -129,13 +132,15 @@ export default function HomePage() {
         </div>
       </section>
 
+      </div>
+
       <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 md:py-24">
         <div className="max-w-2xl">
           <p className="eyebrow">Dois lados, um só produto</p>
           <h2 className="mt-3 font-display text-3xl md:text-4xl">Bonito para o seu cliente. Prático para você.</h2>
         </div>
         <div data-autoscroll className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-5">
-          <div data-reveal className="lift m-wide rounded-2xl border border-line bg-white p-7 md:p-9">
+          <div data-reveal className="lift card-gold m-wide rounded-2xl border border-line bg-white p-7 md:p-9">
             <p className="eyebrow">Para o seu cliente</p>
             <h3 className="mt-3 font-display text-2xl md:text-3xl">Um site que passa confiança</h3>
             <ul className="mt-5 space-y-3 text-muted">
@@ -144,7 +149,7 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <div data-reveal className="lift m-wide rounded-2xl border border-line bg-white p-7 md:p-9">
+          <div data-reveal className="lift card-gold m-wide rounded-2xl border border-line bg-white p-7 md:p-9">
             <p className="eyebrow">Para você</p>
             <h3 className="mt-3 font-display text-2xl md:text-3xl">Um painel que organiza o seu dia</h3>
             <ul className="mt-5 space-y-3 text-muted">
@@ -166,7 +171,7 @@ export default function HomePage() {
           <ul data-autoscroll className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-x-16 md:border-t md:border-line">
             {features.map((f) => (
               <li key={f.title} data-reveal className="m-card md:border-b md:border-line md:py-6">
-                <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl border border-line text-gold-dark"><f.Icon size={20} /></span>
+                <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-gold/40 bg-gold/15 text-gold-dark"><f.Icon size={21} /></span>
                 <h3 className="font-display text-xl md:text-2xl">{f.title}</h3>
                 <p className="mt-2 text-sm text-muted md:text-base">{f.text}</p>
               </li>
@@ -175,7 +180,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="como-funciona" className="bg-band py-12 text-tx md:py-24">
+      <section id="como-funciona" className="relative isolate overflow-hidden bg-band py-12 text-tx md:py-24">
+        <BrandBackdrop mark="bottom" corners="top" />
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
           <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <div>
@@ -224,7 +230,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-band py-12 text-center text-tx md:py-24">
+      <section className="relative isolate overflow-hidden bg-band py-16 text-center text-tx md:py-28">
+        <BrandBackdrop mark="center" />
         <div className="mx-auto max-w-2xl px-5 sm:px-6">
           <h2 className="font-display text-3xl md:text-5xl">Seu escritório digital, pronto para atender.</h2>
           <p className="mt-4 text-tx2">Crie sua conta e coloque seu site no ar.</p>

@@ -63,6 +63,10 @@ async function emitIcon(src) {
     .png()
     .toFile(join(outDir, "icone.png"));
   await sharp(trimmed).png().toFile(join(outDir, "emblema.png"));
+  // máscara leve da águia (uma cor só) usada como marca d'água no fundo
+  const alpha = await sharp(trimmed).ensureAlpha().extractChannel("alpha").toBuffer();
+  const { width, height } = await sharp(trimmed).metadata();
+  await sharp({ create: { width, height, channels: 3, background: "#000" } }).joinChannel(alpha).png({ palette: true, colours: 32 }).toFile(join(outDir, "emblema-marca.png"));
   console.log(`[brand] ${src} -> public/brand/icone.png + emblema.png`);
 
   // Ícones do aplicativo instalável (PWA): emblema dourado sobre fundo preto.

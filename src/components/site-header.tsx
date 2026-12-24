@@ -22,14 +22,14 @@ export async function SiteHeader() {
         <Link href="/" aria-label="Aquilae System — início">
           <Logo height={44} />
         </Link>
-        <nav aria-label="Principal" className="hidden items-center gap-8 text-sm text-tx2 md:flex">
+        <nav aria-label="Principal" className="hidden items-center gap-8 text-sm text-tx2 lg:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="nav-link transition-colors hover:text-accent">
               {l.label}
             </Link>
           ))}
         </nav>
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           <ThemeToggle className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-sm text-tx2 transition-colors hover:text-accent" />
           {user ? (
             <Link href="/app" className="btn btn-gold">Abrir painel</Link>
@@ -40,7 +40,7 @@ export async function SiteHeader() {
             </>
           )}
         </div>
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           {user ? (
             <Link href="/app" className="btn btn-gold !min-h-10 !px-4 !py-2 text-sm">Painel</Link>
           ) : (
