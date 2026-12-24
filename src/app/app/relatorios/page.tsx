@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
-import { formatBRL } from "@/lib/utils";
+import { formatBRL, formatBRLTile } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Relatórios" };
 
@@ -22,7 +22,7 @@ function Tile({ label, value, hint }: { label: string; value: string; hint?: str
   return (
     <div className="bg-white p-4 md:p-5">
       <dt className="text-xs uppercase tracking-wider text-muted">{label}</dt>
-      <dd className="mt-1 break-words font-display text-xl md:text-2xl">{value}</dd>
+      <dd className="mt-1 break-words font-display text-lg sm:text-xl md:text-2xl">{value}</dd>
       {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
     </div>
   );
@@ -97,8 +97,8 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <Tile label="Viraram clientes" value={String(s.leads_converted)} hint={s.leads_total ? `${conv}% dos leads` : undefined} />
         <Tile label="Visitas feitas" value={String(s.visits_done)} hint={`${s.visits_scheduled} agendadas`} />
         <Tile label="Negócios fechados" value={String(s.deals_won_count)} hint={s.deals_lost_count ? `${s.deals_lost_count} perdidos` : undefined} />
-        <Tile label="Valor fechado" value={formatBRL(Number(s.deals_won_value))} />
-        <Tile label="Comissões recebidas" value={formatBRL(Number(s.commission_received))} hint={periodLabel} />
+        <Tile label="Valor fechado" value={formatBRLTile(Number(s.deals_won_value))} />
+        <Tile label="Comissões recebidas" value={formatBRLTile(Number(s.commission_received))} hint={periodLabel} />
       </dl>
 
       <section className="rounded-2xl border border-line bg-white p-5 md:p-7" aria-labelledby="r-sem">

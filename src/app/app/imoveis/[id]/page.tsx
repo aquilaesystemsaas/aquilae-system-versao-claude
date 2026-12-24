@@ -41,11 +41,11 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
   const st = statuses[p.status as string];
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
+    <div className="mx-auto max-w-6xl">
       <Link href="/app/imoveis" className="text-sm text-muted hover:text-ink">← Imóveis</Link>
       <div className="mb-8 mt-2 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl">{p.title}</h1>
-        <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-medium text-paper">{p.code}</span>
+        <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium">{p.code}</span>
         <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${st?.tone}`}>{st?.label}</span>
         <div className="ml-auto"><StatusActions id={id} status={p.status as string} /></div>
       </div>

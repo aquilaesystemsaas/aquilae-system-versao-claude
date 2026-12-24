@@ -6,11 +6,11 @@ import { LEGAL_DATE_LABEL } from "@/config/company";
 export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
     <>
-      <div className="zone-dark relative bg-ink pb-16 pt-36">
+      <div className="relative bg-band pb-16 pt-36">
         <SiteHeader />
         <div className="mx-auto max-w-3xl px-6">
-          <h1 className="font-display text-4xl text-paper md:text-5xl">{title}</h1>
-          <p className="mt-3 text-sm text-paper/70">Última atualização: {LEGAL_DATE_LABEL}</p>
+          <h1 className="font-display text-4xl text-tx md:text-5xl">{title}</h1>
+          <p className="mt-3 text-sm text-tx2">Última atualização: {LEGAL_DATE_LABEL}</p>
         </div>
       </div>
       <main id="conteudo" className="mx-auto max-w-3xl space-y-5 px-6 py-14 leading-relaxed text-[color:var(--c-t1)]">{children}</main>

@@ -36,14 +36,14 @@ export function PlansGrid({ plans }: { plans: Plan[] }) {
           const price = yearly ? p.price_yearly / 12 : p.price_monthly;
           return (
             <article key={p.id}
-              className={`flex flex-col rounded-3xl p-5 md:p-8 ${dark ? "zone-dark bg-ink text-paper ring-1 ring-gold/60 md:-my-4 md:py-12" : "border border-line bg-white"}`}>
+              className={`flex flex-col rounded-3xl p-5 md:p-8 ${dark ? "bg-card text-tx ring-2 ring-gold md:-my-4 md:py-12" : "border border-line bg-white"}`}>
               <h3 className="font-display text-2xl md:text-3xl">{p.name}</h3>
-              {p.description && <p className={`mt-1 text-sm ${dark ? "text-paper/70" : "text-muted"}`}>{p.description}</p>}
+              {p.description && <p className={`mt-1 text-sm ${dark ? "text-tx2" : "text-muted"}`}>{p.description}</p>}
               <p className="mt-4 flex items-baseline gap-1 md:mt-6">
                 <span className="font-display text-4xl md:text-5xl">{formatBRL(price)}</span>
-                <span className={`text-sm ${dark ? "text-paper/60" : "text-muted"}`}>/mês</span>
+                <span className={`text-sm ${dark ? "text-tx2" : "text-muted"}`}>/mês</span>
               </p>
-              <p className={`mt-1 min-h-5 text-xs ${dark ? "text-gold-light" : "text-gold"}`}>
+              <p className={`mt-1 min-h-5 text-xs ${dark ? "text-accent" : "text-gold"}`}>
                 {yearly ? `Cobrado ${formatBRL(p.price_yearly)} por ano` : ""}
               </p>
               <ul className="mt-4 flex-1 space-y-2 text-sm md:mt-6 md:space-y-3">

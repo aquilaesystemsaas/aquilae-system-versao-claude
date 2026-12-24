@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { rememberLogin } from "@/lib/last-login";
+import { rememberTry } from "@/lib/last-login";
 import { LastUsedBadge } from "./last-used";
 
 function GoogleMark() {
@@ -22,7 +22,7 @@ export function GoogleButton({ next = "/app", label = "Continuar com Google" }: 
   async function go() {
     setBusy(true);
     setError("");
-    rememberLogin("google");
+    rememberTry("google");
     const supabase = createClient();
     const { error: err } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -40,11 +40,11 @@ export function GoogleButton({ next = "/app", label = "Continuar com Google" }: 
         type="button"
         onClick={go}
         disabled={busy}
-        className="relative flex min-h-[52px] w-full items-center justify-center gap-3 rounded-full border border-[color:var(--c-line)] bg-white px-6 py-3 text-[15px] font-semibold text-[#1f2328] shadow-sm transition hover:border-gold hover:shadow-md active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
+        className="btn-auth"
       >
         <GoogleMark />
         <span>{busy ? "Abrindo o Google..." : label}</span>
-        <LastUsedBadge method="google" className="absolute -top-2.5 right-4 shadow-sm" />
+        <LastUsedBadge method="google" className="absolute -top-2.5 right-5" />
       </button>
       {error && <p role="alert" className="mt-2 text-center text-sm text-[color:var(--c-red-tx)]">{error}</p>}
     </div>

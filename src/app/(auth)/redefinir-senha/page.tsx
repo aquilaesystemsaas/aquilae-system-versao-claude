@@ -12,16 +12,16 @@ export default async function RedefinirSenhaPage() {
   if (!user) {
     return (
       <>
-        <h1 className="font-display text-4xl">Link expirado</h1>
-        <p className="mb-8 mt-2 text-sm text-muted">Esse link não é mais válido. Peça um novo para continuar.</p>
-        <Link href="/recuperar-senha" className="btn btn-dark">Pedir novo link</Link>
+        <h1 className="text-center font-display text-3xl sm:text-4xl">Link expirado</h1>
+        <p className="mb-8 mt-2 text-center text-muted">Esse link não é mais válido. Peça um novo para continuar.</p>
+        <Link href="/recuperar-senha" className="btn btn-gold w-full">Pedir novo link</Link>
       </>
     );
   }
   return (
     <>
-      <h1 className="font-display text-4xl">Crie uma nova senha</h1>
-      <p className="mb-8 mt-2 text-sm text-muted">Use pelo menos 8 caracteres.</p>
+      <h1 className="text-center font-display text-3xl sm:text-4xl">Crie uma nova senha</h1>
+      <p className="mb-8 mt-2 text-center text-muted">Use pelo menos 10 caracteres.</p>
       <NewPasswordForm />
     </>
   );

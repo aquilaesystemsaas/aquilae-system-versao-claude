@@ -6,6 +6,7 @@ import { Logo } from "./logo";
 import { InstallApp } from "./install-app";
 import { ThemeToggle } from "./theme-toggle";
 import { HelpFab } from "./help-fab";
+import { CommitLogin } from "./commit-login";
 import { HomeIcon, BuildingIcon, FunnelIcon, ValuationIcon, GlobeIcon, UsersIcon, DealIcon, CalendarIcon, ChartIcon, CardIcon, HelpIcon, SettingsIcon } from "./icons";
 import { signOut } from "@/app/(auth)/actions";
 import type { Workspace } from "@/lib/workspace";
@@ -46,12 +47,12 @@ function NavList({ path, badge, badge2 }: { path: string; badge: number; badge2:
         <li key={n.href}>
           {n.ready ? (
             <Link href={n.href} aria-current={active(path, n.href) ? "page" : undefined}
-              className={`flex min-h-11 items-center justify-between rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-gold font-semibold !text-ink" : "text-paper/80 hover:bg-white/5 hover:text-paper"}`}>
+              className={`flex min-h-11 items-center justify-between rounded-lg px-3 py-2 transition-colors ${active(path, n.href) ? "bg-gold font-semibold !text-ink" : "text-tx2 hover:bg-soft hover:text-tx"}`}>
               <span className="flex items-center gap-3"><n.Icon size={18} className="shrink-0 opacity-80" />{n.label}</span>
               {((n.href === "/app/leads" && badge > 0) || (n.href === "/app/avaliacoes" && badge2 > 0)) && <span className="rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ink ring-1 ring-ink/30">{n.href === "/app/leads" ? badge : badge2}<span className="sr-only"> novos</span></span>}
             </Link>
           ) : (
-            <span className="flex min-h-11 items-center justify-between rounded-lg px-3 py-2 text-paper/60" aria-disabled="true">
+            <span className="flex min-h-11 items-center justify-between rounded-lg px-3 py-2 text-tx2" aria-disabled="true">
               <span className="flex items-center gap-3"><n.Icon size={18} className="shrink-0 opacity-70" />{n.label}</span><span className="text-[11px]">em breve</span>
             </span>
           )}
@@ -76,31 +77,32 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       {/* menu lateral (computador) */}
-      <aside className="zone-dark hidden flex-col border-r border-white/10 bg-[#0a0e13] p-6 text-paper lg:flex">
+      <aside className="hidden flex-col border-r border-hair bg-band p-6 text-tx lg:flex">
         <Logo height={44} />
-        <p className="mt-8 truncate text-xs text-paper/60">{ws.organization.name}</p>
+        <p className="mt-8 truncate text-xs text-tx2">{ws.organization.name}</p>
         <nav aria-label="Painel" className="mt-3 flex-1"><NavList path={path} badge={newLeads} badge2={newValuations} /></nav>
-        <div className="mb-3"><InstallApp className="btn btn-ghost-light w-full !py-2.5" label="Instalar o app" /></div>
-        <ThemeToggle className="mb-1 flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-paper/80 hover:bg-white/5 hover:text-gold-light" />
+        <div className="mb-3"><InstallApp className="btn btn-ghost-dark w-full !py-2.5" label="Instalar o app" /></div>
+        <ThemeToggle className="mb-1 flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-tx2 hover:bg-soft hover:text-accent" />
         <form action={signOut}>
-          <button type="submit" className="min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm text-paper/80 hover:bg-white/5 hover:text-gold-light">Sair</button>
+          <button type="submit" className="min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm text-tx2 hover:bg-soft hover:text-accent">Sair</button>
         </form>
       </aside>
 
       <div className="flex min-w-0 flex-col">
         {/* topo (celular) */}
-        <header className="zone-dark sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-ink px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] lg:hidden">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-hair bg-band px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] lg:hidden">
           <Link href="/app" aria-label="Início"><Logo height={34} /></Link>
-          <p className="max-w-[55%] truncate text-sm text-paper/80">{ws.fullName.split(" ")[0]}</p>
+          <p className="max-w-[55%] truncate text-sm text-tx2">{ws.fullName.split(" ")[0]}</p>
         </header>
         <Banner ws={ws} />
         <main id="conteudo" className="flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 md:px-10 md:py-10 lg:pb-10">{children}</main>
       </div>
 
       <HelpFab />
+      <CommitLogin />
 
       {/* barra de abas (celular) */}
-      <nav aria-label="Painel" className="zone-dark fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Painel" className="fixed inset-x-0 bottom-0 z-40 border-t border-hair bg-band pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {tabs.map((href) => {
             const item = nav.find((n) => n.href === href)!;
@@ -108,7 +110,7 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
             return (
               <li key={href}>
                 <Link href={href} aria-current={on ? "page" : undefined}
-                  className={`relative flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${on ? "text-gold-light" : "text-paper/75"}`}>
+                  className={`relative flex min-h-[3.75rem] flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${on ? "text-accent" : "text-tx2"}`}>
                   <item.Icon size={24} />
                   {item.label}
                   {href === "/app/leads" && newLeads > 0 && <span className="absolute right-[22%] top-1.5 min-w-[1.25rem] rounded-full bg-gold px-1 text-center text-[11px] font-bold leading-5 text-ink">{newLeads}<span className="sr-only"> novos</span></span>}
@@ -118,8 +120,8 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
           })}
           <li>
             <button type="button" onClick={() => sheet.current?.showModal()} aria-haspopup="dialog"
-              className={`flex min-h-[3.75rem] w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${inMore ? "text-gold-light" : "text-paper/75"}`}>
-              <span className="relative"><MoreIcon k="more" />{newValuations > 0 && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-gold ring-2 ring-ink" aria-hidden="true" />}</span>Mais{newValuations > 0 && <span className="sr-only"> — há pedidos de avaliação novos</span>}
+              className={`flex min-h-[3.75rem] w-full flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${inMore ? "text-accent" : "text-tx2"}`}>
+              <span className="relative"><MoreIcon k="more" />{newValuations > 0 && <span className="absolute -right-1 -top-0.5 h-2.5 w-2.5 rounded-full bg-gold ring-2 ring-band" aria-hidden="true" />}</span>Mais{newValuations > 0 && <span className="sr-only"> — há pedidos de avaliação novos</span>}
             </button>
           </li>
         </ul>
@@ -127,16 +129,16 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
 
       {/* folha "Mais" (celular) */}
       <dialog ref={sheet} aria-label="Mais opções" onClick={(e) => { if (e.target === sheet.current) sheet.current?.close(); }}
-        className="zone-dark m-0 mb-0 mt-auto w-full max-w-none rounded-t-3xl bg-ink p-0 text-paper backdrop:bg-black/60 lg:hidden">
+        className="m-0 mb-0 mt-auto w-full max-w-none rounded-t-3xl bg-band p-0 text-tx backdrop:bg-black/60 lg:hidden">
         <div className="p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) sheet.current?.close(); }}>
-          <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-white/25" aria-hidden="true" />
-          <p className="mb-2 truncate text-xs text-paper/60">{ws.organization.name}</p>
+          <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-hair" aria-hidden="true" />
+          <p className="mb-2 truncate text-xs text-tx2">{ws.organization.name}</p>
           <NavList path={path} badge={newLeads} badge2={newValuations} />
-          <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+          <div className="mt-4 space-y-3 border-t border-hair pt-4">
             <InstallApp className="btn btn-gold w-full" label="Instalar o app no celular" />
-            <ThemeToggle className="btn btn-ghost-light w-full" />
-            <form action={signOut}><button type="submit" className="btn btn-ghost-light w-full">Sair</button></form>
-            <button type="button" onClick={() => sheet.current?.close()} className="min-h-11 w-full text-sm text-paper/75">Fechar</button>
+            <ThemeToggle className="btn btn-ghost-dark w-full" />
+            <form action={signOut}><button type="submit" className="btn btn-ghost-dark w-full">Sair</button></form>
+            <button type="button" onClick={() => sheet.current?.close()} className="min-h-11 w-full text-sm text-tx2">Fechar</button>
           </div>
         </div>
       </dialog>

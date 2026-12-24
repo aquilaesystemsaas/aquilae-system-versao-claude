@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { whatsappDigits } from "@/lib/site-shared";
-import { formatBRL } from "@/lib/utils";
+import { formatBRL, formatBRLTile } from "@/lib/utils";
 import { KanbanBoard, type BoardLead, type Stage } from "@/components/crm/kanban-board";
 import { dealLostReasons, dealTypes, fmtShortDate, type DealType } from "@/lib/crm";
 import { moveDeal } from "./actions";
@@ -52,8 +52,8 @@ export default async function DealsPage() {
       </div>
 
       <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
-        {[["Em andamento", String(open.length)], ["Valor em andamento", formatBRL(openValue)], ["Comissão a receber", formatBRL(expected)], ["Comissão recebida", formatBRL(received)]].map(([l, v]) => (
-          <div key={l} className="bg-white p-4"><dd className="font-display text-2xl md:text-3xl">{v}</dd><dt className="mt-1 text-sm text-muted">{l}</dt></div>
+        {[["Em andamento", String(open.length)], ["Valor em andamento", formatBRLTile(openValue)], ["Comissão a receber", formatBRLTile(expected)], ["Comissão recebida", formatBRLTile(received)]].map(([l, v]) => (
+          <div key={l} className="bg-white p-4"><dd className="font-display text-lg sm:text-2xl md:text-3xl">{v}</dd><dt className="mt-1 text-sm text-muted">{l}</dt></div>
         ))}
       </dl>
 

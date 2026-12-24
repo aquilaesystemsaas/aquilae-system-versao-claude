@@ -118,7 +118,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
   return (
     <div className="space-y-8">
       <div className={`flex flex-wrap items-center gap-4 rounded-2xl p-5 ${published ? "bg-emerald-50 ring-1 ring-emerald-200" : "bg-white ring-1 ring-line"}`}>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-full sm:basis-0">
           <p className="font-semibold">{published ? "Seu site está no ar" : "Seu site ainda não está publicado"}</p>
           <p className="truncate text-sm text-muted">{publicUrl}</p>
         </div>

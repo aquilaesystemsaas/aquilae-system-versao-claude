@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import Link from "next/link";
-import { formatBRL } from "@/lib/utils";
+import { formatBRLTile } from "@/lib/utils";
 import { whatsappDigits } from "@/lib/site-shared";
 import { getSiteUrl } from "@/lib/site-url";
 import { appointmentTypes, dayKey, fmtDateTime } from "@/lib/crm";
@@ -76,9 +76,9 @@ export default async function DashboardPage() {
               <dt className="mt-1 text-sm text-muted">{c.label}</dt>
             </div>
           ))}
-          <div className="col-span-2 bg-ink p-5 text-paper md:col-span-4">
-            <dd className="font-display text-3xl text-gold-light md:text-4xl">{formatBRL(Number(s.sales_total_value))}</dd>
-            <dt className="mt-1 text-sm text-paper/70">Valor total em negócios concluídos</dt>
+          <div className="col-span-2 bg-band p-5 md:col-span-4">
+            <dd className="font-display text-3xl text-accent md:text-4xl">{formatBRLTile(Number(s.sales_total_value))}</dd>
+            <dt className="mt-1 text-sm text-muted">Valor total em negócios concluídos</dt>
           </div>
         </dl>
       )}

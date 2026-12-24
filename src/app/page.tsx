@@ -54,46 +54,46 @@ export default function HomePage() {
       <div className="home-m hidden" aria-hidden="true" />
       <ScrollReveal />
       <AutoScroll />
-      <section id="conteudo" className="zone-dark relative overflow-hidden bg-ink text-paper">
+      <section id="conteudo" className="relative overflow-hidden bg-band text-tx">
         <SiteHeader />
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-28 sm:px-6 md:pt-40 md:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-32">
           <div className="hero-rise">
             <p className="eyebrow">Para o corretor autônomo</p>
             <h1 className="mt-3 font-display text-[2.1rem] leading-[1.1] sm:text-5xl md:text-[3.75rem]">
-              O escritório inteiro de quem <span className="text-gold-light">trabalha sozinho.</span>
+              O escritório inteiro de quem <span className="text-accent">trabalha sozinho.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-paper/75 md:mt-6 md:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-tx2 md:mt-6 md:text-lg">
               Um site bonito para o seu cliente e um painel simples para você: imóveis, leads, visitas e negociações no mesmo lugar, do celular ao fechamento.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-10 md:gap-4">
               <Link href="/cadastro" className="btn btn-gold">Criar minha conta</Link>
-              <Link href="/#funcionalidades" className="btn btn-ghost-light">Ver o que tem dentro</Link>
+              <Link href="/#funcionalidades" className="btn btn-ghost-dark">Ver o que tem dentro</Link>
             </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-paper/65">
+            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-tx2">
               {["Sem programador", "Funciona no celular", "Seus dados só seus"].map((t) => (
-                <li key={t} className="flex items-center gap-2"><span className="text-gold-light"><Check /></span>{t}</li>
+                <li key={t} className="flex items-center gap-2"><span className="text-accent"><Check /></span>{t}</li>
               ))}
             </ul>
           </div>
 
           {/* Composição: o site que o cliente vê + o aviso que o corretor recebe */}
           <div className="hero-rise relative mx-auto w-full max-w-sm lg:max-w-none" style={{ animationDelay: "0.15s" }} aria-hidden="true">
-            <div className="mx-auto w-[15rem] rounded-[2rem] border border-white/15 bg-ink p-2.5 sm:w-[17rem] lg:ml-auto">
-              <div className="overflow-hidden rounded-[1.5rem]" style={{ background: "#f3f6f9", color: "#121821" }}>
+            <div className="mx-auto w-[15rem] rounded-[2rem] border border-hair bg-band p-2.5 sm:w-[17rem] lg:ml-auto">
+              <div className="overflow-hidden rounded-[1.5rem]" style={{ background: "var(--c-bg)" }}>
                 <div className="flex items-center justify-between px-4 pb-2 pt-4">
                   <span className="font-display text-sm">Marina Duarte</span>
                   <span className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.5 }}>Corretora</span>
                 </div>
-                <div className="mx-3 rounded-xl px-4 py-5" style={{ background: "#12161D", color: "#eef2f7" }}>
-                  <p className="font-display text-lg leading-tight">Encontre o lugar <span className="text-gold-light">certo para você.</span></p>
-                  <div className="mt-4 rounded-full bg-white/10 px-3 py-2 text-[11px] text-paper/60">Bairro, cidade ou código</div>
+                <div className="mx-3 rounded-xl px-4 py-5" style={{ background: "var(--c-alt2)" }}>
+                  <p className="font-display text-lg leading-tight">Encontre o lugar <span className="text-accent">certo para você.</span></p>
+                  <div className="mt-4 rounded-full bg-card px-3 py-2 text-[11px] text-tx2">Bairro, cidade ou código</div>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5 p-3">
                   {[["Apto. nos Jardins", "R$ 890 mil"], ["Casa com quintal", "R$ 1,2 mi"]].map(([t, p]) => (
-                    <div key={t} className="rounded-lg p-2" style={{ background: "#fff", border: "1px solid #d5dde7" }}>
-                      <div className="h-14 rounded-md" style={{ background: "#dde4ed" }} />
+                    <div key={t} className="rounded-lg p-2" style={{ background: "var(--c-card)", border: "1px solid var(--c-line)" }}>
+                      <div className="h-14 rounded-md" style={{ background: "var(--c-alt2)" }} />
                       <p className="mt-2 text-[11px] font-medium leading-tight">{t}</p>
-                      <p className="mt-0.5 text-[11px] font-semibold" style={{ color: "#7A6226" }}>{p}</p>
+                      <p className="mt-0.5 text-[11px] font-semibold" style={{ color: "var(--c-gold-text)" }}>{p}</p>
                     </div>
                   ))}
                 </div>
@@ -101,27 +101,27 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="mx-auto mt-4 hidden w-full max-w-[17rem] rounded-2xl sm:block border border-white/10 bg-ink-2 p-4 sm:max-w-xs lg:ml-auto lg:mr-0 lg:-translate-x-12 lg:w-64">
-              <div className="flex items-center justify-between text-[11px] text-paper/50">
+            <div className="mx-auto mt-4 hidden w-full max-w-[17rem] rounded-2xl sm:block border border-hair bg-card p-4 sm:max-w-xs lg:ml-auto lg:mr-0 lg:-translate-x-12 lg:w-64">
+              <div className="flex items-center justify-between text-[11px] text-tx2">
                 <span className="uppercase tracking-widest">Novo lead</span><span>agora</span>
               </div>
               <p className="mt-2 font-medium">Carlos Souza</p>
-              <p className="text-sm text-paper/65">Quer visitar o apto. nos Jardins</p>
+              <p className="text-sm text-tx2">Quer visitar o apto. nos Jardins</p>
               <div className="mt-3 flex items-center justify-between">
-                <span className="rounded-full bg-gold/20 px-2.5 py-1 text-[11px] font-medium text-gold-light">Primeiro contato</span>
-                <span className="text-xs font-semibold text-gold-light underline underline-offset-4">Responder</span>
+                <span className="rounded-full bg-gold/20 px-2.5 py-1 text-[11px] font-medium text-accent">Primeiro contato</span>
+                <span className="text-xs font-semibold text-accent underline underline-offset-4">Responder</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="video" className="zone-dark bg-ink px-5 pb-16 text-paper sm:px-6 md:pb-24" aria-labelledby="video-titulo">
+      <section id="video" className="bg-band px-5 pb-16 text-tx sm:px-6 md:pb-24" aria-labelledby="video-titulo">
         <div className="mx-auto max-w-4xl">
           <div className="text-center">
             <p className="eyebrow">Veja funcionando</p>
             <h2 id="video-titulo" className="mt-3 font-display text-2xl leading-tight sm:text-3xl md:text-4xl">
-              A Aquilae em <span className="text-gold-light">menos de 2 minutos.</span>
+              A Aquilae em <span className="text-accent">menos de 2 minutos.</span>
             </h2>
           </div>
           <div className="mt-8 md:mt-10"><VslPlayer /></div>
@@ -175,7 +175,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="como-funciona" className="zone-dark bg-ink py-12 text-paper md:py-24">
+      <section id="como-funciona" className="bg-band py-12 text-tx md:py-24">
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
           <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
             <div>
@@ -184,9 +184,9 @@ export default function HomePage() {
             </div>
             <ul data-autoscroll className="snap-row md:block md:space-y-6">
               {alone.map((a) => (
-                <li key={a.title} data-reveal className="m-card md:border-t md:border-white/15 md:pt-5">
+                <li key={a.title} data-reveal className="m-card md:border-t md:border-hair md:pt-5">
                   <h3 className="text-lg font-semibold">{a.title}</h3>
-                  <p className="mt-1.5 text-paper/70">{a.text}</p>
+                  <p className="mt-1.5 text-tx2">{a.text}</p>
                 </li>
               ))}
             </ul>
@@ -195,9 +195,9 @@ export default function HomePage() {
           <ol className="mt-6 grid grid-cols-2 gap-x-5 gap-y-6 md:mt-8 md:grid-cols-4 md:gap-10">
             {steps.map((s, i) => (
               <li key={s.title} data-reveal className="border-t border-gold/50 pt-3 md:pt-5">
-                <span className="font-display text-2xl text-gold-light md:text-3xl">{i + 1}</span>
+                <span className="font-display text-2xl text-accent md:text-3xl">{i + 1}</span>
                 <h4 className="mt-1.5 text-base font-semibold md:mt-3 md:text-lg">{s.title}</h4>
-                <p className="mt-1 text-[13px] leading-snug text-paper/65 md:mt-2 md:text-sm md:leading-relaxed">{s.text}</p>
+                <p className="mt-1 text-[13px] leading-snug text-tx2 md:mt-2 md:text-sm md:leading-relaxed">{s.text}</p>
               </li>
             ))}
           </ol>
@@ -224,10 +224,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="zone-dark bg-ink py-12 text-center text-paper md:py-24">
+      <section className="bg-band py-12 text-center text-tx md:py-24">
         <div className="mx-auto max-w-2xl px-5 sm:px-6">
           <h2 className="font-display text-3xl md:text-5xl">Seu escritório digital, pronto para atender.</h2>
-          <p className="mt-4 text-paper/70">Crie sua conta e coloque seu site no ar.</p>
+          <p className="mt-4 text-tx2">Crie sua conta e coloque seu site no ar.</p>
           <Link href="/cadastro" className="btn btn-gold mt-8">Criar minha conta</Link>
         </div>
       </section>

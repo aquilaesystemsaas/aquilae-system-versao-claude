@@ -61,11 +61,11 @@ export function CookieConsent() {
       {consent?.analytics && <Analytics />}
       {open && (
         <div ref={region} tabIndex={-1} role="region" aria-label="Aviso de cookies"
-          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] max-h-[85vh] overflow-y-auto mx-auto max-w-3xl rounded-2xl zone-dark bg-ink p-5 text-paper shadow-2xl ring-1 ring-white/15 outline-none md:p-6">
+          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] max-h-[85vh] overflow-y-auto mx-auto max-w-3xl rounded-2xl bg-band p-5 text-tx shadow-2xl ring-1 ring-hair outline-none md:p-6">
           <p className="font-semibold">Sua privacidade</p>
-          <p className="mt-2 text-sm text-paper/80">
+          <p className="mt-2 text-sm text-tx2">
             Usamos cookies essenciais para o site funcionar. Com a sua permissão, também usamos cookies de estatística e de conteúdo de terceiros (como vídeos do YouTube).
-            Veja a <Link href="/cookies" className="underline hover:text-gold-light">Política de cookies</Link> e a <Link href="/privacidade" className="underline hover:text-gold-light">Política de privacidade</Link>.
+            Veja a <Link href="/cookies" className="underline hover:text-accent">Política de cookies</Link> e a <Link href="/privacidade" className="underline hover:text-accent">Política de privacidade</Link>.
           </p>
 
           {custom && (
@@ -79,10 +79,10 @@ export function CookieConsent() {
 
           <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" className="btn btn-gold" onClick={() => choose(true, true)}>Aceitar todos</button>
-            <button type="button" className="btn btn-ghost-light" onClick={() => choose(false, false)}>Recusar não essenciais</button>
+            <button type="button" className="btn btn-ghost-dark" onClick={() => choose(false, false)}>Recusar não essenciais</button>
             {custom
-              ? <button type="button" className="btn btn-ghost-light" onClick={() => choose(analytics, embeds)}>Salvar minhas escolhas</button>
-              : <button type="button" className="btn btn-ghost-light" onClick={() => setCustom(true)}>Personalizar</button>}
+              ? <button type="button" className="btn btn-ghost-dark" onClick={() => choose(analytics, embeds)}>Salvar minhas escolhas</button>
+              : <button type="button" className="btn btn-ghost-dark" onClick={() => setCustom(true)}>Personalizar</button>}
           </div>
         </div>
       )}

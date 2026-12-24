@@ -1,14 +1,24 @@
-/** Guarda, só neste aparelho, qual foi o último jeito de entrar. Serve apenas para mostrar o selo "Último usado". */
+/**
+ * Guarda, só neste aparelho, qual foi o último jeito de entrar. Serve apenas para o selo "Último usado".
+ * A tentativa é anotada ao tocar no botão e só vira "último usado" quando a pessoa chega ao painel.
+ */
 export type LoginMethod = "google" | "email";
 const KEY = "aq_last_login";
+const TRY = "aq_login_try";
+const valid = (v: string | null): LoginMethod | null => (v === "google" || v === "email" ? v : null);
 
-export function rememberLogin(method: LoginMethod) {
-  try { localStorage.setItem(KEY, method); } catch { /* navegação privada: sem selo */ }
+export function rememberTry(method: LoginMethod) {
+  try { localStorage.setItem(TRY, method); } catch { /* navegação privada: sem selo */ }
+}
+
+export function commitLogin() {
+  try {
+    const v = valid(localStorage.getItem(TRY));
+    if (v) localStorage.setItem(KEY, v);
+    localStorage.removeItem(TRY);
+  } catch { /* sem armazenamento */ }
 }
 
 export function readLastLogin(): LoginMethod | null {
-  try {
-    const v = localStorage.getItem(KEY);
-    return v === "google" || v === "email" ? v : null;
-  } catch { return null; }
+  try { return valid(localStorage.getItem(KEY)); } catch { return null; }
 }

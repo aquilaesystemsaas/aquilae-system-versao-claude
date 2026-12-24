@@ -10,7 +10,7 @@ export function HelpFab() {
   const t = topicForPath(path);
   return (
     <Link href={`/app/ajuda/${t.slug}`} aria-label={`Ajuda: ${t.title}`} title={`Ajuda: ${t.title}`}
-      className="lift zone-dark fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-ink text-lg font-semibold text-gold-light shadow-lg lg:bottom-6 lg:right-6">
+      className="lift fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border border-hair bg-band text-lg font-semibold text-accent shadow-lg lg:bottom-6 lg:right-6">
       ?
     </Link>
   );

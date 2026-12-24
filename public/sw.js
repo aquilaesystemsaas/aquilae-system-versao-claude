@@ -1,7 +1,7 @@
 /* Service worker do Aquilae System.
  * Objetivo: permitir instalar o app e mostrar uma página amigável sem internet.
  * Não guarda páginas nem dados do painel (nada de informação de cliente em cache). */
-const VERSION = "aq-v1";
+const VERSION = "aq-v2";
 const STATIC = `${VERSION}-static`;
 const PRECACHE = ["/offline.html", "/brand/pwa-192.png", "/brand/pwa-512.png"];
 

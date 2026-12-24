@@ -18,8 +18,8 @@ export default async function AcceptTermsPage({ searchParams }: { searchParams: 
   const first = (profile?.full_name || "").split(" ")[0];
   return (
     <>
-      <h1 className="font-display text-3xl sm:text-4xl">{first ? `Falta pouco, ${first}.` : "Falta pouco."}</h1>
-      <p className="mb-7 mt-2 text-sm text-muted">Sua conta foi criada. Para entrar no painel, confirme que você leu e aceita os nossos termos.</p>
+      <h1 className="text-center font-display text-3xl sm:text-4xl">{first ? `Falta pouco, ${first}.` : "Falta pouco."}</h1>
+      <p className="mb-7 mt-2 text-center text-muted">Sua conta foi criada. Para entrar no painel, confirme que você leu e aceita os nossos termos.</p>
       <AcceptTermsForm next={next} />
     </>
   );

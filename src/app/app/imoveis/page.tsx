@@ -30,7 +30,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
   const tabs = [["", "Ativos"], ["published", "Publicados"], ["draft", "Rascunhos"], ["sold", "Vendidos"], ["rented", "Alugados"], ["archived", "Arquivados"]];
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
+    <div className="mx-auto max-w-6xl">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl">Imóveis</h1>
@@ -56,7 +56,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
       <nav className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filtrar por situação">
         {tabs.map(([k, l]) => (
           <Link key={k} href={k ? `/app/imoveis?status=${k}` : "/app/imoveis"}
-            className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm ${(sp.status ?? "") === k ? "bg-ink text-paper" : "bg-white ring-1 ring-line hover:ring-gold"}`}>{l}</Link>
+            className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm ${(sp.status ?? "") === k ? "bg-gold font-semibold text-ink" : "bg-white ring-1 ring-line hover:ring-gold"}`}>{l}</Link>
         ))}
       </nav>
 

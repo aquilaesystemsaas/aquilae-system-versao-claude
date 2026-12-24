@@ -5,6 +5,7 @@
 export const brand = {
   name: "Aquilae System",
   logo: "/brand/logo.png", // logo completa (letras claras): use sobre fundo escuro
+  logoLight: "/brand/logo-claro.png", // mesma logo com letras escuras: use sobre fundo claro
   icon: "/brand/icone.png", // emblema quadrado: favicon e ícone do celular
   emblem: "/brand/emblema.png",
 };

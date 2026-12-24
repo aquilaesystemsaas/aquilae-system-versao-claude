@@ -45,7 +45,7 @@ export function KanbanBoard({ stages, leads: initial, move, base, label = "Funil
     <>
       <p role="status" aria-live="polite" className="sr-only">{msg}</p>
       {msg && <p className="mb-3 text-sm text-muted" aria-hidden="true">{msg}</p>}
-      <div className="relative -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-4 md:mx-0 md:px-0" role="group" aria-label={label}>
+      <div className="relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 md:scroll-px-0 overflow-x-auto px-4 pb-4 md:mx-0 md:px-0" role="group" aria-label={label}>
         {stages.map((st) => {
           const items = leads.filter((l) => l.stageId === st.id);
           const shown = st.kind === "open" ? items : items.slice(0, 20);

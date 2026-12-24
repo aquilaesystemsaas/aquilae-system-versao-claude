@@ -29,10 +29,24 @@ async function copyOnly(src, name) {
   console.log(`[brand] ${src} -> ${join(outDir, name)}`);
 }
 
+// Versão para fundo claro: as letras brancas viram escuras e o dourado da águia não muda.
+async function emitLightLogo(src) {
+  const { data, info } = await sharp(src).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const ink = [18, 24, 33];
+  for (let i = 0; i < data.length; i += 4) {
+    const max = Math.max(data[i], data[i + 1], data[i + 2]);
+    const min = Math.min(data[i], data[i + 1], data[i + 2]);
+    const w = Math.min(1, Math.max(0, (0.28 - (max - min) / Math.max(max, 1)) / 0.14)); // 1 = letra, 0 = dourado
+    for (let c = 0; c < 3; c++) data[i + c] = Math.round(data[i + c] * (1 - w) + ink[c] * w);
+  }
+  await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toFile(join(outDir, "logo-claro.png"));
+}
+
 async function emitLogo(src) {
-  if (!sharp) return copyOnly(src, "logo.png");
+  if (!sharp) { await copyOnly(src, "logo-claro.png"); return copyOnly(src, "logo.png"); }
   await sharp(src).png().toFile(join(outDir, "logo.png"));
-  console.log(`[brand] ${src} -> public/brand/logo.png`);
+  await emitLightLogo(src);
+  console.log(`[brand] ${src} -> public/brand/logo.png + logo-claro.png`);
 }
 
 // Ícone: recorta as margens transparentes do emblema e centraliza em 512x512 com respiro.

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 type Theme = "light" | "dark";
 
-/** Alterna entre modo claro (creme) e escuro. Lembra a escolha neste aparelho. */
+/** Alterna entre modo claro e escuro. Lembra a escolha neste aparelho. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const [theme, setTheme] = useState<Theme | null>(null);
 
@@ -18,6 +18,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("theme", next); } catch { /* sem armazenamento: vale só nesta visita */ }
     setTheme(next);
+    window.dispatchEvent(new Event("aq-theme"));
   }
 
   const toLight = theme === "dark";

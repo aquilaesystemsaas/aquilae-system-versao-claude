@@ -92,7 +92,7 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
   const yt = youtubeId(v.video_url);
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_18rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <div>
         <ol className="-mx-4 mb-6 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:mb-8 sm:flex-wrap sm:px-0" aria-label="Etapas do cadastro">
           {steps.map((s, i) => (
