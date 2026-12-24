@@ -51,9 +51,9 @@ export default async function DealsPage() {
         <Link href="/app/negociacoes/novo" className="btn btn-gold">+ Nova negociação</Link>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
+      <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         {[["Em andamento", String(open.length)], ["Valor em andamento", formatBRLTile(openValue)], ["Comissão a receber", formatBRLTile(expected)], ["Comissão recebida", formatBRLTile(received)]].map(([l, v]) => (
-          <div key={l} className="bg-white p-4"><dd className="font-display text-lg sm:text-2xl md:text-3xl">{v}</dd><dt className="mt-1 text-sm text-muted">{l}</dt></div>
+          <div key={l} className="panel flex flex-col-reverse justify-end p-4 sm:p-5"><dd className="mt-1 font-display text-xl sm:text-2xl">{v}</dd><dt className="text-xs text-muted sm:text-sm">{l}</dt></div>
         ))}
       </dl>
 
@@ -67,7 +67,7 @@ export default async function DealsPage() {
       )}
       {board.length > 0 && (
         <div className="mt-6">
-          <KanbanBoard stages={(stages ?? []) as Stage[]} leads={board} move={moveDeal} base="/app/negociacoes" label="Funil de negociações" lostTitle="Por que a negociação foi perdida?" lostReasons={dealLostReasons} />
+          <KanbanBoard stages={(stages ?? []) as Stage[]} leads={board} move={moveDeal} base="/app/negociacoes" label="Funil de negociações" emptyText="Nada nesta etapa" people={false} lostTitle="Por que a negociação foi perdida?" lostReasons={dealLostReasons} />
         </div>
       )}
     </div>

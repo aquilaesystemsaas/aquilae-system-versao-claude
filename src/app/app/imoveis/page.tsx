@@ -1,3 +1,4 @@
+import { Tag } from "@/components/tag";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
@@ -81,13 +82,13 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
           const price = p.purpose === "rent" ? p.rent_price : (p.sale_price ?? p.rent_price);
           return (
             <li key={p.id}>
-              <Link href={`/app/imoveis/${p.id}`} className="group block overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lg">
+              <Link href={`/app/imoveis/${p.id}`} className="group block overflow-hidden panel lift">
                 <div className="relative aspect-[4/3] bg-slate-100">
                   {cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={imageUrl(cover.storage_path)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                   ) : <div className="flex h-full items-center justify-center text-sm text-muted">Sem foto</div>}
-                  <span className={`absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-medium ${st?.tone}`}>{st?.label}</span>
+                  <span className="absolute left-3 top-3"><Tag tone={st?.tone}>{st?.label}</Tag></span>
                   <span className="absolute right-3 top-3 rounded-full bg-ink/80 px-2.5 py-1 text-xs font-medium text-paper">{p.code}</span>
                 </div>
                 <div className="p-5">
@@ -99,7 +100,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
                     {[p.bedrooms ? `${p.bedrooms} quartos` : null, p.bathrooms ? `${p.bathrooms} banh.` : null, p.parking_spaces ? `${p.parking_spaces} vagas` : null, p.total_area ? `${Number(p.total_area)} m²` : null].filter(Boolean).join(" · ")}
                   </p>
                   <div className="mt-4 flex items-center gap-3 text-xs text-muted">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"><div className="h-full bg-gold" style={{ width: `${score}%` }} /></div>
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-[color:var(--c-bar)]" style={{ width: `${score}%` }} /></div>
                     <span>Anúncio {score}%</span>
                   </div>
                 </div>

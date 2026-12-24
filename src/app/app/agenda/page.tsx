@@ -1,3 +1,4 @@
+import { Tag } from "@/components/tag";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { AppointmentForm, TaskForm } from "@/components/crm/schedule-forms";
@@ -58,9 +59,9 @@ export default async function AgendaPage() {
       <div className="grid gap-10 lg:grid-cols-2">
         <section aria-labelledby="comp" className="space-y-4">
           <h2 id="comp" className="font-display text-2xl">Compromissos</h2>
-          <details className="rounded-xl border border-line bg-white p-3">
-            <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">+ Agendar visita ou reunião</summary>
-            <div className="pt-3"><AppointmentForm contacts={contactOpts} properties={propOpts} /></div>
+          <details className="panel px-4 py-1.5">
+            <summary className="add">Agendar visita ou reunião</summary>
+            <div className="pb-3 pt-3"><AppointmentForm contacts={contactOpts} properties={propOpts} /></div>
           </details>
 
           {(past ?? []).length > 0 && (
@@ -73,17 +74,17 @@ export default async function AgendaPage() {
           {byDay.size === 0 && <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">Nenhum compromisso a partir de hoje.</p>}
           {Array.from(byDay.entries()).map(([k, items]) => (
             <div key={k}>
-              <h3 className="mb-2 text-sm font-semibold capitalize">{dayTitle(k, items[0].starts_at as string)}</h3>
+              <h3 className="mb-2 text-sm font-semibold first-letter:uppercase">{dayTitle(k, items[0].starts_at as string)}</h3>
               <ul className="space-y-2">{items.map((a) => <AppointmentItem key={a.id} a={appView(a)} />)}</ul>
             </div>
           ))}
         </section>
 
         <section aria-labelledby="tar" className="space-y-4">
-          <h2 id="tar" className="font-display text-2xl">Tarefas{overdueCount > 0 && <span className="ml-3 rounded-full bg-red-100 px-2.5 py-0.5 align-middle font-sans text-xs font-semibold text-red-800">{overdueCount} atrasada{overdueCount > 1 ? "s" : ""}</span>}</h2>
-          <details className="rounded-xl border border-line bg-white p-3">
-            <summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">+ Criar tarefa</summary>
-            <div className="pt-3"><TaskForm contacts={contactOpts} properties={propOpts} /></div>
+          <h2 id="tar" className="font-display text-2xl">Tarefas{overdueCount > 0 && <Tag tone="red" className="ml-3 align-middle tracking-normal">{`${overdueCount} atrasada${overdueCount > 1 ? "s" : ""}`}</Tag>}</h2>
+          <details className="panel px-4 py-1.5">
+            <summary className="add">Criar tarefa</summary>
+            <div className="pb-3 pt-3"><TaskForm contacts={contactOpts} properties={propOpts} /></div>
           </details>
           {(open ?? []).length === 0 && <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">Nenhuma tarefa pendente. Bom trabalho!</p>}
           <ul className="space-y-2">{(open ?? []).map((t) => <TaskItem key={t.id} t={taskView(t)} />)}</ul>

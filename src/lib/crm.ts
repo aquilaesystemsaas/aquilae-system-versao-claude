@@ -1,7 +1,15 @@
 /** Rótulos e funções do CRM (leads, contatos, tarefas e agenda). Sem "use server": pode ser usado em qualquer lugar. */
 
+import type { Tone } from "@/components/tag";
+
 export const contactKinds = { client: "Cliente", owner: "Proprietário", partner: "Parceiro", other: "Outro" } as const;
 export type ContactKind = keyof typeof contactKinds;
+export const contactTones: Record<ContactKind, Tone> = { client: "blue", owner: "gold", partner: "violet", other: "gray" };
+
+export const leadStatuses: Record<string, { label: string; tone: Tone }> = {
+  new: { label: "Novo", tone: "gold" }, contacted: { label: "Em contato", tone: "violet" }, qualified: { label: "Qualificado", tone: "blue" },
+  converted: { label: "Convertido", tone: "green" }, lost: { label: "Perdido", tone: "gray" }, spam: { label: "Spam", tone: "gray" },
+};
 
 export const interests = { buy: "Comprar", rent: "Alugar", sell_my_property: "Vender o imóvel dele", other: "Outro" } as const;
 
@@ -24,9 +32,12 @@ export const appointmentTypes = { visit: "Visita ao imóvel", meeting: "Reunião
 export type AppointmentType = keyof typeof appointmentTypes;
 export const appointmentStatuses = { scheduled: "Agendado", done: "Realizado", canceled: "Cancelado", no_show: "Não compareceu" } as const;
 export type AppointmentStatus = keyof typeof appointmentStatuses;
+export const appointmentTones: Record<AppointmentStatus, Tone> = { scheduled: "blue", done: "green", canceled: "gray", no_show: "red" };
+export const appointmentTypeTones: Record<AppointmentType, Tone> = { visit: "amber", meeting: "violet", call: "blue", signing: "green", other: "gray" };
 
 export const taskPriorities = { low: "Baixa", medium: "Média", high: "Alta" } as const;
 export type TaskPriority = keyof typeof taskPriorities;
+export const priorityTones: Record<TaskPriority, Tone> = { low: "gray", medium: "blue", high: "amber" };
 
 export const leadLostReasons = ["Sem resposta", "Comprou com outro corretor", "Desistiu do negócio", "Sem condições financeiras", "Imóvel não disponível", "Outro motivo"];
 

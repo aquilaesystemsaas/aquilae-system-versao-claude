@@ -1,3 +1,4 @@
+import { Tag } from "@/components/tag";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -46,7 +47,7 @@ export default async function EditPropertyPage({ params }: { params: Promise<{ i
       <div className="mb-8 mt-2 flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl">{p.title}</h1>
         <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium">{p.code}</span>
-        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${st?.tone}`}>{st?.label}</span>
+        <Tag tone={st?.tone}>{st?.label}</Tag>
         <div className="ml-auto"><StatusActions id={id} status={p.status as string} /></div>
       </div>
       <p className="mb-6 rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-line">

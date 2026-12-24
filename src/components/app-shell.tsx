@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Logo } from "./logo";
 import { InstallApp } from "./install-app";
 import { ThemeToggle } from "./theme-toggle";
+import { Avatar } from "./avatar";
 import { HelpFab } from "./help-fab";
 import { CommitLogin } from "./commit-login";
 import { HomeIcon, BuildingIcon, FunnelIcon, ValuationIcon, GlobeIcon, UsersIcon, DealIcon, CalendarIcon, ChartIcon, CardIcon, HelpIcon, SettingsIcon } from "./icons";
@@ -77,9 +78,12 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       {/* menu lateral (computador) */}
-      <aside className="hidden flex-col border-r border-hair bg-band p-6 text-tx lg:flex">
+      <aside className="hidden flex-col overflow-y-auto border-r border-hair bg-band p-6 text-tx lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <Logo height={44} />
-        <p className="mt-8 truncate text-xs text-tx2">{ws.organization.name}</p>
+        <div className="mt-7 flex items-center gap-3">
+          <Avatar name={ws.fullName} size={38} />
+          <p className="min-w-0 text-sm font-semibold leading-tight"><span className="block truncate">{ws.fullName}</span><span className="mt-0.5 block truncate text-xs font-normal text-muted">{ws.organization.name}</span></p>
+        </div>
         <nav aria-label="Painel" className="mt-3 flex-1"><NavList path={path} badge={newLeads} badge2={newValuations} /></nav>
         <div className="mb-3"><InstallApp className="btn btn-ghost-dark w-full !py-2.5" label="Instalar o app" /></div>
         <ThemeToggle className="mb-1 flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-tx2 hover:bg-soft hover:text-accent" />
@@ -92,7 +96,10 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
         {/* topo (celular) */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-hair bg-band px-4 pb-2.5 pt-[calc(0.625rem+env(safe-area-inset-top))] lg:hidden">
           <Link href="/app" aria-label="Início"><Logo height={34} /></Link>
-          <p className="max-w-[55%] truncate text-sm text-tx2">{ws.fullName.split(" ")[0]}</p>
+          <div className="flex items-center gap-2.5">
+            <HelpFab inline />
+            <Link href="/app/configuracoes" aria-label={`Configurações da conta de ${ws.fullName}`} className="rounded-full"><Avatar name={ws.fullName} size={40} /></Link>
+          </div>
         </header>
         <Banner ws={ws} />
         <main id="conteudo" className="flex-1 px-4 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-6 sm:px-6 md:px-10 md:py-10 lg:pb-10">{children}</main>

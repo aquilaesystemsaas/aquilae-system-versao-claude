@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { deleteSubmission, updateSubmission } from "@/app/app/avaliacoes/actions";
-import { submissionStatuses, type SubmissionStatus } from "@/lib/submissions";
+import { Tag } from "./tag";
+import { submissionStatuses, submissionTones, type SubmissionStatus } from "@/lib/submissions";
 
 export type SubmissionView = {
   id: string; name: string; phone: string | null; whatsapp: string | null; email: string | null;
@@ -22,11 +23,11 @@ export function SubmissionCard({ s }: { s: SubmissionView }) {
   const when = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }).format(new Date(s.created_at));
 
   return (
-    <li className="rounded-2xl border border-line bg-white p-4 sm:p-6">
+    <li className="panel p-4 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-display text-2xl">{s.name}{s.status === "new" && <span className="ml-3 rounded-full bg-gold px-2.5 py-0.5 align-middle font-sans text-xs font-bold text-ink">novo</span>}</p>
-          <p className="text-sm text-muted">{when}</p>
+          <p className="font-display text-2xl">{s.name}</p>
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted"><Tag tone={submissionTones[status]}>{submissionStatuses[status]}</Tag>{when}</p>
         </div>
         {s.wa && <a href={s.wa} target="_blank" rel="noopener noreferrer" className="btn btn-gold !py-2.5">Chamar no WhatsApp<span className="sr-only"> com {s.name} (nova aba)</span></a>}
       </div>

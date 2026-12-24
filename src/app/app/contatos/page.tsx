@@ -1,7 +1,9 @@
+import { Tag } from "@/components/tag";
+import { Avatar } from "@/components/avatar";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
-import { contactKinds, fmtShortDate, type ContactKind } from "@/lib/crm";
+import { contactKinds, fmtShortDate, contactTones, type ContactKind } from "@/lib/crm";
 
 export const metadata = { title: "Contatos" };
 export const dynamic = "force-dynamic";
@@ -54,13 +56,14 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
       <ul className="mt-6 space-y-2">
         {(rows ?? []).map((c) => (
           <li key={c.id}>
-            <Link href={`/app/contatos/${c.id}`} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-xl border border-line bg-white p-4 hover:border-gold">
-              <div className="min-w-0">
-                <p className="font-semibold">{c.full_name} <span className="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-muted">{contactKinds[c.kind as ContactKind] ?? c.kind}</span></p>
+            <Link href={`/app/contatos/${c.id}`} className="panel flex items-center gap-3.5 p-4 transition-colors hover:border-gold">
+              <Avatar name={c.full_name} />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{c.full_name} <Tag tone={contactTones[c.kind as ContactKind]} className="ml-1">{contactKinds[c.kind as ContactKind] ?? c.kind}</Tag></p>
                 <p className="truncate text-sm text-muted">{[c.whatsapp ?? c.phone, c.email, [c.city, c.state].filter(Boolean).join("/")].filter(Boolean).join(" · ") || "Sem dados de contato"}</p>
                 {(c.tags as string[] | null)?.length ? <p className="mt-1 text-xs text-muted">{(c.tags as string[]).map((t) => `#${t}`).join("  ")}</p> : null}
               </div>
-              <span className="text-xs text-muted">desde {fmtShortDate(c.created_at as string)}</span>
+              <span className="hidden shrink-0 text-xs text-muted sm:block">desde {fmtShortDate(c.created_at as string)}</span>
             </Link>
           </li>
         ))}
