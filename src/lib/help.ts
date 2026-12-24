@@ -115,6 +115,20 @@ export const helpTopics: HelpTopic[] = [
     tips: ["Os números vêm do que você registra no sistema. Quanto mais você atualiza leads, agenda e negociações, mais certos eles ficam."],
   },
   {
+    slug: "notificacoes",
+    title: "Notificações",
+    path: "/app/notificacoes",
+    summary: "O sino e os avisos na tela do celular.",
+    steps: [
+      "O sino no topo mostra quantos avisos você ainda não leu. Toque nele para ver a lista.",
+      "Toque em um aviso para ir direto ao lead, à agenda ou ao pedido de avaliação.",
+      "Para receber na tela do celular, toque em “Ligar avisos” e depois em “Permitir”.",
+      "No iPhone, primeiro use Compartilhar > Adicionar à Tela de Início e abra a Aquilae pelo ícone novo.",
+      "Em Configurações, na parte “Notificações”, escolha quais avisos quer receber no app e no celular.",
+    ],
+    tips: ["A Aquilae avisa uma hora antes de uma visita ou reunião.", "Avisos de atraso só chegam entre 8h e 21h.", "Ao sair da conta, os avisos param de chegar naquele aparelho."],
+  },
+  {
     slug: "configuracoes",
     title: "Configurações",
     path: "/app/configuracoes",

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { CommitLogin } from "@/components/commit-login";
-import { signOut } from "@/app/(auth)/actions";
+import { SignOutButton } from "@/components/sign-out-button";
 import { adminRoleLabels, requireAdmin } from "@/lib/admin";
 
 export const metadata: Metadata = { title: { default: "Administração", template: "%s · Administração" }, robots: { index: false, follow: false } };
@@ -30,7 +30,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="ml-auto flex items-center gap-3 text-sm">
             <span className="hidden text-tx2 sm:inline">{adminRoleLabels[a.role]}</span>
             <ThemeToggle className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-tx2 hover:text-accent" />
-            <form action={signOut}><button type="submit" className="min-h-10 rounded-lg px-3 text-tx2 hover:text-accent">Sair</button></form>
+            <SignOutButton className="min-h-10 rounded-lg px-3 text-tx2 hover:text-accent" />
           </div>
         </div>
       </header>

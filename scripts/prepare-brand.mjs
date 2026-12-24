@@ -80,6 +80,9 @@ async function emitIcon(src) {
   await onInk(512, 0.72, "pwa-512.png");
   await onInk(512, 0.56, "pwa-maskable-512.png"); // zona segura para ícones adaptativos do Android
   await onInk(180, 0.72, "apple-touch-icon.png");
+  // ícone pequeno da barra do Android: só a silhueta branca
+  const sil = await sharp(trimmed).ensureAlpha().resize(80, 80, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).extractChannel("alpha").toBuffer();
+  await sharp({ create: { width: 80, height: 80, channels: 3, background: "#fff" } }).joinChannel(sil).extend({ top: 8, bottom: 8, left: 8, right: 8, background: { r: 255, g: 255, b: 255, alpha: 0 } }).png().toFile(join(outDir, "aviso-96.png"));
   console.log("[brand] ícones do app (pwa-*.png, apple-touch-icon.png) gerados");
 }
 

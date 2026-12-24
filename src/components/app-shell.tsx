@@ -9,7 +9,9 @@ import { Avatar } from "./avatar";
 import { HelpFab } from "./help-fab";
 import { CommitLogin } from "./commit-login";
 import { HomeIcon, BuildingIcon, FunnelIcon, ValuationIcon, GlobeIcon, UsersIcon, DealIcon, CalendarIcon, ChartIcon, CardIcon, HelpIcon, SettingsIcon } from "./icons";
-import { signOut } from "@/app/(auth)/actions";
+import { SignOutButton } from "./sign-out-button";
+import { Bell } from "./notifications/bell";
+import { UnreadProvider } from "./notifications/unread";
 import type { Workspace } from "@/lib/workspace";
 
 const nav = [
@@ -70,26 +72,26 @@ function Banner({ ws }: { ws: Workspace }) {
   return null;
 }
 
-export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws: Workspace; newLeads?: number; newValuations?: number; children: React.ReactNode }) {
+export function AppShell({ ws, newLeads = 0, newValuations = 0, unread = 0, children }: { ws: Workspace; newLeads?: number; newValuations?: number; unread?: number; children: React.ReactNode }) {
   const path = usePathname();
   const sheet = useRef<HTMLDialogElement>(null);
   const inMore = !tabs.some((t) => active(path, t));
 
   return (
+    <UnreadProvider userId={ws.userId} initial={unread}>
     <div className="min-h-screen lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       {/* menu lateral (computador) */}
       <aside className="hidden flex-col overflow-y-auto border-r border-hair bg-band p-6 text-tx lg:sticky lg:top-0 lg:flex lg:h-dvh">
         <Logo height={44} />
         <div className="mt-7 flex items-center gap-3">
           <Avatar name={ws.fullName} size={38} />
-          <p className="min-w-0 text-sm font-semibold leading-tight"><span className="block truncate">{ws.fullName}</span><span className="mt-0.5 block truncate text-xs font-normal text-muted">{ws.organization.name}</span></p>
+          <p className="min-w-0 flex-1 text-sm font-semibold leading-tight"><span className="block truncate">{ws.fullName}</span><span className="mt-0.5 block truncate text-xs font-normal text-muted">{ws.organization.name}</span></p>
+          <Bell />
         </div>
         <nav aria-label="Painel" className="mt-3 flex-1"><NavList path={path} badge={newLeads} badge2={newValuations} /></nav>
         <div className="mb-3"><InstallApp className="btn btn-ghost-dark w-full !py-2.5" label="Instalar o app" /></div>
         <ThemeToggle className="mb-1 flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-tx2 hover:bg-soft hover:text-accent" />
-        <form action={signOut}>
-          <button type="submit" className="min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm text-tx2 hover:bg-soft hover:text-accent">Sair</button>
-        </form>
+        <SignOutButton className="min-h-11 w-full rounded-lg px-3 py-2 text-left text-sm text-tx2 hover:bg-soft hover:text-accent" />
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -98,6 +100,7 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
           <Link href="/app" aria-label="Início"><Logo height={34} /></Link>
           <div className="flex items-center gap-2.5">
             <HelpFab inline />
+            <Bell />
             <Link href="/app/configuracoes" aria-label={`Configurações da conta de ${ws.fullName}`} className="rounded-full"><Avatar name={ws.fullName} size={40} /></Link>
           </div>
         </header>
@@ -144,11 +147,12 @@ export function AppShell({ ws, newLeads = 0, newValuations = 0, children }: { ws
           <div className="mt-4 space-y-3 border-t border-hair pt-4">
             <InstallApp className="btn btn-gold w-full" label="Instalar o app no celular" />
             <ThemeToggle className="btn btn-ghost-dark w-full" />
-            <form action={signOut}><button type="submit" className="btn btn-ghost-dark w-full">Sair</button></form>
+            <SignOutButton className="btn btn-ghost-dark w-full" />
             <button type="button" onClick={() => sheet.current?.close()} className="min-h-11 w-full text-sm text-tx2">Fechar</button>
           </div>
         </div>
       </dialog>
     </div>
+    </UnreadProvider>
   );
 }

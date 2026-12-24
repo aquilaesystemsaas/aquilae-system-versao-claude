@@ -1,7 +1,7 @@
 /* Service worker do Aquilae System.
  * Objetivo: permitir instalar o app e mostrar uma página amigável sem internet.
  * Não guarda páginas nem dados do painel (nada de informação de cliente em cache). */
-const VERSION = "aq-v2";
+const VERSION = "aq-v3";
 const STATIC = `${VERSION}-static`;
 const PRECACHE = ["/offline.html", "/brand/pwa-192.png", "/brand/pwa-512.png"];
 
@@ -39,4 +39,39 @@ self.addEventListener("fetch", (e) => {
       }),
     );
   }
+});
+
+/* ===== Avisos no celular =====
+ * O aviso chega cifrado do servidor da Aquilae; aqui só mostramos e abrimos a tela certa ao tocar. */
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { /* sem conteúdo: mostra o aviso padrão */ }
+  e.waitUntil((async () => {
+    await self.registration.showNotification(d.title || "Aquilae", {
+      body: d.body || "Você tem um aviso novo.",
+      icon: "/brand/pwa-192.png",
+      badge: "/brand/aviso-96.png",
+      tag: d.id || "aquilae",
+      lang: "pt-BR",
+      data: { id: d.id || null },
+    });
+    if (typeof d.unread === "number" && self.navigator.setAppBadge) await self.navigator.setAppBadge(d.unread).catch(() => {});
+    const abertas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    abertas.forEach((c) => c.postMessage({ type: "aq-aviso" }));
+  })());
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const id = e.notification.data && e.notification.data.id;
+  const url = new URL(id ? `/app/notificacoes/abrir/${id}` : "/app/notificacoes", self.location.origin).href;
+  e.waitUntil((async () => {
+    const abertas = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const janela = abertas.find((c) => new URL(c.url).pathname.startsWith("/app"));
+    if (janela) {
+      await janela.focus();
+      if (janela.navigate) { try { await janela.navigate(url); return; } catch { /* abre outra janela */ } }
+    }
+    await self.clients.openWindow(url);
+  })());
 });

@@ -20,5 +20,5 @@ export const TBD = "a definir";
 export const val = (v: string) => v || TBD;
 
 /** Versão dos textos legais. Altere a data sempre que um documento mudar de forma relevante. */
-export const LEGAL_VERSION = "2026-12-16";
-export const LEGAL_DATE_LABEL = "16 de dezembro de 2026";
+export const LEGAL_VERSION = "2026-12-24";
+export const LEGAL_DATE_LABEL = "24 de dezembro de 2026";

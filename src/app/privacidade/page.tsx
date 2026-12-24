@@ -20,6 +20,7 @@ export default function Page() {
         <><strong>Uso da plataforma:</strong> imóveis, fotos, textos e informações que você cadastra. Base legal: execução de contrato.</>,
         <><strong>Cobrança:</strong> plano, histórico e status de pagamento. Não armazenamos dados completos de cartão, que ficam com o provedor de pagamento. Base legal: execução de contrato e obrigação legal/fiscal.</>,
         <><strong>Segurança e registros de acesso:</strong> endereço IP, data e hora, navegador, para proteger contas e cumprir o Marco Civil da Internet (Lei nº 12.965/2014). Base legal: obrigação legal e legítimo interesse.</>,
+        <><strong>Avisos no celular:</strong> somente se você ligar. Guardamos o endereço de aviso e o tipo do aparelho para enviar as notificações, e apagamos quando você desliga ou sai da conta. Base legal: consentimento.</>,
         <><strong>Estatísticas de uso do site:</strong> somente se você aceitar os cookies de estatística. Base legal: consentimento.</>,
         <><strong>Contato com suporte e pedidos de titular:</strong> nome, e-mail e a mensagem enviada. Base legal: legítimo interesse e cumprimento de obrigação legal.</>,
         <><strong>Comunicações de novidades e ofertas:</strong> somente se você marcar a opção. Base legal: consentimento, que pode ser retirado a qualquer momento.</>,
@@ -27,7 +28,7 @@ export default function Page() {
       <p>Coletamos apenas o que é necessário para cada finalidade. Não vendemos dados pessoais.</p>
 
       <H2>3. Com quem compartilhamos</H2>
-      <p>Usamos fornecedores que tratam dados em nosso nome, como hospedagem e banco de dados (Supabase e Vercel), envio de e-mails e processamento de pagamentos. Eles só podem usar os dados para prestar o serviço contratado. Também podemos compartilhar dados quando exigido por lei ou ordem de autoridade competente.</p>
+      <p>Usamos fornecedores que tratam dados em nosso nome, como hospedagem e banco de dados (Supabase e Vercel), envio de e-mails, envio de avisos ao celular (serviços da Google, Apple, Mozilla ou Microsoft, conforme o seu navegador; o conteúdo vai criptografado) e processamento de pagamentos. Eles só podem usar os dados para prestar o serviço contratado. Também podemos compartilhar dados quando exigido por lei ou ordem de autoridade competente.</p>
       <p>Alguns fornecedores armazenam dados fora do Brasil. Nesses casos, adotamos as salvaguardas previstas na LGPD para transferência internacional.</p>
 
       <H2>4. Por quanto tempo guardamos</H2>
