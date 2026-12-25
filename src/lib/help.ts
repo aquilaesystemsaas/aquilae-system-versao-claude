@@ -77,6 +77,20 @@ export const helpTopics: HelpTopic[] = [
     tips: ["O histórico da negociação fica no contato.", "Os números do Início são calculados a partir do que você registra aqui."],
   },
   {
+    slug: "alugueis",
+    title: "Aluguéis",
+    path: "/app/alugueis",
+    summary: "Controle quem paga, quanto e quando vence.",
+    steps: [
+      "Toque em “Novo aluguel” e informe o imóvel, o inquilino, o valor e o próximo vencimento.",
+      "Quando receber, toque em “Marcar como pago”. A Aquilae passa sozinha para o mês seguinte.",
+      "Se vencer, toque em “Enviar lembrete”: o WhatsApp abre com a mensagem pronta para você revisar e enviar.",
+      "Se marcar errado, abra o aluguel e toque em “Desfazer” no mês certo.",
+      "Quando o inquilino sair, abra “Editar contrato” e toque em “Encerrar contrato”.",
+    ],
+    tips: ["Você recebe um aviso 3 dias antes, um dia depois do vencimento e uma vez por semana enquanto estiver em aberto.", "A Aquilae não gera boleto, não calcula multa e não faz repasse ao proprietário."],
+  },
+  {
     slug: "agenda",
     title: "Agenda",
     path: "/app/agenda",

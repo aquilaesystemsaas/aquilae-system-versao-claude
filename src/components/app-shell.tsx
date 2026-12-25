@@ -8,7 +8,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { Avatar } from "./avatar";
 import { HelpFab } from "./help-fab";
 import { CommitLogin } from "./commit-login";
-import { HomeIcon, BuildingIcon, FunnelIcon, ValuationIcon, GlobeIcon, UsersIcon, DealIcon, CalendarIcon, ChartIcon, CardIcon, HelpIcon, SettingsIcon } from "./icons";
+import { HomeIcon, BuildingIcon, FunnelIcon, ValuationIcon, GlobeIcon, UsersIcon, DealIcon, CalendarIcon, ChartIcon, CardIcon, HelpIcon, KeyIcon, SettingsIcon } from "./icons";
 import { SignOutButton } from "./sign-out-button";
 import { Bell } from "./notifications/bell";
 import { UnreadProvider } from "./notifications/unread";
@@ -22,6 +22,7 @@ const nav = [
   { href: "/app/site", Icon: GlobeIcon, label: "Meu site", ready: true },
   { href: "/app/contatos", Icon: UsersIcon, label: "Contatos", ready: true },
   { href: "/app/negociacoes", Icon: DealIcon, label: "Negociações", ready: true },
+  { href: "/app/alugueis", Icon: KeyIcon, label: "Aluguéis", ready: true },
   { href: "/app/agenda", Icon: CalendarIcon, label: "Agenda", ready: true },
   { href: "/app/relatorios", Icon: ChartIcon, label: "Relatórios", ready: true },
   { href: "/app/assinatura", Icon: CardIcon, label: "Assinatura", ready: false },

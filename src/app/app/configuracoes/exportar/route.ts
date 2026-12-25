@@ -3,7 +3,7 @@ import { getWorkspace } from "@/lib/workspace";
 
 export const dynamic = "force-dynamic";
 
-const TABLES = ["properties", "property_features", "contacts", "leads", "deals", "commissions", "activities", "tasks", "appointments", "property_interests", "sites"] as const;
+const TABLES = ["properties", "property_features", "contacts", "leads", "deals", "commissions", "rentals", "rental_payments", "activities", "tasks", "appointments", "property_interests", "sites"] as const;
 
 /** Cópia dos dados da conta em JSON (portabilidade, LGPD). Só lê o que o próprio usuário já enxerga (RLS). */
 export async function GET() {

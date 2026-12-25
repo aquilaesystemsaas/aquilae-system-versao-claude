@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { dayKey, fmtDay, fmtTime } from "@/lib/crm";
 import { eventTones, isEvent, notificationEvents, type NotificationRow } from "@/lib/notifications";
-import { BellIcon, CalendarIcon, ChevronRightIcon, FunnelIcon, ValuationIcon } from "@/components/icons";
+import { BellIcon, CalendarIcon, ChevronRightIcon, FunnelIcon, KeyIcon, ValuationIcon } from "@/components/icons";
 import { Tag } from "@/components/tag";
 import { PushCard } from "@/components/notifications/push-card";
 import { MarkAllButton } from "@/components/notifications/mark-all";
@@ -12,7 +12,7 @@ import { MarkAllButton } from "@/components/notifications/mark-all";
 export const metadata: Metadata = { title: "Notificações" };
 export const dynamic = "force-dynamic";
 
-const icons: Record<string, typeof BellIcon> = { new_lead: FunnelIcon, new_submission: ValuationIcon, agenda: CalendarIcon, tasks: CalendarIcon };
+const icons: Record<string, typeof BellIcon> = { new_lead: FunnelIcon, new_submission: ValuationIcon, agenda: CalendarIcon, tasks: CalendarIcon, rentals: KeyIcon };
 
 export default async function NotificationsPage() {
   const ws = await getWorkspace();

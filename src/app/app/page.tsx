@@ -6,6 +6,7 @@ import { formatBRLTile } from "@/lib/utils";
 import { whatsappDigits } from "@/lib/site-shared";
 import { getSiteUrl } from "@/lib/site-url";
 import { appointmentTypes, appointmentTypeTones, dayKey, fmtDateTime, fmtDay, fmtTime, type AppointmentType } from "@/lib/crm";
+import { rentalLabel, rentalState, rentalTones, type RentalRow } from "@/lib/rentals";
 import { BrandBackdrop } from "@/components/brand-backdrop";
 import { LeadsChart, type WeekCount } from "@/components/leads-chart";
 import { CountUp } from "@/components/count-up";
@@ -44,13 +45,14 @@ export default async function DashboardPage() {
   const today = dayKey(now);
   const tomorrow = dayKey(new Date(now.getTime() + 86400000));
   const endToday = new Date(`${today}T23:59:59-03:00`).toISOString();
-  const [{ data, error }, { data: report }, { data: site }, { data: recent }, { data: dueTasks }, { data: nextApps }] = await Promise.all([
+  const [{ data, error }, { data: report }, { data: site }, { data: recent }, { data: dueTasks }, { data: nextApps }, { data: rents }] = await Promise.all([
     supabase.rpc("dashboard_summary", { p_org: org }),
     supabase.rpc("report_summary", { p_org: org, p_days: 30 }),
     supabase.from("sites").select("slug, is_published, creci, broker_name").eq("organization_id", org).maybeSingle(),
     supabase.from("leads").select("id, name, phone, whatsapp, status, created_at, message, stage:deal_stages(name, color)").eq("organization_id", org).neq("status", "spam").order("created_at", { ascending: false }).limit(5),
     supabase.from("tasks").select("id, title, due_at").eq("organization_id", org).eq("status", "pending").lte("due_at", endToday).order("due_at").limit(5),
     supabase.from("appointments").select("id, title, type, starts_at").eq("organization_id", org).eq("status", "scheduled").gte("starts_at", now.toISOString()).order("starts_at").limit(4),
+    supabase.from("rentals_view").select("id, property_label, tenant_name, status, next_due, days_to_due, overdue_count").eq("organization_id", org).eq("status", "active").lte("days_to_due", 3).order("next_due").limit(4),
   ]);
   const s = data as Summary | null;
   const weeks = ((report as { leads_by_week?: WeekCount[] } | null)?.leads_by_week ?? []) as WeekCount[];
@@ -58,12 +60,15 @@ export default async function DashboardPage() {
   const chartTotal = weeks.filter((w) => w.week > chartFrom).reduce((n, w) => n + w.count, 0);
   const siteUrl = site ? `${getSiteUrl()}/s/${site.slug}` : null;
   const overdue = (dueTasks ?? []).filter((t) => t.due_at && new Date(t.due_at as string).getTime() < now.getTime()).length;
+  const rentRows = (rents ?? []) as Pick<RentalRow, "id" | "property_label" | "tenant_name" | "status" | "next_due" | "days_to_due">[];
+  const lateRents = rentRows.filter((r) => rentalState(r) === "late").length;
   const visitsToday = (nextApps ?? []).filter((a) => dayKey(a.starts_at as string) === today).length;
   const when = (v: string) => { const k = dayKey(v); return k === today ? `Hoje, ${fmtTime(v)}` : k === tomorrow ? `Amanhã, ${fmtTime(v)}` : fmtDateTime(v); };
 
   const notes = s ? [
     s.leads_new > 0 ? plural(s.leads_new, "lead novo", "leads novos") : null,
     visitsToday > 0 ? plural(visitsToday, "compromisso hoje", "compromissos hoje") : null,
+    lateRents > 0 ? plural(lateRents, "aluguel vencido", "aluguéis vencidos") : null,
     overdue > 0 ? plural(overdue, "tarefa atrasada", "tarefas atrasadas") : null,
   ].filter(Boolean) as string[] : [];
   const noteText = notes.length ? `Você tem ${notes.length > 1 ? `${notes.slice(0, -1).join(", ")} e ${notes[notes.length - 1]}` : notes[0]}.` : "Tudo em dia por aqui.";
@@ -75,7 +80,7 @@ export default async function DashboardPage() {
     { href: "/app/imoveis", Icon: BuildingIcon, value: s.properties_published, label: s.properties_published === 1 ? "Imóvel publicado" : "Imóveis publicados", hint: plural(s.properties_total, "cadastrado", "cadastrados") },
   ] : [];
   const empty = s && s.properties_total === 0 && s.leads_last_30_days === 0;
-  const todo = (dueTasks ?? []).length > 0 || (nextApps ?? []).length > 0;
+  const todo = (dueTasks ?? []).length > 0 || (nextApps ?? []).length > 0 || rentRows.length > 0;
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 md:space-y-6">
@@ -164,6 +169,14 @@ export default async function DashboardPage() {
                   </li>
                 );
               })}
+              {rentRows.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/app/alugueis/${r.id}`} className="block py-3">
+                    <span className="block font-semibold leading-snug">Aluguel · {r.property_label}</span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted"><Tag tone={rentalTones[rentalState(r)]}>{rentalLabel(r)}</Tag>{r.tenant_name}</span>
+                  </Link>
+                </li>
+              ))}
               {(nextApps ?? []).map((a) => (
                 <li key={a.id}>
                   <Link href="/app/agenda" className="block py-3">
