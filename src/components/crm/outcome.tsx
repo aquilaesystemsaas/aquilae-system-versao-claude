@@ -18,8 +18,8 @@ const ask: Record<string, (p: string | null) => string> = {
 };
 const answers: Record<string, [string, string]> = { call: ["Falei", "Não atendeu"], visit: ["Aconteceu", "Não veio"], meeting: ["Aconteceu", "Não veio"], signing: ["Assinou", "Não rolou"], other: ["Aconteceu", "Não rolou"] };
 
-/** "Como foi?": responde com um toque. Depois, se quiser, anota o que ficou combinado. */
-export function Outcome({ a, onDone, plain = false }: { a: Past; onDone?: () => void; plain?: boolean }) {
+/** "Como foi?": responde com um toque. Depois, se quiser, anota o que ficou combinado (onNote avisa que a anotação abriu). */
+export function Outcome({ a, onNote, onDone, plain = false }: { a: Past; onNote?: () => void; onDone?: () => void; plain?: boolean }) {
   const [step, setStep] = useState<"ask" | "note" | "gone">("ask");
   const [again, setAgain] = useState(false);
   const [note, setNote] = useState("");
@@ -29,12 +29,14 @@ export function Outcome({ a, onDone, plain = false }: { a: Past; onDone?: () => 
 
   const mark = (status: AppointmentStatus, text: string) => {
     const linked = Boolean(a.leadId || a.contactId);
-    setStep(status === "done" && linked ? "note" : "gone");
+    const note = status === "done" && linked;
+    setStep(note ? "note" : "gone");
+    if (note) onNote?.();
     start(async () => {
       const r = await act(setAppointmentStatus(a.id, status));
       if (!r.ok) { setStep("ask"); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
       toast(text, { action: "Desfazer", onAction: async () => { setStep("ask"); const u = await act(setAppointmentStatus(a.id, "scheduled")); if (!u.ok) toast(u.error ?? "Não deu certo. Tente de novo.", { bad: true }); } });
-      if (!(status === "done" && linked)) onDone?.();
+      if (!note) onDone?.();
     });
   };
   const save = () => start(async () => {

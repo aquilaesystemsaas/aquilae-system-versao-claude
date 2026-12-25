@@ -52,7 +52,7 @@ function useActions(apps: App[], tasks: Task[]) {
     if (!r.ok) { setTicked((x) => ({ ...x, [t.id]: !v })); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
     if (v) toast("Tarefa concluída", { action: "Desfazer", onAction: () => void toggle(t, false) });
   };
-  return { open, setOpen, task, setTask, moved, gone, hide, ticked, list, status, removeApp, removeTask, toggle };
+  return { open, setOpen, task, setTask, moved, gone, ticked, list, status, removeApp, removeTask, toggle };
 }
 type Actions = ReturnType<typeof useActions>;
 
@@ -114,9 +114,23 @@ export function PersonAgenda({ apps, tasks, now: iso, seed }: { apps: App[]; tas
   );
 }
 
+/** Uma pergunta por vez. A que está sendo respondida fica na tela até a pessoa terminar de anotar, mesmo que a lista já tenha mudado. */
+function Asks({ items, today, className }: { items: App[]; today: string; className: string }) {
+  const [held, setHeld] = useState<App | null>(null);
+  const a = held ?? items[0];
+  if (!a) return null;
+  const rest = items.filter((i) => i.id !== a.id).length;
+  return (
+    <div className={className}>
+      <Outcome key={a.id} a={toPast(a, today)} onNote={() => setHeld(a)} onDone={() => setHeld(null)} />
+      {rest > 0 && <p className="hint px-1 pt-2">Mais {rest} {rest === 1 ? "compromisso" : "compromissos"} sem resposta.</p>}
+    </div>
+  );
+}
+
 export function AgendaView({ apps, pending, tasks, now: first }: { apps: App[]; pending: App[]; tasks: Task[]; now: string }) {
   const x = useActions(apps, tasks);
-  const { list, moved, gone, hide, ticked, toggle, removeTask, setOpen } = x;
+  const { list, moved, gone, ticked, toggle, removeTask, setOpen } = x;
   const [now, setNow] = useState(() => new Date(first).getTime());
   useEffect(() => { const t = window.setInterval(() => document.visibilityState === "visible" && setNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
   const today = dayKey(new Date(now));
@@ -142,14 +156,14 @@ export function AgendaView({ apps, pending, tasks, now: first }: { apps: App[]; 
         <Weeks day={day} today={today} onDay={setDay} has={(k) => (byDay.get(k) ?? []).some((a) => a.status !== "canceled")} />
         <div className="border-t border-hair pt-4">
           {isToday && <h2 className="sr-only">Hoje</h2>}
-          {isToday && asks.length > 0 && <div className="mb-3.5 lg:hidden"><Outcome key={asks[0].id} a={toPast(asks[0], today)} onDone={() => hide(asks[0].id)} />{asks.length > 1 && <p className="hint px-1 pt-2">Mais {asks.length - 1} {asks.length === 2 ? "compromisso" : "compromissos"} sem resposta.</p>}</div>}
+          {isToday && <Asks items={asks} today={today} className="mb-3.5 lg:hidden" />}
           {!isToday && <h2 className="pb-1 text-[1.25rem] font-semibold leading-7 tracking-[-0.022em]">{longDay(day, today)}</h2>}
           <Day items={byDay.get(day) ?? []} now={now} today={isToday} onOpen={setOpen} empty={<div className="flex items-center justify-between gap-4 py-3"><p className="text-tx2">{isToday ? "Hoje está livre." : "Nada marcado nesse dia."}</p><button type="button" className="mini" onClick={() => openCreate({ kind: "visit", day })}><PlusIcon size={17} />Marcar</button></div>} />
         </div>
       </div>
 
       <div className="lg:pt-[4.625rem]">
-        {asks.length > 0 && <div className="hidden lg:block"><Outcome key={asks[0].id} a={toPast(asks[0], today)} onDone={() => hide(asks[0].id)} />{asks.length > 1 && <p className="hint px-1 pt-2">Mais {asks.length - 1} sem resposta.</p>}</div>}
+        <Asks items={asks} today={today} className="hidden lg:block" />
         <section aria-labelledby="tarefas">
           <div className="sh"><h2 id="tarefas">Tarefas</h2><button type="button" onClick={() => openCreate({ kind: "task" })}>Nova tarefa</button></div>
           {openTasks.length === 0 ? <p className="flex items-center gap-2.5 py-1 text-tx2"><CheckIcon size={18} strokeWidth={2.2} className="text-good" />Nenhuma tarefa aberta.</p> : (
