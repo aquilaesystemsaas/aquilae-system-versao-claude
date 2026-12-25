@@ -85,7 +85,7 @@ export function Funnel({ stages, cards: initial, move, base, noun, lossTitle, re
     <>
       {/* celular */}
       <div className="lg:hidden">
-        <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-5 bg-[color:var(--c-glass)] px-5 pt-1 [backdrop-filter:blur(18px)]">
+        <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-5 bg-[color:var(--c-glass)] px-5 pt-1">
           {filled.length > 1 && <div ref={bar} className="roll steps" role="group" aria-label="Etapas">
             {filled.map((s) => <button key={s.id} type="button" aria-pressed={s.id === active} onClick={() => goTo(s.id)}><b>{byStage.get(s.id)?.length ?? 0}</b>{shortStage(s.name)}</button>)}
           </div>}

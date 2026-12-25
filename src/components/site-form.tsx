@@ -17,6 +17,7 @@ import { ShareLink } from "./share-link";
 import { SitePreview } from "./site-preview";
 import { ask, toast } from "./ui/feedback";
 import { Choice } from "./ui/inputs";
+import { GrowField } from "./ui/grow";
 
 const TABS = ["Aparência", "Textos", "Fotos", "Contato", "Endereço"] as const;
 
@@ -177,7 +178,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
 
         {tab === 1 && (
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field id="tagline" label="Frase de destaque" hint="É o título grande do site. Coloque *asteriscos* em volta de uma parte para ela ficar dourada." wide><input {...bind("tagline")} maxLength={160} placeholder="Seu imóvel dos sonhos começa aqui" /></Field>
+            <Field id="tagline" label="Frase de destaque" hint="É o título grande do site. Coloque *asteriscos* em volta de uma parte para ela ficar dourada." wide><GrowField id="tagline" value={v.tagline} onText={(x) => set("tagline", x)} maxLength={160} placeholder="Seu imóvel dos sonhos começa aqui" /></Field>
             <Field id="broker_name" label="Seu nome"><input {...bind("broker_name")} autoComplete="name" /></Field>
             <Field id="creci" label="CRECI" hint="Obrigatório em anúncio de imóvel."><input {...bind("creci")} placeholder="12345-F/SP" /></Field>
             <Field id="agency_name" label="Imobiliária, se tiver" wide><input {...bind("agency_name")} /></Field>

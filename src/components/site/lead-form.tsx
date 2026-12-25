@@ -25,7 +25,7 @@ export function LeadForm({ slug, base, propertyId, propertyCode, title = "Deixe 
       <input type="hidden" name="started" value={started} />
       <div className="hidden" aria-hidden="true"><label>Não preencha<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <div><label htmlFor={`n-${id}`} className="lbl">Seu nome</label><input id={`n-${id}`} name="name" required minLength={2} maxLength={120} autoComplete="name" className="field" /></div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr))]">
         <div><label htmlFor={`w-${id}`} className="lbl">WhatsApp</label><input id={`w-${id}`} name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="(11) 91234-5678" className="field" aria-describedby={`h-${id}`} /></div>
         <div><label htmlFor={`e-${id}`} className="lbl">E-mail</label><input id={`e-${id}`} name="email" type="email" autoComplete="email" className="field" aria-describedby={`h-${id}`} /></div>
       </div>

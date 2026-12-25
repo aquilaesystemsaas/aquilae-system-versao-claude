@@ -5,6 +5,7 @@ import { convertLead, deleteLead, saveFollowup } from "@/app/app/leads/actions";
 import { act } from "@/lib/act";
 import { TrashIcon, UsersIcon } from "../icons";
 import { ask, toast } from "../ui/feedback";
+import { GrowField } from "../ui/grow";
 import { addDays, labelDay, todayKey } from "../ui/when";
 
 /** Próximo passo com data e a anotação fixa. Salva sozinho ao sair do campo. */
@@ -22,7 +23,7 @@ export function LeadNext({ id, nextAction, nextAt, notes }: { id: string; nextAc
   const free = v.nextAt && !quick.some(([k]) => k === v.nextAt);
   return (
     <div className="space-y-3">
-      <label className="block"><span className="sr-only">Próximo passo</span><input className="field" value={v.nextAction} maxLength={200} onChange={(e) => setV({ ...v, nextAction: e.target.value })} onBlur={() => save(v)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} placeholder="Ex.: enviar as fotos" enterKeyHint="done" /></label>
+      <label className="block"><span className="sr-only">Próximo passo</span><GrowField value={v.nextAction} maxLength={200} onText={(x) => setV({ ...v, nextAction: x })} onBlur={() => save(v)} placeholder="Ex.: enviar as fotos" enterKeyHint="done" /></label>
       {v.nextAction.trim() && (
         <div className="opts" role="group" aria-label="Quando">
           {quick.map(([k, l]) => <button key={l} type="button" className="opt !min-h-10 !px-3 !text-sm" aria-pressed={v.nextAt === k} onClick={() => at(v.nextAt === k ? "" : k)}>{l}</button>)}

@@ -10,6 +10,7 @@ import { CheckIcon, ChevronLeftIcon } from "./icons";
 import { PhotoManager, type Photo } from "./photo-manager";
 import { toast } from "./ui/feedback";
 import { Choice, Money, Stepper, Toggle } from "./ui/inputs";
+import { GrowField } from "./ui/grow";
 
 type Feature = { id: string; name: string; category: string | null };
 const steps = ["O básico", "Detalhes", "Endereço", "Descrição", "Fotos"];
@@ -96,7 +97,7 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
         <div className="space-y-5" key={step}>
           {step === 0 && (
             <>
-              <div><label htmlFor="title" className="lbl">Nome do anúncio</label><input {...bind("title")} maxLength={200} className="field" placeholder="Ex.: Casa com piscina" /></div>
+              <div><label htmlFor="title" className="lbl">Nome do anúncio</label><GrowField id="title" value={v.title} onText={(x) => set("title", x)} maxLength={200} placeholder="Ex.: Casa com piscina" /></div>
               <div><span className="lbl">Tipo</span><Choice label="Tipo de imóvel" value={v.property_type} onChange={(k) => set("property_type", k)} options={Object.entries(propertyTypes).map(([k, l]) => [k, l.split(" / ")[0]])} /></div>
               <div><span className="lbl">Para</span><div className="seg" role="group" aria-label="Finalidade">{[["sale", "Venda"], ["rent", "Aluguel"], ["both", "Os dois"]].map(([k, l]) => <button key={k} type="button" aria-pressed={v.purpose === k} onClick={() => set("purpose", k)}>{l}</button>)}</div></div>
               <div className="grid gap-4 sm:grid-cols-2">

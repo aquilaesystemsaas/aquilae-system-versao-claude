@@ -18,7 +18,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <header className="pt-[calc(3.5rem+env(safe-area-inset-top))] lg:hidden">
           <Link href="/" aria-label="Voltar ao início" className="mx-auto block w-fit"><Logo height={68} /></Link>
         </header>
-        <main id="conteudo" className="mx-auto w-full stagger max-w-md py-11 lg:my-auto">{children}</main>
+        <main id="conteudo" className="mx-auto w-full stagger max-w-md py-11 veu lg:my-auto">{children}</main>
         <footer className="mt-auto pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-xs text-muted">
           <nav aria-label="Legal" className="flex flex-wrap items-center justify-center gap-x-2">
             <Link href="/termos" className={legal}>Termos de uso</Link>

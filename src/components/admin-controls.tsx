@@ -36,10 +36,10 @@ export function SubscriptionControl({ orgId, plans, planCode, status, trialEnds,
   if (!allowed) return <p className="hint">Seu perfil não pode alterar planos.</p>;
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         <div><label htmlFor="s-plan" className="lbl">Plano</label><select id="s-plan" value={plan} onChange={(e) => setPlan(e.target.value)} className="field">{plans.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}</select></div>
         <div><label htmlFor="s-st" className="lbl">Situação</label><select id="s-st" value={st} onChange={(e) => setSt(e.target.value)} className="field">{[["trialing", "Em teste"], ["active", "Ativa"], ["past_due", "Pagamento pendente"], ["canceled", "Cancelada"], ["expired", "Expirada"], ["suspended", "Suspensa"]].map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-        <div className="sm:col-span-2"><label htmlFor="s-tr" className="lbl">Fim do teste</label><input id="s-tr" type="date" value={trial} onChange={(e) => setTrial(e.target.value)} className="field" /></div>
+        <div className="sm:col-span-2 lg:col-span-1 xl:col-span-2"><label htmlFor="s-tr" className="lbl">Fim do teste</label><input id="s-tr" type="date" value={trial} onChange={(e) => setTrial(e.target.value)} className="field" /></div>
       </div>
       <button type="button" disabled={pending} className="btn btn-gold" onClick={() => run(() => setSubscription(orgId, plan, st, trial), "Assinatura atualizada")}>{pending && <span className="spin" />}Salvar assinatura</button>
     </div>
