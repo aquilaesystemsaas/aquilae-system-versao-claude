@@ -564,7 +564,7 @@ html.theme-fade body, html.theme-fade body * { transition: background-color 0.35
 
   /* ===== Etapas (leads e negociações) ===== */
   .steps { display: flex; margin: 0 -1.25rem; padding: 0 0.75rem; box-shadow: inset 0 -1px 0 var(--c-line2); scroll-padding: 0 3rem; }
-  .steps button { position: relative; flex: 1 0 auto; display: flex; height: 4rem; flex-direction: column; align-items: center; padding: 0 0.5rem; font-size: 0.8125rem; line-height: 1.125rem; color: var(--c-muted); white-space: nowrap; transition: color 0.18s ease; }
+  .steps button { position: relative; flex: 1 0 auto; display: flex; height: 4rem; flex-direction: column; align-items: center; padding: 0 0.5rem; font-size: 0.8125rem; line-height: 1.125rem; color: var(--c-t2); white-space: nowrap; transition: color 0.18s ease; }
   .steps b { font-size: 1.375rem; line-height: 1.75rem; font-weight: 500; letter-spacing: -0.02em; color: var(--c-t2); font-variant-numeric: tabular-nums; }
   .steps [aria-pressed="true"] { color: var(--c-text); font-weight: 600; } .steps [aria-pressed="true"] b { color: var(--c-text); font-weight: 600; }
   .steps button::after { content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0; height: 3px; border-radius: 3px; background: var(--c-goldline); transform: scaleX(0); transition: transform 0.24s var(--ease); }
@@ -601,6 +601,9 @@ html.theme-fade body, html.theme-fade body * { transition: background-color 0.35
   .roll { position: relative; display: flex; flex-wrap: nowrap; gap: 0.5rem; overflow-x: auto; margin-inline: -1.25rem; padding: 2px 2.25rem 2px 1.25rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
   .roll::-webkit-scrollbar { display: none; }
   .roll, .edge { --l: 0rem; --r: 2.75rem; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--l), #000 calc(100% - var(--r)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 var(--l), #000 calc(100% - var(--r)), transparent 100%); }
+  .steps.roll { gap: 0; padding: 0 0.75rem; } .steps.roll[data-more] { padding-right: 2.25rem; } .steps.roll:not([data-more]) { -webkit-mask-image: none; mask-image: none; }
+  /* faixa das etapas: transparente no topo da página, sólida quando a lista passa por trás */
+  .stick-b { transition: background-color 0.2s ease; } .shell:has(.topbar[data-solid]) .stick-b { background: var(--c-glass); }
   @supports (animation-timeline: scroll(self inline)) { .roll, .edge { animation: roll linear both; animation-timeline: scroll(self inline); } }
   .opt { position: relative; display: inline-flex; min-height: 2.75rem; flex: none; cursor: pointer; align-items: center; justify-content: center; gap: 0.5rem; border-radius: 0.875rem; padding: 0 0.9375rem; font-size: 0.9375rem; font-weight: 600; color: var(--c-t2); box-shadow: inset 0 0 0 1px var(--c-line2); transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.18s var(--ease); }
   .opt:active { transform: scale(0.97); }

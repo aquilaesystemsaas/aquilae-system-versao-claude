@@ -8,6 +8,7 @@ import { useSaved } from "@/components/ui/edit-sheet";
 import { SubmitButton } from "@/components/submit-button";
 import { contactKinds } from "@/lib/crm";
 import { ActionForm } from "@/components/ui/action-form";
+import { GrowField } from "../ui/grow";
 
 const send = safe(saveContact);
 
@@ -25,7 +26,7 @@ export function ContactForm({ v = emptyContact, submitLabel = "Salvar contato" }
       <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
         <div>
           <label htmlFor="ct-name" className="lbl">Nome</label>
-          <input id="ct-name" name="full_name" required maxLength={200} defaultValue={v.full_name} autoComplete="off" className="field" />
+          <GrowField id="ct-name" name="full_name" required maxLength={200} defaultValue={v.full_name} autoComplete="off" enterKeyHint="next" />
         </div>
         <div>
           <label htmlFor="ct-kind" className="lbl">Tipo</label>

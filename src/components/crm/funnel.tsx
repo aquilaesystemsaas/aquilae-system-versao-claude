@@ -70,6 +70,17 @@ export function Funnel({ stages, cards: initial, move, base, noun, lossTitle, re
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, [filled]);
+  // a beirada só esmaece quando há mais etapas para deslizar
+  useEffect(() => {
+    const b = bar.current;
+    if (!b) return;
+    const f = () => { b.removeAttribute("data-more"); b.toggleAttribute("data-more", b.scrollWidth > b.clientWidth + 1); };
+    f();
+    void document.fonts?.ready.then(f);
+    const o = new ResizeObserver(f);
+    o.observe(b, { box: "border-box" });
+    return () => o.disconnect();
+  }, [filled.length]);
   useEffect(() => { const b = bar.current, e = b?.querySelector<HTMLElement>('[aria-pressed="true"]'); if (b && e) b.scrollTo({ left: e.offsetLeft - b.clientWidth / 2 + e.clientWidth / 2, behavior: "smooth" }); }, [active]);
   const goTo = (id: string) => { jump.current = Date.now() + 700; setAt(id); const e = refs.current.get(id); if (e) window.scrollTo({ top: e.getBoundingClientRect().top + window.scrollY - 150, behavior: "smooth" }); };
 
@@ -85,7 +96,7 @@ export function Funnel({ stages, cards: initial, move, base, noun, lossTitle, re
     <>
       {/* celular */}
       <div className="lg:hidden">
-        <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-5 bg-[color:var(--c-glass)] px-5 pt-1">
+        <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 stick-b -mx-5 px-5 pt-1">
           {filled.length > 1 && <div ref={bar} className="roll steps" role="group" aria-label="Etapas">
             {filled.map((s) => <button key={s.id} type="button" aria-pressed={s.id === active} onClick={() => goTo(s.id)}><b>{byStage.get(s.id)?.length ?? 0}</b>{shortStage(s.name)}</button>)}
           </div>}

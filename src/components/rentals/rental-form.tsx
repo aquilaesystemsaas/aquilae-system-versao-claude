@@ -9,6 +9,7 @@ import { useSaved } from "@/components/ui/edit-sheet";
 import { Money, Toggle } from "@/components/ui/inputs";
 import { moneyFrom } from "@/lib/money";
 import { ActionForm } from "@/components/ui/action-form";
+import { GrowField } from "../ui/grow";
 
 const send = safe(saveRental);
 
@@ -56,7 +57,7 @@ export function RentalForm({ v, properties, contacts, submitLabel }: { v: Rental
         )}
         <div>
           <label htmlFor="rt-lb" className="lbl">Como você chama este imóvel</label>
-          <input id="rt-lb" name="property_label" value={label} onChange={(e) => setLabel(e.target.value)} required minLength={2} maxLength={200} placeholder="Ex.: Apto Jardins, 52" className="field" />
+          <GrowField id="rt-lb" name="property_label" value={label} onText={setLabel} required minLength={2} maxLength={200} placeholder="Ex.: Apto Jardins, 52" enterKeyHint="next" />
         </div>
         {!v.id && chosen && !chosen.rented && <><input type="hidden" name="mark_rented" value={rented ? "on" : ""} /><Toggle on={rented} onChange={setRented} title="Marcar como alugado" text="O imóvel sai do seu site." /></>}
       </fieldset>
@@ -72,7 +73,7 @@ export function RentalForm({ v, properties, contacts, submitLabel }: { v: Rental
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="rt-nm" className="lbl">Nome</label>
-            <input id="rt-nm" name="tenant_name" value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={200} className="field" autoComplete="off" />
+            <GrowField id="rt-nm" name="tenant_name" value={name} onText={setName} required minLength={2} maxLength={200} autoComplete="off" enterKeyHint="next" />
           </div>
           <div>
             <label htmlFor="rt-ph" className="lbl">WhatsApp</label>

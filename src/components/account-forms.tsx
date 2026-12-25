@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { PasswordField } from "@/components/password-field";
 import { useSaved } from "@/components/ui/edit-sheet";
 import { ActionForm } from "@/components/ui/action-form";
+import { GrowField } from "./ui/grow";
 
 const sendProfile = safe(saveProfile);
 const sendBusiness = safe(saveBusiness);
@@ -28,7 +29,7 @@ export function ProfileForm({ v }: { v: { full_name: string; phone: string; what
   return (
     <ActionForm action={action} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <F id="p-name" label="Nome completo"><input id="p-name" name="full_name" defaultValue={v.full_name} required minLength={2} maxLength={120} autoComplete="name" className="field" /></F>
+        <F id="p-name" label="Nome completo"><GrowField id="p-name" name="full_name" defaultValue={v.full_name} required minLength={2} maxLength={120} autoComplete="name" enterKeyHint="next" /></F>
         <F id="p-creci" label="CRECI"><input id="p-creci" name="creci" defaultValue={v.creci} maxLength={30} className="field" /></F>
         <F id="p-phone" label="Telefone"><input id="p-phone" name="phone" type="tel" defaultValue={v.phone} maxLength={30} autoComplete="tel" className="field" /></F>
         <F id="p-wa" label="WhatsApp"><input id="p-wa" name="whatsapp" type="tel" defaultValue={v.whatsapp} maxLength={30} className="field" /></F>
@@ -48,7 +49,7 @@ export function BusinessForm({ v, canEdit }: { v: { name: string; phone: string;
     <ActionForm action={action} className="space-y-4">
       <fieldset disabled={!canEdit} className="space-y-4 disabled:opacity-70">
         <div className="grid gap-4 sm:grid-cols-2">
-          <F id="b-name" label="Nome do negócio" hint="Aparece no painel."><input id="b-name" name="name" defaultValue={v.name} required minLength={2} maxLength={120} className="field" /></F>
+          <F id="b-name" label="Nome do negócio" hint="Aparece no painel."><GrowField id="b-name" name="name" defaultValue={v.name} required minLength={2} maxLength={120} enterKeyHint="next" /></F>
           <F id="b-email" label="E-mail do negócio"><input id="b-email" name="email" type="email" defaultValue={v.email} maxLength={254} className="field" /></F>
           <F id="b-phone" label="Telefone do negócio"><input id="b-phone" name="phone" type="tel" defaultValue={v.phone} maxLength={30} className="field" /></F>
           <F id="b-addr" label="Endereço"><input id="b-addr" name="address_text" defaultValue={v.address_text} maxLength={250} className="field" /></F>
