@@ -5,6 +5,7 @@ import { getSiteUrl } from "@/lib/site-url";
 import { brand } from "@/config/brand";
 import { CookieConsent } from "@/components/cookie-consent";
 import { ThemeColor } from "@/components/theme-color";
+import { Wake } from "@/components/ui/wake";
 
 /** Manrope é a única fonte da Aquilae (títulos e textos). Fica dentro do projeto: não depende do Google Fonts. */
 const manrope = localFont({ src: "../fonts/manrope-latin-wght-normal.woff2", weight: "200 800", variable: "--font-sans", display: "swap" });
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <CookieConsent />
         <ThemeColor />
+        <Wake />
       </body>
     </html>
   );

@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { deleteAppointment, deleteTask, setAppointmentStatus, setTaskDone } from "@/app/app/crm-actions";
+import { act } from "@/lib/act";
 import { appointmentTypes, dayKey, fmtTime, isoToLocalInput, taskPriorities, type AppointmentStatus, type AppointmentType, type TaskPriority } from "@/lib/crm";
 import { Avatar } from "../avatar";
 import { CalendarIcon, CheckIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, OpenIcon, PlusIcon, RouteIcon, TrashIcon, UserIcon, WhatsAppIcon } from "../icons";
@@ -27,7 +27,6 @@ const Tick = () => <svg width="17" height="17" viewBox="0 0 24 24" fill="none" s
 
 /** O que dá para fazer com um compromisso ou tarefa, igual em todas as telas: muda na hora e oferece Desfazer. */
 function useActions(apps: App[], tasks: Task[]) {
-  const router = useRouter();
   const [open, setOpen] = useState<App | null>(null);
   const [task, setTask] = useState<Task | null>(null);
   const [moved, setMoved] = useState<Record<string, AppointmentStatus>>({});
@@ -41,19 +40,19 @@ function useActions(apps: App[], tasks: Task[]) {
   const status = async (a: App, s: AppointmentStatus, text: string) => {
     const old = a.status;
     setOpen(null); setMoved((m) => ({ ...m, [a.id]: s }));
-    const r = await setAppointmentStatus(a.id, s);
+    const r = await act(setAppointmentStatus(a.id, s));
     if (!r.ok) { setMoved((m) => ({ ...m, [a.id]: old })); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
-    toast(text, { action: "Desfazer", onAction: () => { setMoved((m) => ({ ...m, [a.id]: old })); void setAppointmentStatus(a.id, old).then(() => router.refresh()); } });
+    toast(text, { action: "Desfazer", onAction: async () => { setMoved((m) => ({ ...m, [a.id]: old })); const u = await act(setAppointmentStatus(a.id, old)); if (!u.ok) { setMoved((m) => ({ ...m, [a.id]: s })); toast(u.error ?? "Não deu certo. Tente de novo.", { bad: true }); } } });
   };
   const removeApp = (a: App) => { setOpen(null); hide(a.id); undoable({ text: "Compromisso excluído", undo: () => back(a.id), run: () => deleteAppointment(a.id) }); };
   const removeTask = (t: Task) => { setTask(null); hide(t.id); undoable({ text: "Tarefa excluída", undo: () => back(t.id), run: () => deleteTask(t.id) }); };
   const toggle = async (t: Task, v: boolean) => {
     setTask(null); setTicked((x) => ({ ...x, [t.id]: v }));
-    const r = await setTaskDone(t.id, v);
+    const r = await act(setTaskDone(t.id, v));
     if (!r.ok) { setTicked((x) => ({ ...x, [t.id]: !v })); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
-    if (v) toast("Tarefa concluída", { action: "Desfazer", onAction: () => { setTicked((x) => ({ ...x, [t.id]: false })); void setTaskDone(t.id, false).then(() => router.refresh()); } });
+    if (v) toast("Tarefa concluída", { action: "Desfazer", onAction: () => void toggle(t, false) });
   };
-  return { router, open, setOpen, task, setTask, moved, gone, hide, ticked, list, status, removeApp, removeTask, toggle };
+  return { open, setOpen, task, setTask, moved, gone, hide, ticked, list, status, removeApp, removeTask, toggle };
 }
 type Actions = ReturnType<typeof useActions>;
 
@@ -117,7 +116,7 @@ export function PersonAgenda({ apps, tasks, now: iso, seed }: { apps: App[]; tas
 
 export function AgendaView({ apps, pending, tasks, now: first }: { apps: App[]; pending: App[]; tasks: Task[]; now: string }) {
   const x = useActions(apps, tasks);
-  const { router, list, moved, gone, hide, ticked, toggle, removeTask, setOpen } = x;
+  const { list, moved, gone, hide, ticked, toggle, removeTask, setOpen } = x;
   const [now, setNow] = useState(() => new Date(first).getTime());
   useEffect(() => { const t = window.setInterval(() => document.visibilityState === "visible" && setNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
   const today = dayKey(new Date(now));
@@ -159,7 +158,7 @@ export function AgendaView({ apps, pending, tasks, now: first }: { apps: App[]; 
           {openTasks.length > 5 && <button type="button" className="mini mt-2" onClick={() => setAll((v) => !v)}>{all ? "Mostrar menos" : `Ver todas (${openTasks.length})`}</button>}
           {doneTasks.length > 0 && (
             <details className="mt-3"><summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-tx2 [&::-webkit-details-marker]:hidden">Concluídas<ChevronDownIcon size={16} strokeWidth={2.2} /></summary>
-              <ul>{doneTasks.map((t) => { const on = ticked[t.id] ?? true; return <li key={t.id} className="flex items-center gap-3.5 py-2"><button type="button" className="tick" aria-pressed={on} aria-label={`${on ? "Reabrir" : "Concluir"}: ${t.title}`} onClick={() => void toggle(t, !on).then(() => router.refresh())}><Tick /></button><span className={`min-w-0 flex-1 ${on ? "text-muted line-through decoration-1" : ""}`}>{t.title}</span><button type="button" className="icb text-muted" aria-label={`Excluir: ${t.title}`} onClick={() => removeTask(t)}><TrashIcon size={18} /></button></li>; })}</ul>
+              <ul>{doneTasks.map((t) => { const on = ticked[t.id] ?? true; return <li key={t.id} className="flex items-center gap-3.5 py-2"><button type="button" className="tick" aria-pressed={on} aria-label={`${on ? "Reabrir" : "Concluir"}: ${t.title}`} onClick={() => void toggle(t, !on)}><Tick /></button><span className={`min-w-0 flex-1 ${on ? "text-muted line-through decoration-1" : ""}`}>{t.title}</span><button type="button" className="icb text-muted" aria-label={`Excluir: ${t.title}`} onClick={() => removeTask(t)}><TrashIcon size={18} /></button></li>; })}</ul>
             </details>
           )}
         </section>

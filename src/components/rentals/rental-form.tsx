@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { saveRental } from "@/app/app/alugueis/actions";
+import { safe } from "@/lib/act";
 import { FormFeedback } from "@/components/form-feedback";
 import { SubmitButton } from "@/components/submit-button";
 import { useSaved } from "@/components/ui/edit-sheet";
@@ -9,13 +10,15 @@ import { Money, Toggle } from "@/components/ui/inputs";
 import { moneyFrom } from "@/lib/money";
 import { ActionForm } from "@/components/ui/action-form";
 
+const send = safe(saveRental);
+
 export type RentalValues = { id?: string; property_id: string; property_label: string; contact_id: string; tenant_name: string; tenant_phone: string; amount: string; due_day: string; first_due: string; end_date: string; notes: string };
 type PropOpt = { id: string; label: string; title: string; rent: number | null; rented: boolean };
 type ContactOpt = { id: string; name: string; phone: string };
 
 /** Contrato de aluguel. Escolher o imóvel e o contato preenche o resto; quem não está cadastrado entra à mão. */
 export function RentalForm({ v, properties, contacts, submitLabel }: { v: RentalValues; properties: PropOpt[]; contacts: ContactOpt[]; submitLabel: string }) {
-  const [state, action] = useActionState(saveRental, undefined);
+  const [state, action] = useActionState(send, undefined);
   useSaved(state);
   const [prop, setProp] = useState(v.property_id);
   const [label, setLabel] = useState(v.property_label);

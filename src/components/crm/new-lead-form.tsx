@@ -2,13 +2,16 @@
 
 import { useActionState } from "react";
 import { createLead } from "@/app/app/leads/actions";
+import { safe } from "@/lib/act";
 import { FormFeedback } from "@/components/form-feedback";
 import { SubmitButton } from "@/components/submit-button";
 import { interests } from "@/lib/crm";
 import { ActionForm } from "@/components/ui/action-form";
 
+const send = safe(createLead);
+
 export function NewLeadForm({ sources }: { sources: { key: string; name: string }[] }) {
-  const [state, action] = useActionState(createLead, undefined);
+  const [state, action] = useActionState(send, undefined);
   return (
     <ActionForm action={action} className="space-y-5">
       <div>

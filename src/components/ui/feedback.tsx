@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { act } from "@/lib/act";
 import { Sheet } from "./sheet";
 
 /* ===== Aviso rápido ("Salvo", com Desfazer) ===== */
@@ -19,7 +20,7 @@ export function undoable({ text, run, undo, ms = 5000 }: { text: string; run: ()
   let off = false;
   const t = window.setTimeout(async () => {
     if (off) return;
-    const r = await run().catch(() => ({ ok: false, error: "Sem conexão. Tente de novo." }));
+    const r = await act(run());
     if (!r.ok) { undo(); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); }
   }, ms);
   toast(text, { action: "Desfazer", ms, onAction: () => { off = true; window.clearTimeout(t); undo(); } });

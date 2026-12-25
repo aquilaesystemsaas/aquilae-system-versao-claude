@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { createDeal, saveDeal } from "@/app/app/negociacoes/actions";
+import { safe } from "@/lib/act";
 import { FormFeedback } from "@/components/form-feedback";
 import { useSaved } from "@/components/ui/edit-sheet";
 import { Money } from "@/components/ui/inputs";
@@ -10,13 +11,15 @@ import { SubmitButton } from "@/components/submit-button";
 import { dealTypes } from "@/lib/crm";
 import { ActionForm } from "@/components/ui/action-form";
 
+const create = safe(createDeal), update = safe(saveDeal);
+
 export type DealPropertyOption = { id: string; label: string; sale: number | null; rent: number | null };
 export type DealValues = { id?: string; title: string; deal_type: string; contact_id: string; property_id: string; value: string; expected: string; notes: string; lead_id?: string };
 
 export function DealForm({ v, contacts, properties, stages, submitLabel }: {
   v: DealValues; contacts: { id: string; label: string }[]; properties: DealPropertyOption[]; stages?: { id: string; name: string }[]; submitLabel: string;
 }) {
-  const [state, action] = useActionState(v.id ? saveDeal : createDeal, undefined);
+  const [state, action] = useActionState(v.id ? update : create, undefined);
   useSaved(state);
   const [type, setType] = useState(v.deal_type);
   const [value, setValue] = useState(() => { if (v.value || !v.property_id) return v.value; const p = properties.find((x) => x.id === v.property_id); return moneyFrom(p ? (v.deal_type === "rent" ? p.rent : p.sale) : null); });

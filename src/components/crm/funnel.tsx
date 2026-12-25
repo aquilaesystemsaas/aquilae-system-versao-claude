@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { act } from "@/lib/act";
 import { shortStage } from "@/lib/crm";
 import { Avatar } from "../avatar";
 import { BuildingIcon, ChevronRightIcon, WhatsAppIcon } from "../icons";
@@ -30,7 +30,6 @@ export function LossSheet({ open, title, reasons, onClose, onPick }: { open: boo
  * Computador: quadro de arrastar.
  */
 export function Funnel({ stages, cards: initial, move, base, noun, lossTitle, reasons, nudge = false }: { stages: Stage[]; cards: Card[]; move: MoveFn; base: string; noun: [string, string]; lossTitle: string; reasons: string[]; nudge?: boolean }) {
-  const router = useRouter();
   const [cards, setCards] = useState(initial);
   const [over, setOver] = useState<string | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
@@ -54,9 +53,9 @@ export function Funnel({ stages, cards: initial, move, base, noun, lossTitle, re
     if (!c || !st || c.stageId === stageId) return;
     const from = c.stageId;
     setCards((l) => l.map((x) => (x.id === id ? { ...x, stageId } : x)));
-    const r = await move(id, stageId, reason);
+    const r = await act(move(id, stageId, reason));
     if (!r.ok) { setCards((l) => l.map((x) => (x.id === id ? { ...x, stageId: from } : x))); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
-    if (!quiet) toast(`${c.title} está em ${shortStage(st.name)}`, { action: "Desfazer", onAction: () => { const k = stages.find((s) => s.id === from)?.kind; if (k === "lost") return; setCards((l) => l.map((x) => (x.id === id ? { ...x, stageId: from } : x))); void move(id, from).then(() => router.refresh()); } });
+    if (!quiet) toast(`${c.title} está em ${shortStage(st.name)}`, { action: "Desfazer", onAction: () => { const k = stages.find((s) => s.id === from)?.kind; if (k === "lost") return; setCards((l) => l.map((x) => (x.id === id ? { ...x, stageId: from } : x))); void act(move(id, from)).then((u) => { if (u.ok) return; setCards((l) => l.map((x) => (x.id === id ? { ...x, stageId } : x))); toast(u.error ?? "Não deu certo. Tente de novo.", { bad: true }); }); } });
   };
   const request = (id: string, stageId: string) => { if (stages.find((s) => s.id === stageId)?.kind === "lost") { setLoss({ id, stageId }); return; } void apply(id, stageId); };
 

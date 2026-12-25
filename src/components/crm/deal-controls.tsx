@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { deleteDeal, saveCommission } from "@/app/app/negociacoes/actions";
+import { act, safe } from "@/lib/act";
 import { FormFeedback } from "@/components/form-feedback";
 import { SubmitButton } from "@/components/submit-button";
 import { commissionStatuses } from "@/lib/crm";
@@ -14,10 +15,12 @@ import { ask, toast } from "../ui/feedback";
 import { Money } from "../ui/inputs";
 import { ActionForm } from "@/components/ui/action-form";
 
+const sendCommission = safe(saveCommission);
+
 export type Commission = { percentage: string; amount: string; status: string; due: string; notes: string; receivedLabel: string | null; dueLabel: string | null; value: number | null };
 
 function CommissionForm({ dealId, dealValue, c }: { dealId: string; dealValue: number | null; c: Commission }) {
-  const [state, action] = useActionState(saveCommission, undefined);
+  const [state, action] = useActionState(sendCommission, undefined);
   useSaved(state);
   const [pct, setPct] = useState(c.percentage);
   const [amount, setAmount] = useState(c.amount);
@@ -42,19 +45,21 @@ function CommissionForm({ dealId, dealValue, c }: { dealId: string; dealValue: n
 
 /** Comissão da negociação: o valor em destaque e "Recebi" com um toque. */
 export function CommissionCard({ dealId, dealValue, c }: { dealId: string; dealValue: number | null; c: Commission }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   // "Já recebi" vale na tela na hora, mesmo antes de os dados voltarem do servidor
   const [quick, setQuick] = useState<string | null>(null);
   useEffect(() => setQuick(null), [c.status, c.amount]);
   const status = quick ?? c.status, set = c.value !== null && c.value > 0;
-  const got = () => start(async () => {
+  const got = () => {
     const fd = new FormData();
     Object.entries({ deal_id: dealId, percentage: c.percentage, amount: c.amount, status: "received", due: c.due, notes: c.notes }).forEach(([k, v]) => fd.set(k, v));
-    const r = await saveCommission(undefined, fd);
-    if (r?.error) { toast(r.error, { bad: true }); return; }
-    setQuick("received"); toast("Comissão recebida"); router.refresh();
-  });
+    setQuick("received");
+    start(async () => {
+      const r = await sendCommission(undefined, fd);
+      if (r?.error) { setQuick(null); toast(r.error, { bad: true }); return; }
+      toast("Comissão recebida");
+    });
+  };
   return (
     <section className="deep" aria-label="Comissão">
       <div className="flex items-start justify-between gap-3">
@@ -73,7 +78,7 @@ export function DeleteDealButton({ id, name }: { id: string; name: string }) {
   return (
     <button type="button" disabled={pending} className="mini mini-bad !min-h-11" onClick={async () => {
       if (!(await ask({ title: "Excluir esta negociação?", text: `“${name}” e a comissão dela são apagadas. Isso não tem volta.`, yes: "Excluir", danger: true }))) return;
-      start(async () => { const r = await deleteDeal(id); if (r.ok) { toast("Negociação excluída"); router.push("/app/negociacoes"); } else toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); });
+      start(async () => { const r = await act(deleteDeal(id)); if (r.ok) { toast("Negociação excluída"); router.push("/app/negociacoes"); } else toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); });
     }}>{pending ? <span className="spin" /> : <TrashIcon size={17} />}Excluir</button>
   );
 }

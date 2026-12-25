@@ -2,12 +2,15 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { acceptTerms } from "@/app/(auth)/actions";
+import { safe } from "@/lib/act";
 import { SubmitButton } from "./submit-button";
 import { FormFeedback } from "./form-feedback";
 import { ActionForm } from "@/components/ui/action-form";
 
+const send = safe(acceptTerms);
+
 export function AcceptTermsForm({ next }: { next: string }) {
-  const [state, action] = useActionState(acceptTerms, undefined);
+  const [state, action] = useActionState(send, undefined);
   return (
     <ActionForm action={action} className="space-y-4">
       <input type="hidden" name="next" value={next} />

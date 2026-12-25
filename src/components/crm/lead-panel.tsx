@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { convertLead, deleteLead, saveFollowup } from "@/app/app/leads/actions";
+import { act } from "@/lib/act";
 import { TrashIcon, UsersIcon } from "../icons";
 import { ask, toast } from "../ui/feedback";
 import { addDays, labelDay, todayKey } from "../ui/when";
@@ -14,7 +15,7 @@ export function LeadNext({ id, nextAction, nextAt, notes }: { id: string; nextAc
   const save = (n: typeof v) => {
     if (n.nextAction === saved.current.nextAction && n.nextAt === saved.current.nextAt && n.notes === saved.current.notes) return;
     const old = saved.current; saved.current = n;
-    start(async () => { const r = await saveFollowup(id, n); if (!r.ok) { saved.current = old; toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); } else toast("Salvo"); });
+    start(async () => { const r = await act(saveFollowup(id, n)); if (!r.ok) { saved.current = old; toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); } else toast("Salvo"); });
   };
   const at = (x: string) => { const n = { ...v, nextAt: x }; setV(n); save(n); };
   const t = todayKey(), day = v.nextAt.slice(0, 10), quick: [string, string][] = [[`${t}T18:00`, "Hoje"], [`${addDays(t, 1)}T10:00`, "Amanhã"], [`${addDays(t, 3)}T10:00`, "Em 3 dias"]];
@@ -38,10 +39,10 @@ export function LeadMore({ id, name, contactId }: { id: string; name: string; co
   const [pending, start] = useTransition();
   return (
     <div className="flex flex-wrap gap-2">
-      {!contactId && <button type="button" disabled={pending} className="mini !min-h-11" onClick={() => start(async () => { const r = await convertLead(id); if (r.ok && r.contactId) { toast("Contato criado"); router.push(`/app/contatos/${r.contactId}`); } else toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); })}><UsersIcon size={17} />Salvar como contato</button>}
+      {!contactId && <button type="button" disabled={pending} className="mini !min-h-11" onClick={() => start(async () => { const r = await act(convertLead(id)); if (r.ok && r.contactId) { toast("Contato criado"); router.push(`/app/contatos/${r.contactId}`); } else toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); })}><UsersIcon size={17} />Salvar como contato</button>}
       <button type="button" disabled={pending} className="mini mini-bad !min-h-11" onClick={async () => {
         if (!(await ask({ title: `Excluir ${name}?`, text: "O histórico desse lead também é apagado. Isso não tem volta.", yes: "Excluir lead", danger: true }))) return;
-        start(async () => { const r = await deleteLead(id); if (r.ok) { toast("Lead excluído"); router.push("/app/leads"); } else toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); });
+        start(async () => { const r = await act(deleteLead(id)); if (r.ok) { toast("Lead excluído"); router.push("/app/leads"); } else toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); });
       }}><TrashIcon size={17} />Excluir</button>
     </div>
   );

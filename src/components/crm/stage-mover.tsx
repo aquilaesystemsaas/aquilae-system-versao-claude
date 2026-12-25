@@ -1,8 +1,8 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { moveLead } from "@/app/app/leads/actions";
 import { moveDeal } from "@/app/app/negociacoes/actions";
+import { act } from "@/lib/act";
 import { dealLostReasons, leadLostReasons, shortStage } from "@/lib/crm";
 import { CheckIcon, XIcon } from "../icons";
 import { ask, toast } from "../ui/feedback";
@@ -12,7 +12,6 @@ type Stage = { id: string; name: string; kind: string };
 
 /** Etapa do lead ou da negociação: a linha mostra onde está; um toque passa para a próxima. */
 export function StageMover({ what, id, stages, stageId, lostReason }: { what: "lead" | "deal"; id: string; stages: Stage[]; stageId: string; lostReason: string | null }) {
-  const router = useRouter();
   const [cur, setCur] = useState(stageId);
   const [loss, setLoss] = useState(false);
   const deal = what === "deal", move = deal ? moveDeal : moveLead;
@@ -24,12 +23,11 @@ export function StageMover({ what, id, stages, stageId, lostReason }: { what: "l
     if (deal && to.kind === "won" && !(await ask({ title: "Fechar este negócio?", text: "O imóvel ligado a ele fica como vendido ou alugado e sai do seu site.", yes: "Fechar negócio" }))) return;
     const old = cur;
     setCur(to.id);
-    const r = await move(id, to.id, reason);
+    const r = await act(move(id, to.id, reason));
     if (!r.ok) { setCur(old); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
-    router.refresh();
     const text = to.kind === "won" ? (deal ? "Negócio fechado. Parabéns!" : "Fechou. O lead virou contato.") : `Agora em ${shortStage(to.name)}`;
     const back = stages.find((s) => s.id === old);
-    toast(text, back && back.kind !== "lost" && !(deal && to.kind === "won") ? { action: "Desfazer", onAction: () => { setCur(old); void move(id, old).then(() => router.refresh()); } } : {});
+    toast(text, back && back.kind !== "lost" && !(deal && to.kind === "won") ? { action: "Desfazer", onAction: async () => { setCur(old); const u = await act(move(id, old)); if (!u.ok) { setCur(to.id); toast(u.error ?? "Não deu certo. Tente de novo.", { bad: true }); } } } : {});
   };
 
   return (

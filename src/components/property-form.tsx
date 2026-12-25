@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { saveProperty, setPropertyStatus } from "@/app/app/imoveis/actions";
+import { act } from "@/lib/act";
 import { completeness, propertyTypes, publishBlockers, stepKeys, youtubeId, type PropertyInput } from "@/lib/properties";
 import { YouTubeEmbed } from "./consent-embed";
 import { CheckIcon, ChevronLeftIcon } from "./icons";
@@ -61,7 +62,7 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
     setErr("");
     const snap = JSON.stringify(v);
     start(async () => {
-      const r = await saveProperty(id, v);
+      const r = await act(saveProperty(id, v));
       if (!r.ok) { setErr(r.error); if (/título/i.test(r.error)) setStep(0); return; }
       saved.current = snap; setV((x) => ({ ...x }));
       if (after) { after(r.id); return; }
@@ -78,9 +79,9 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
   }
   function publish() {
     save((savedId) => start(async () => {
-      const r = await setPropertyStatus(savedId, "published");
+      const r = await act(setPropertyStatus(savedId, "published"));
       if (!r.ok) { setErr(r.error ?? "Não foi possível publicar."); return; }
-      toast("Publicado"); router.push("/app/imoveis"); router.refresh();
+      toast("Publicado"); router.push("/app/imoveis");
     }), true);
   }
   const yt = youtubeId(v.video_url);

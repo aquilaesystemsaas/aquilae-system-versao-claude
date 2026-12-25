@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { saveSite, setSitePublished, type SiteInput } from "@/app/app/site/actions";
+import { act } from "@/lib/act";
 import { HEX } from "@/lib/color";
 import { shrinkImage } from "@/lib/image";
 import { checkPhoto, PHOTO_SPECS, specHint, type PhotoSpec } from "@/lib/photo-specs";
@@ -101,14 +102,14 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
 
   function save(then?: () => void) {
     start(async () => {
-      const now = JSON.stringify(v), r = await saveSite(site.id, v);
+      const now = JSON.stringify(v), r = await act(saveSite(site.id, v));
       if (!r.ok) { toast(r.error ?? "Não foi possível salvar.", { bad: true }); return; }
       setSaved(now);
       if (then) then(); else toast("Site salvo");
     });
   }
   const publish = (next: boolean) => save(() => start(async () => {
-    const r = await setSitePublished(site.id, next);
+    const r = await act(setSitePublished(site.id, next));
     if (!r.ok) { toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true, ms: 7000 }); return; }
     setPublished(next); toast(next ? "Seu site está no ar" : "Site fora do ar");
   }));

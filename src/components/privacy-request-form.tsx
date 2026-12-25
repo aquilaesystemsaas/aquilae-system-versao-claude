@@ -2,12 +2,15 @@
 
 import { useActionState } from "react";
 import { submitPrivacyRequest } from "@/app/privacidade/solicitacao/actions";
+import { safe } from "@/lib/act";
 import { SubmitButton } from "./submit-button";
 import { FormFeedback } from "./form-feedback";
 import { ActionForm } from "@/components/ui/action-form";
 
+const send = safe(submitPrivacyRequest, "Não deu para enviar. Confira a internet e tente de novo.");
+
 export function PrivacyRequestForm() {
-  const [state, action] = useActionState(submitPrivacyRequest, undefined);
+  const [state, action] = useActionState(send, undefined);
   if (state?.message) return <div role="status" className="panel px-6 py-10 text-center"><p className="text-xl font-semibold tracking-[-0.025em] text-tx">Pedido enviado</p><p className="mx-auto mt-1 max-w-sm text-tx2">{state.message}</p></div>;
   return (
     <ActionForm action={action} className="panel space-y-4 p-5 md:p-6">

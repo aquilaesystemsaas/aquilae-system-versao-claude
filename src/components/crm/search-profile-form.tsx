@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { saveSearchProfile } from "@/app/app/contatos/actions";
+import { safe } from "@/lib/act";
 import { FormFeedback } from "@/components/form-feedback";
 import { useSaved } from "@/components/ui/edit-sheet";
 import { SubmitButton } from "@/components/submit-button";
@@ -9,10 +10,12 @@ import { propertyTypes } from "@/lib/properties";
 import type { SearchProfile } from "@/lib/matching";
 import { ActionForm } from "@/components/ui/action-form";
 
+const send = safe(saveSearchProfile);
+
 const plain = (n: number | null) => (n == null ? "" : String(n).replace(".", ","));
 
 export function SearchProfileForm({ contactId, p }: { contactId: string; p: SearchProfile }) {
-  const [state, action] = useActionState(saveSearchProfile, undefined);
+  const [state, action] = useActionState(send, undefined);
   useSaved(state);
   return (
     <ActionForm action={action} className="space-y-5">

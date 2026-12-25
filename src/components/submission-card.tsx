@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { deleteSubmission, updateSubmission } from "@/app/app/avaliacoes/actions";
+import { act } from "@/lib/act";
 import { ago } from "@/lib/crm";
 import { submissionStatuses, submissionTones, type SubmissionStatus } from "@/lib/submissions";
 import { BuildingIcon, ChevronRightIcon, TrashIcon, WhatsAppIcon } from "./icons";
@@ -20,7 +20,6 @@ export type SubmissionView = {
 
 /** Pedido de avaliação: a linha mostra o imóvel; o toque abre tudo numa folha, com situação e anotação que salvam sozinhas. */
 export function SubmissionCard({ s }: { s: SubmissionView }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<SubmissionStatus>(s.status);
   const [notes, setNotes] = useState(s.broker_notes ?? "");
@@ -34,15 +33,15 @@ export function SubmissionCard({ s }: { s: SubmissionView }) {
     const old = saved.current;
     saved.current = { status: st, notes: n };
     start(async () => {
-      const r = await updateSubmission(s.id, st, n);
-      if (r.ok) { toast(st !== old.status ? `Agora em ${submissionStatuses[st]}` : "Anotação salva"); router.refresh(); }
+      const r = await act(updateSubmission(s.id, st, n));
+      if (r.ok) toast(st !== old.status ? `Agora em ${submissionStatuses[st]}` : "Anotação salva");
       else { saved.current = old; setStatus(old.status); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); }
     });
   };
   const close = () => { save(status, notes); setOpen(false); };
   const remove = async () => {
     if (!(await ask({ title: `Excluir o pedido de ${s.name}?`, text: "As fotos enviadas também são apagadas. Isso não tem volta.", yes: "Excluir", danger: true }))) return;
-    start(async () => { const r = await deleteSubmission(s.id); if (r.ok) { setOpen(false); toast("Pedido excluído"); router.refresh(); } else toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); });
+    start(async () => { const r = await act(deleteSubmission(s.id)); if (r.ok) { setOpen(false); toast("Pedido excluído"); } else toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); });
   };
 
   return (

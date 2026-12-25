@@ -1,11 +1,16 @@
 "use client";
 import { useActionState } from "react";
 import { saveProfile, saveBusiness, changePassword } from "@/app/app/configuracoes/actions";
+import { safe } from "@/lib/act";
 import { FormFeedback } from "@/components/form-feedback";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordField } from "@/components/password-field";
 import { useSaved } from "@/components/ui/edit-sheet";
 import { ActionForm } from "@/components/ui/action-form";
+
+const sendProfile = safe(saveProfile);
+const sendBusiness = safe(saveBusiness);
+const sendPassword = safe(changePassword);
 
 function F({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -18,7 +23,7 @@ function F({ id, label, hint, children }: { id: string; label: string; hint?: st
 }
 
 export function ProfileForm({ v }: { v: { full_name: string; phone: string; whatsapp: string; creci: string; city: string; state: string } }) {
-  const [state, action] = useActionState(saveProfile, undefined);
+  const [state, action] = useActionState(sendProfile, undefined);
   useSaved(state);
   return (
     <ActionForm action={action} className="space-y-4">
@@ -37,7 +42,7 @@ export function ProfileForm({ v }: { v: { full_name: string; phone: string; what
 }
 
 export function BusinessForm({ v, canEdit }: { v: { name: string; phone: string; email: string; address_text: string; creci: string; creci_state: string }; canEdit: boolean }) {
-  const [state, action] = useActionState(saveBusiness, undefined);
+  const [state, action] = useActionState(sendBusiness, undefined);
   useSaved(state);
   return (
     <ActionForm action={action} className="space-y-4">
@@ -59,7 +64,7 @@ export function BusinessForm({ v, canEdit }: { v: { name: string; phone: string;
 }
 
 export function PasswordForm() {
-  const [state, action] = useActionState(changePassword, undefined);
+  const [state, action] = useActionState(sendPassword, undefined);
   useSaved(state);
   return (
     <ActionForm action={action} className="space-y-4">

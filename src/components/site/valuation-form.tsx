@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { submitValuation } from "@/app/s/[slug]/actions";
+import { safe } from "@/lib/act";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/image";
 import { propertyTypes } from "@/lib/properties";
@@ -13,12 +14,14 @@ import { CameraIcon, CheckIcon, ChevronDownIcon, XIcon } from "../icons";
 import { Turnstile } from "./turnstile";
 import { ActionForm } from "@/components/ui/action-form";
 
+const send = safe(submitValuation, "Não deu para enviar. Confira a internet e tente de novo.");
+
 type State = { error?: string; message?: string } | undefined;
 const MAX_PHOTOS = 8;
 
 /** "Quero vender meu imóvel": o proprietário envia dados e fotos; o pedido cai no painel do corretor. */
 export function ValuationForm({ slug, base, orgId }: { slug: string; base: string; orgId: string }) {
-  const [state, action, pending] = useActionState<State, FormData>(submitValuation, undefined);
+  const [state, action, pending] = useActionState<State, FormData>(send, undefined);
   const [started] = useState(() => Date.now());
   const [files, setFiles] = useState<{ file: File; url: string }[]>([]);
   const [paths, setPaths] = useState("");

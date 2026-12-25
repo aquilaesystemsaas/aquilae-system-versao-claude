@@ -3,13 +3,16 @@ import Link from "next/link";
 import { PasswordField } from "./password-field";
 import { useActionState } from "react";
 import { signUp } from "@/app/(auth)/actions";
+import { safe } from "@/lib/act";
 import { SubmitButton } from "./submit-button";
 import { FormFeedback } from "./form-feedback";
 import { rememberTry } from "@/lib/last-login";
 import { ActionForm } from "@/components/ui/action-form";
 
+const send = safe(signUp, "Não deu para criar a conta. Confira a internet e tente de novo.");
+
 export function SignupForm({ plan, period }: { plan: string; period: string }) {
-  const [state, action] = useActionState(signUp, undefined);
+  const [state, action] = useActionState(send, undefined);
   const done = Boolean(state?.message);
   return (
     <ActionForm action={action} onSubmit={() => rememberTry("email")} className="space-y-4">

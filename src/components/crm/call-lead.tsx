@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { moveLead } from "@/app/app/leads/actions";
+import { act } from "@/lib/act";
 import { firstName } from "@/lib/crm";
 import { WhatsAppIcon } from "../icons";
 import { toast } from "../ui/feedback";
@@ -23,16 +23,15 @@ export function CallButton({ href, name, big = false, onCall }: { href: string; 
 
 /** Depois de chamar: passar o lead para a próxima etapa com um toque. */
 export function Nudge({ id, name, stage, onEnd }: { id: string; name: string; stage: { id: string; name: string }; onEnd: () => void }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   return (
     <div className="nudge up" role="group" aria-label={`Você chamou ${firstName(name)}`}>
       <span>Você chamou {firstName(name)}. Passar para {stage.name}?</span>
       <button type="button" onClick={onEnd}>Não</button>
       <button type="button" disabled={pending} onClick={() => start(async () => {
-        const r = await moveLead(id, stage.id);
+        const r = await act(moveLead(id, stage.id));
         if (!r.ok) { toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
-        onEnd(); router.refresh(); toast(`${firstName(name)} está em ${stage.name}`);
+        onEnd(); toast(`${firstName(name)} está em ${stage.name}`);
       })}>Passar</button>
     </div>
   );

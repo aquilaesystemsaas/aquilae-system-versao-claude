@@ -2,6 +2,7 @@
 
 import { useTransition } from "react";
 import { payRent, undoPayment } from "@/app/app/alugueis/actions";
+import { act } from "@/lib/act";
 import { CheckIcon } from "../icons";
 import { toast } from "../ui/feedback";
 
@@ -10,10 +11,10 @@ export function PayButton({ id, due, monthLabel, className = "mini mini-gold" }:
   const [pending, start] = useTransition();
   return (
     <button type="button" disabled={pending} className={className} onClick={() => start(async () => {
-      const r = await payRent(id, due);
+      const r = await act(payRent(id, due));
       if (!r.ok) { toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
       const pay = r.paymentId;
-      toast(`Recebido: ${monthLabel}`, pay ? { action: "Desfazer", onAction: () => { void undoPayment(pay, id).then((u) => toast(u.ok ? "Voltou a ficar em aberto" : u.error ?? "Não deu certo.", u.ok ? {} : { bad: true })); } } : {});
+      toast(`Recebido: ${monthLabel}`, pay ? { action: "Desfazer", onAction: () => { void act(undoPayment(pay, id)).then((u) => toast(u.ok ? "Voltou a ficar em aberto" : u.error ?? "Não deu certo.", u.ok ? {} : { bad: true })); } } : {});
     })}>
       {pending ? <span className="spin" /> : <CheckIcon size={18} strokeWidth={2.2} />}Recebi<span className="sr-only"> o aluguel de {monthLabel}</span>
     </button>

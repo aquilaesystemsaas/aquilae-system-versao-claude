@@ -1,7 +1,7 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { addActivity } from "@/app/app/crm-actions";
+import { act } from "@/lib/act";
 import { activityTypes, dayKey, fmtDay, fmtTime, systemActivityLabels, type ActivityType } from "@/lib/crm";
 import { toast } from "../ui/feedback";
 
@@ -11,26 +11,27 @@ const guess = (t: string): ActivityType => (/liguei|ligou|liga[çc][aã]o|telefo
 
 /** Conversas e anotações: escreve em uma linha; o tipo é sugerido pelo texto e pode ser trocado. */
 export function Conversations({ items, leadId, contactId, dealId, name }: { items: Act[]; leadId?: string; contactId?: string; dealId?: string; name?: string }) {
-  const router = useRouter();
   const [text, setText] = useState("");
   const [kind, setKind] = useState<ActivityType | null>(null);
   const [on, setOn] = useState(false);
-  const [mine, setMine] = useState<Act[]>([]);
+  // a nota nova aparece na hora e sai de cena quando a lista do servidor chega com ela
+  const [mine, setMine] = useState<{ a: Act; seen: Act[] }[]>([]);
   const [all, setAll] = useState(false);
   const [pending, start] = useTransition();
   const box = useRef<HTMLTextAreaElement>(null);
-  useEffect(() => setMine([]), [items]);
   const type = kind ?? guess(text);
-  const save = () => start(async () => {
+  const save = () => {
     const t = text.trim();
     if (t.length < 2) { box.current?.focus(); return; }
     const tmp: Act = { id: `novo-${Date.now()}`, type, subject: t, content: null, occurred_at: new Date().toISOString() };
-    setMine((m) => [tmp, ...m]); setText(""); setKind(null); setOn(false);
-    const r = await addActivity({ leadId, contactId, dealId, type, text: t });
-    if (!r.ok) { setMine((m) => m.filter((x) => x.id !== tmp.id)); setText(t); setOn(true); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
-    toast("Anotado"); router.refresh();
-  });
-  const list = [...mine, ...items], shown = all ? list : list.slice(0, 6);
+    setMine([{ a: tmp, seen: items }]); setText(""); setKind(null); setOn(false);
+    start(async () => {
+      const r = await act(addActivity({ leadId, contactId, dealId, type, text: t }));
+      if (!r.ok) { setMine([]); setText((now) => now || t); setOn(true); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
+      toast("Anotado");
+    });
+  };
+  const list = [...mine.filter((m) => m.seen === items).map((m) => m.a), ...items], shown = all ? list : list.slice(0, 6);
   const today = dayKey(new Date()), yesterday = dayKey(new Date(Date.now() - 86400000));
   const when = (v: string) => { const k = dayKey(v); return k === today ? `hoje às ${fmtTime(v)}` : k === yesterday ? `ontem às ${fmtTime(v)}` : `${fmtDay(v).split(",")[1]?.trim()} às ${fmtTime(v)}`; };
   return (

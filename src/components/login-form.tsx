@@ -2,13 +2,16 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { signIn } from "@/app/(auth)/actions";
+import { safe } from "@/lib/act";
 import { SubmitButton } from "./submit-button";
 import { FormFeedback } from "./form-feedback";
 import { rememberTry } from "@/lib/last-login";
 import { ActionForm } from "@/components/ui/action-form";
 
+const enter = safe(signIn, "Não deu para entrar. Confira a internet e tente de novo.");
+
 export function LoginForm({ next }: { next: string }) {
-  const [state, action] = useActionState(signIn, undefined);
+  const [state, action] = useActionState(enter, undefined);
   return (
     <ActionForm action={action} onSubmit={() => rememberTry("email")} className="space-y-5">
       <input type="hidden" name="next" value={next} />

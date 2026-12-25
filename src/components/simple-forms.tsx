@@ -2,12 +2,16 @@
 import { useActionState } from "react";
 import { PasswordField } from "./password-field";
 import { requestPasswordReset, updatePassword } from "@/app/(auth)/actions";
+import { safe } from "@/lib/act";
 import { SubmitButton } from "./submit-button";
 import { FormFeedback } from "./form-feedback";
 import { ActionForm } from "@/components/ui/action-form";
 
+const sendReset = safe(requestPasswordReset, "Não deu para enviar. Confira a internet e tente de novo.");
+const sendPassword = safe(updatePassword);
+
 export function RecoverForm() {
-  const [state, action] = useActionState(requestPasswordReset, undefined);
+  const [state, action] = useActionState(sendReset, undefined);
   return (
     <ActionForm action={action} className="space-y-5">
       <div className="space-y-1.5">
@@ -21,7 +25,7 @@ export function RecoverForm() {
 }
 
 export function NewPasswordForm() {
-  const [state, action] = useActionState(updatePassword, undefined);
+  const [state, action] = useActionState(sendPassword, undefined);
   return (
     <ActionForm action={action} className="space-y-5">
       <PasswordField label="Nova senha" />

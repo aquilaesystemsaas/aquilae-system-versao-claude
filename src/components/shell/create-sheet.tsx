@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createAppointment, createTask, quickLead } from "@/app/app/crm-actions";
 import { saveProperty } from "@/app/app/imoveis/actions";
+import { act } from "@/lib/act";
 import { appointmentTypes, isoToLocalInput, taskPriorities, type AppointmentType } from "@/lib/crm";
 import { moneyFrom } from "@/lib/money";
 import { emptyProperty, imageUrl, propertyTypes } from "@/lib/properties";
@@ -114,10 +115,10 @@ export function CreateSheet({ seed, onClose }: { seed: CreateSeed | null; onClos
     if (seed.kind === "lead" || seed.kind === "property") { const t = window.setTimeout(() => first.current?.focus(), 380); return () => clearTimeout(t); }
   }, [seed]);
 
-  const finish = (text: string, href?: string) => { cache = null; onClose(); router.refresh(); toast(text, href ? { action: "Abrir", onAction: () => router.push(href) } : {}); };
+  const finish = (text: string, href?: string) => { cache = null; onClose(); toast(text, href ? { action: "Abrir", onAction: () => router.push(href) } : {}); };
 
   const saveLead = (call: boolean) => start(async () => {
-    const r = await quickLead({ name: f.name, phone: f.phone, propertyId: f.prop || null });
+    const r = await act(quickLead({ name: f.name, phone: f.phone, propertyId: f.prop || null }));
     if (!r.ok) { setErr(r.error ?? "Não deu certo. Tente de novo."); return; }
     const wa = whatsappDigits(f.phone);
     if (call && wa) { const u = `https://wa.me/${wa}`; if (!window.open(u, "_blank", "noopener")) window.location.href = u; }
@@ -126,17 +127,17 @@ export function CreateSheet({ seed, onClose }: { seed: CreateSeed | null; onClos
   const who = f.person?.name ?? f.who.trim();
   const autoTitle = who ? `${verbs[f.type]} ${who.split(" ").slice(0, 2).join(" ")}` : alone[f.type];
   const saveVisit = () => start(async () => {
-    const r = await createAppointment({ title: f.title.trim() || autoTitle, type: f.type, start: f.when, minutes: Number(f.minutes), location: f.place, notes: f.notes, contactId: f.person?.from === "contact" ? f.person.id : null, leadId: f.person?.from === "lead" ? f.person.id : null, propertyId: f.prop || null, reminderMinutes: f.reminder === "" ? null : Number(f.reminder) });
+    const r = await act(createAppointment({ title: f.title.trim() || autoTitle, type: f.type, start: f.when, minutes: Number(f.minutes), location: f.place, notes: f.notes, contactId: f.person?.from === "contact" ? f.person.id : null, leadId: f.person?.from === "lead" ? f.person.id : null, propertyId: f.prop || null, reminderMinutes: f.reminder === "" ? null : Number(f.reminder) }));
     if (!r.ok) { setErr(r.error ?? "Não deu certo. Tente de novo."); return; }
     finish(`Marcado para ${labelDay(f.when.slice(0, 10)).toLowerCase()} às ${f.when.slice(11)}`, "/app/agenda");
   });
   const saveTask = () => start(async () => {
-    const r = await createTask({ title: f.title, due: f.due || null, priority: f.prio, contactId: f.person?.from === "contact" ? f.person.id : null, leadId: f.person?.from === "lead" ? f.person.id : null, propertyId: f.prop || null });
+    const r = await act(createTask({ title: f.title, due: f.due || null, priority: f.prio, contactId: f.person?.from === "contact" ? f.person.id : null, leadId: f.person?.from === "lead" ? f.person.id : null, propertyId: f.prop || null }));
     if (!r.ok) { setErr(r.error ?? "Não deu certo. Tente de novo."); return; }
     finish("Tarefa criada");
   });
   const saveProp = () => start(async () => {
-    const r = await saveProperty(null, { ...emptyProperty, property_type: f.ptype, title: f.title, purpose: f.purpose, sale_price: f.purpose === "rent" ? "" : f.price, rent_price: f.purpose === "sale" ? "" : f.price, neighborhood: f.hood, city: f.city });
+    const r = await act(saveProperty(null, { ...emptyProperty, property_type: f.ptype, title: f.title, purpose: f.purpose, sale_price: f.purpose === "rent" ? "" : f.price, rent_price: f.purpose === "sale" ? "" : f.price, neighborhood: f.hood, city: f.city }));
     if (!r.ok) { setErr(r.error); return; }
     cache = null; onClose(); toast("Rascunho criado. Agora as fotos."); router.push(`/app/imoveis/${r.id}?etapa=fotos`);
   });

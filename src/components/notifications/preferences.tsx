@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { setNotificationPreference } from "@/app/app/notificacoes/actions";
+import { act } from "@/lib/act";
 import { notificationEvents, type NotificationEvent } from "@/lib/notifications";
 import { toast } from "../ui/feedback";
 
@@ -14,7 +15,7 @@ export function NotificationPreferences({ initial }: { initial: PrefMap }) {
   function change(ev: NotificationEvent, ch: "in_app" | "push", on: boolean) {
     const prev = v;
     setV({ ...v, [ev]: { ...v[ev], [ch]: on } });
-    start(async () => { const r = await setNotificationPreference(ev, ch, on); if (!r.ok) { setV(prev); toast("Não foi possível salvar. Tente de novo.", { bad: true }); } });
+    start(async () => { const r = await act(setNotificationPreference(ev, ch, on)); if (!r.ok) { setV(prev); toast("Não foi possível salvar. Tente de novo.", { bad: true }); } });
   }
 
   return (

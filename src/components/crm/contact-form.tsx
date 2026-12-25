@@ -2,11 +2,14 @@
 
 import { useActionState } from "react";
 import { saveContact } from "@/app/app/contatos/actions";
+import { safe } from "@/lib/act";
 import { FormFeedback } from "@/components/form-feedback";
 import { useSaved } from "@/components/ui/edit-sheet";
 import { SubmitButton } from "@/components/submit-button";
 import { contactKinds } from "@/lib/crm";
 import { ActionForm } from "@/components/ui/action-form";
+
+const send = safe(saveContact);
 
 export type ContactValues = {
   id?: string; full_name: string; kind: string; phone: string; whatsapp: string; email: string; birth_date: string; city: string; state: string; tags: string; notes: string;
@@ -14,7 +17,7 @@ export type ContactValues = {
 export const emptyContact: ContactValues = { full_name: "", kind: "client", phone: "", whatsapp: "", email: "", birth_date: "", city: "", state: "", tags: "", notes: "" };
 
 export function ContactForm({ v = emptyContact, submitLabel = "Salvar contato" }: { v?: ContactValues; submitLabel?: string }) {
-  const [state, action] = useActionState(saveContact, undefined);
+  const [state, action] = useActionState(send, undefined);
   useSaved(state);
   return (
     <ActionForm action={action} className="space-y-5">

@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { setTaskDone } from "@/app/app/crm-actions";
+import { act } from "@/lib/act";
 import { Avatar } from "../avatar";
 import { CallButton, Nudge, useCalled } from "../crm/call-lead";
 import { ChevronRightIcon, KeyIcon, ValuationIcon } from "../icons";
@@ -16,15 +16,14 @@ export type Wait =
 
 /** Quem está esperando: aluguel vencido, lead sem resposta, avaliação pedida e tarefa do dia. Tudo se resolve daqui. */
 export function Waiting({ items, next }: { items: Wait[]; next: { id: string; name: string } | null }) {
-  const router = useRouter();
   const [called, setCalled] = useCalled();
   const [done, setDone] = useState<string[]>([]);
   const tick = async (t: { id: string }) => {
     setDone((d) => [...d, t.id]);
     const back = () => { setDone((d) => d.filter((x) => x !== t.id)); };
-    const r = await setTaskDone(t.id, true);
+    const r = await act(setTaskDone(t.id, true));
     if (!r.ok) { back(); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
-    toast("Tarefa concluída", { action: "Desfazer", onAction: () => { back(); void setTaskDone(t.id, false).then(() => router.refresh()); } });
+    toast("Tarefa concluída", { action: "Desfazer", onAction: async () => { back(); const u = await act(setTaskDone(t.id, false)); if (!u.ok) { setDone((d) => [...d, t.id]); toast(u.error ?? "Não deu certo. Tente de novo.", { bad: true }); } } });
   };
   return (
     <ul className="rows">

@@ -1,19 +1,17 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { savePlan, setOrgStatus, setPrivacyStatus, setSubscription } from "@/app/admin/actions";
+import { act } from "@/lib/act";
 import { moneyFrom } from "@/lib/money";
 import { ask, toast } from "./ui/feedback";
 import { Money, Toggle } from "./ui/inputs";
 
 type R = { ok: boolean; error?: string };
 function useRun() {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const run = (fn: () => Promise<R>, okText: string) => start(async () => {
-    const r = await fn();
+    const r = await act(fn());
     toast(r.ok ? okText : r.error ?? "Não deu certo. Tente de novo.", r.ok ? {} : { bad: true });
-    if (r.ok) router.refresh();
   });
   return { pending, run };
 }
