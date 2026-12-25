@@ -61,6 +61,9 @@ export const emptyProperty: PropertyInput = {
   show_exact_address: false, description: "", video_url: "", is_featured: false, feature_ids: [], images_rights: false,
 };
 
+/** etapas do cadastro, na ordem (usadas em ?etapa=) */
+export const stepKeys = ["basico", "detalhes", "endereco", "descricao", "fotos"];
+
 /** "1.250.000,50" ou "1250000.5" → número (ou null). */
 export function parseNumber(v: string | number | null | undefined): number | null {
   if (v === null || v === undefined || v === "") return null;

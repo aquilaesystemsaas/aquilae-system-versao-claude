@@ -1,29 +1,37 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { helpTopics } from "@/lib/help";
+import { BellIcon, ChevronRightIcon, HelpIcon, SmartphoneIcon } from "@/components/icons";
+import { items, type NavKey } from "@/components/shell/nav";
 import { SupportButton } from "@/components/support-button";
+import { PageHead } from "@/components/ui/page";
+import { topicBySlug } from "@/lib/help";
 
 export const metadata: Metadata = { title: "Ajuda" };
 
+const parts: [string, string[]][] = [
+  ["Para começar", ["primeiros-passos", "celular-e-aparencia"]],
+  ["Dia a dia", ["leads", "agenda", "contatos", "notificacoes"]],
+  ["Carteira", ["imoveis", "negociacoes", "alugueis", "avaliacoes"]],
+  ["Divulgação e conta", ["meu-site", "relatorios", "configuracoes"]],
+];
+const nav: Record<string, NavKey> = { leads: "leads", agenda: "agenda", contatos: "contacts", imoveis: "properties", negociacoes: "deals", alugueis: "rentals", avaliacoes: "valuations", "meu-site": "site", relatorios: "reports", configuracoes: "settings" };
+
 export default function HelpPage() {
   return (
-    <div className="mx-auto max-w-4xl">
-      <h1 className="font-display text-3xl md:text-4xl">Ajuda</h1>
-      <p className="mt-2 max-w-2xl text-muted">Escolha o assunto para ver o passo a passo. Em qualquer tela do painel, o botão “?” abre a explicação daquela tela.</p>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-        {helpTopics.map((t) => (
-          <li key={t.slug}>
-            <Link href={`/app/ajuda/${t.slug}`} className="lift block h-full rounded-2xl border border-line bg-white p-5">
-              <h2 className="font-display text-xl">{t.title}</h2>
-              <p className="mt-1.5 text-sm text-muted">{t.summary}</p>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <section className="mt-10 rounded-2xl border border-line bg-white p-6 md:p-8" aria-labelledby="suporte">
-        <h2 id="suporte" className="font-display text-2xl">Ainda ficou com dúvida?</h2>
-        <p className="mt-2 max-w-xl text-muted">Fale com a nossa equipe. Conte o que você estava tentando fazer e em qual tela.</p>
-        <div className="mt-5"><SupportButton /></div>
+    <div className="narrow">
+      <PageHead title="Ajuda" note="Toque no assunto para ver o passo a passo." />
+      {parts.map(([title, slugs], i) => (
+        <section key={title} aria-label={title}>
+          <h2 className={`grp !pb-2.5 ${i ? "!pt-8" : "!pt-1"}`}>{title}</h2>
+          <div className="panel set">
+            {slugs.map((g) => { const t = topicBySlug(g); if (!t) return null; const Icon = nav[g] ? items[nav[g]].Icon : g === "primeiros-passos" ? HelpIcon : g === "notificacoes" ? BellIcon : SmartphoneIcon; return <Link key={g} href={`/app/ajuda/${g}`} className="set-r"><Icon size={22} /><span><strong>{t.title}</strong><small>{t.summary}</small></span><span className="v"><ChevronRightIcon size={20} /></span></Link>; })}
+          </div>
+        </section>
+      ))}
+      <section className="mt-8 rounded-[1.375rem] bg-soft p-5" aria-labelledby="suporte">
+        <h2 id="suporte" className="text-lg">Não achou?</h2>
+        <p className="mb-4 mt-1 text-tx2">Conte o que você estava tentando fazer e em qual tela.</p>
+        <SupportButton />
       </section>
     </div>
   );

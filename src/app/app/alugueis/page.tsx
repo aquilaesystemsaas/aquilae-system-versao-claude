@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import { getWorkspace } from "@/lib/workspace";
-import { formatBRL, formatBRLTile } from "@/lib/utils";
-import { brDate, monthName, monthOf, reminderLink, rentalLabel, rentalState, rentalTones, type RentalRow } from "@/lib/rentals";
-import { Tag } from "@/components/tag";
 import { Avatar } from "@/components/avatar";
-import { WhatsAppIcon } from "@/components/icons";
+import { KeyIcon, PlusIcon, WhatsAppIcon } from "@/components/icons";
 import { PayButton } from "@/components/rentals/pay-button";
+import { Empty, PageHead } from "@/components/ui/page";
+import { coverOf } from "@/lib/photos";
+import { dayMonth, monthName, monthOf, reminderLink, rentalLabel, rentalState, type RentalRow, type RentalState } from "@/lib/rentals";
+import { createClient } from "@/lib/supabase/server";
+import { formatBRLTile } from "@/lib/utils";
+import { getWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Aluguéis" };
 export const dynamic = "force-dynamic";
 
-const filters = { "": "Todos", vencidos: "Vencidos", vencendo: "Vencendo", "em-dia": "Em dia", encerrados: "Encerrados" } as const;
+const filters = { "": "Todos", vencidos: "Atrasados", vencendo: "Vencendo", "em-dia": "Em dia", encerrados: "Encerrados" } as const;
 type Filter = keyof typeof filters;
 const inFilter = (r: RentalRow, f: Filter) => {
   const s = rentalState(r);
@@ -27,83 +28,73 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
   const org = ws.organization.id;
   const { data, error } = await supabase.from("rentals_view").select("*").eq("organization_id", org).order("next_due", { ascending: true, nullsFirst: false }).limit(500);
   const rows = (data ?? []) as RentalRow[];
-  const active = rows.filter((r) => r.status === "active");
-  const late = active.filter((r) => rentalState(r) === "late");
+  const active = rows.filter((r) => r.status === "active"), late = active.filter((r) => rentalState(r) === "late");
   const today = rows[0]?.today;
-  const { data: paid } = today ? await supabase.from("rental_payments").select("amount").eq("organization_id", org).gte("paid_on", monthOf(today)).limit(1000) : { data: [] };
+  const ids = [...new Set(rows.map((r) => r.property_id).filter(Boolean))] as string[];
+  const [{ data: paid }, { data: imgs }] = await Promise.all([
+    today ? supabase.from("rental_payments").select("amount").eq("organization_id", org).gte("paid_on", monthOf(today)).limit(1000) : Promise.resolve({ data: [] as { amount: number }[] }),
+    ids.length ? supabase.from("property_images").select("property_id, storage_path, is_cover, position").in("property_id", ids).limit(3000) : Promise.resolve({ data: [] as { property_id: string }[] }),
+  ]);
+  const cover = (id: string | null) => (id ? coverOf((imgs ?? []).filter((i) => i.property_id === id)) : null);
   const received = (paid ?? []).reduce((n, p) => n + Number(p.amount), 0);
   const lateValue = late.reduce((n, r) => n + Number(r.amount) * r.overdue_count, 0);
+  const perMonth = active.reduce((n, r) => n + Number(r.amount), 0);
   const shown = rows.filter((r) => inFilter(r, f));
+  const groups: [string, RentalState[]][] = f === "" ? [["Atrasados", ["late"]], ["Vencendo", ["soon"]], ["Em dia", ["ok", "done"]]] : [["", ["late", "soon", "ok", "done", "ended"]]];
+
+  const split = f === "" && shown.some((r) => ["late", "soon"].includes(rentalState(r))) && shown.some((r) => ["ok", "done"].includes(rentalState(r)));
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl">Aluguéis</h1>
-          <p className="mt-1 text-muted">Quem paga, quanto e quando vence. A Aquilae avisa você antes e depois do vencimento.</p>
-        </div>
-        <Link href="/app/alugueis/novo" className="btn btn-gold">+ Novo aluguel</Link>
-      </div>
-
-      {error && <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">Não foi possível carregar os aluguéis. Atualize a página.</p>}
-
+    <>
+      <PageHead title="Aluguéis" actions={rows.length ? <Link href="/app/alugueis/novo" className="btn btn-sm btn-line"><PlusIcon size={18} />Novo</Link> : undefined} />
+      {error && <p role="alert" className="bad">Não foi possível carregar os aluguéis. Atualize a página.</p>}
       {!error && rows.length === 0 && (
-        <div className="mt-6 rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
-          <p className="font-display text-2xl">Nenhum aluguel ainda</p>
-          <p className="mx-auto mt-2 max-w-md text-muted">Cadastre o inquilino, o valor e o próximo vencimento. Depois é só marcar como pago todo mês.</p>
-          <Link href="/app/alugueis/novo" className="btn btn-gold mt-6">Cadastrar o primeiro</Link>
-        </div>
+        <Empty icon={<KeyIcon size={24} />} title="Nenhum aluguel ainda" text="Cadastre o inquilino, o valor e o próximo vencimento. A Aquilae avisa você antes e depois de cada vencimento."><Link href="/app/alugueis/novo" className="btn btn-gold"><PlusIcon size={19} />Cadastrar aluguel</Link></Empty>
       )}
-
       {rows.length > 0 && (
         <>
-          <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {([["Contratos ativos", String(active.length), false], ["Por mês", formatBRLTile(active.reduce((n, r) => n + Number(r.amount), 0)), false], ["Recebido neste mês", formatBRLTile(received), false], ["Vencido", formatBRLTile(lateValue), lateValue > 0]] as const).map(([l, v, bad]) => (
-              <div key={l} className="panel flex flex-col-reverse justify-end p-4 sm:p-5"><dd className={`mt-1 font-display text-xl sm:text-2xl ${bad ? "text-red-700" : ""}`}>{v}</dd><dt className="text-xs text-muted sm:text-sm">{l}</dt></div>
-            ))}
-          </dl>
-
-          <nav className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filtrar por situação">
-            {(Object.keys(filters) as Filter[]).map((k) => (
-              <Link key={k} href={k ? `/app/alugueis?situacao=${k}` : "/app/alugueis"} aria-current={f === k ? "page" : undefined}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-sm ${f === k ? "bg-gold font-semibold text-ink" : "bg-white ring-1 ring-line hover:ring-gold"}`}>
-                {filters[k]}<span className="text-xs opacity-70">{rows.filter((r) => inFilter(r, k)).length}</span>
-              </Link>
-            ))}
+          <section className="deep lg:grid lg:grid-cols-[auto_auto_1fr] lg:items-end lg:gap-12 lg:!py-5" aria-label="Resumo">
+            <div><p className="n">{formatBRLTile(received)}</p><p>recebido neste mês</p></div>
+            <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-[rgba(163,187,219,.16)] pt-3.5 lg:mt-0 lg:gap-12 lg:border-0 lg:pt-0 [&_dd]:text-lg [&_dd]:font-semibold [&_dd]:tracking-[-0.02em] [&_dt]:text-sm [&_dt]:text-[#AEBAC9] [&>div]:flex [&>div]:flex-col-reverse [&>div]:justify-end">
+              <div><dt>{late.length ? `em atraso, ${late.length === 1 ? "1 contrato" : `${late.length} contratos`}` : "nada em atraso"}</dt><dd className={`num ${late.length ? "text-[#F19A91]" : ""}`}>{formatBRLTile(lateValue)}</dd></div>
+              <div><dt>por mês em {active.length === 1 ? "1 contrato" : `${active.length} contratos`}</dt><dd className="num">{formatBRLTile(perMonth)}</dd></div>
+            </dl>
+          </section>
+          <nav className="opts opts-x mt-4" aria-label="Situação">
+            {(Object.keys(filters) as Filter[]).map((k) => { const n = rows.filter((r) => inFilter(r, k)).length; return <Link key={k} href={k ? `/app/alugueis?situacao=${k}` : "/app/alugueis"} aria-current={f === k ? "page" : undefined} className="opt !min-h-10 !text-sm">{filters[k]}{k && n > 0 ? <span className="num ml-1.5 opacity-70">{n}</span> : null}</Link>; })}
           </nav>
-
-          {shown.length === 0 && <p className="mt-5 rounded-2xl border border-dashed border-line bg-white p-8 text-center text-muted">Nenhum aluguel nesta situação.</p>}
-          <ul className="mt-5 grid gap-4 md:grid-cols-2">
-            {shown.map((r) => {
-              const st = rentalState(r);
-              const wa = reminderLink(r);
-              return (
-                <li key={r.id} className="panel flex flex-col gap-4 p-4 sm:p-5">
-                  <Link href={`/app/alugueis/${r.id}`} className="group flex items-start gap-3.5">
-                    <Avatar name={r.tenant_name} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-semibold leading-snug underline-offset-2 group-hover:underline">{r.property_label}</span>
-                      <span className="block truncate text-sm text-muted">{r.tenant_name}</span>
-                      <span className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted">
-                        <Tag tone={rentalTones[st]}>{rentalLabel(r)}</Tag>
-                        {r.next_due && <span>{st === "late" ? "venceu" : "vence"} em {brDate(r.next_due)}</span>}
-                        {r.overdue_count > 1 && <span className="font-semibold text-red-700">{r.overdue_count} meses em aberto</span>}
-                      </span>
-                    </span>
-                    <span className="shrink-0 font-display text-lg">{formatBRL(Number(r.amount))}</span>
-                  </Link>
-                  {r.next_due && (
-                    <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-3.5">
-                      <PayButton id={r.id} due={r.next_due} monthLabel={monthName(r.next_due)} className={`chip-btn ${st === "ok" ? "" : "chip-main"}`} />
-                      {wa && st !== "ok" && <a href={wa} target="_blank" rel="noopener noreferrer" className="chip-btn"><WhatsAppIcon size={15} />Lembrar<span className="sr-only"> {r.tenant_name} pelo WhatsApp (nova aba)</span></a>}
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          {shown.length === 0 && <Empty title="Nenhum aluguel aqui" text="Nenhum contrato nessa situação." />}
+          <div className={split ? "lg:grid lg:grid-cols-2 lg:gap-x-12" : ""}>
+          {groups.map(([title, states]) => {
+            const list = shown.filter((r) => states.includes(rentalState(r)));
+            if (!list.length) return null;
+            return (
+              <section key={title || "lista"} aria-label={title || filters[f]} className={split ? (title === "Em dia" ? "lg:col-start-2 lg:row-span-2 lg:row-start-1" : "lg:col-start-1") : ""}>
+                {title ? <h2 className="grp">{title}</h2> : <div className="h-3" />}
+                <ul className={`rows ${split ? "" : "lg:grid lg:grid-cols-2 lg:gap-x-12 lg:[&>li:nth-child(2)]:before:hidden"}`}>
+                  {list.map((r) => {
+                    const st = rentalState(r), wa = reminderLink(r), img = cover(r.property_id), act = (st === "late" || st === "soon") && r.next_due;
+                    return (
+                      <li key={r.id} className="row !items-start">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {img ? <img src={img} alt="" loading="lazy" className="thumb" /> : <Avatar name={r.tenant_name} size={52} />}
+                        <div className="min-w-0">
+                          <h3><Link href={`/app/alugueis/${r.id}`} className="hit">{r.property_label}</Link></h3>
+                          <p className="truncate">{r.tenant_name}</p>
+                          <p className={st === "late" ? "bad" : ""}>{rentalLabel(r)}{r.next_due && st === "ok" ? `, vence ${dayMonth(r.next_due)}` : ""}{r.overdue_count > 1 ? `, ${r.overdue_count} meses em aberto` : ""}</p>
+                        </div>
+                        <p className="num !text-base !font-semibold !text-tx">{formatBRLTile(Number(r.amount))}</p>
+                        {act && <div className="up col-span-2 col-start-2 mt-2.5 flex flex-wrap gap-2"><PayButton id={r.id} due={r.next_due!} monthLabel={monthName(r.next_due!)} />{wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="mini"><WhatsAppIcon size={17} />Lembrar<span className="sr-only"> {r.tenant_name} pelo WhatsApp (nova aba)</span></a>}</div>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            );
+          })}
+          </div>
         </>
       )}
-    </div>
+    </>
   );
 }

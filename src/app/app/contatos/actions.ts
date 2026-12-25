@@ -81,7 +81,7 @@ export async function saveSearchProfile(_: FormState, fd: FormData): Promise<For
   }).eq("id", id).eq("organization_id", ws.organization.id);
   if (error) return { error: "Não foi possível salvar." };
   revalidatePath(`/app/contatos/${id}`);
-  return { message: "Perfil salvo. Os imóveis compatíveis foram atualizados." };
+  return { message: "Salvo. Veja os imóveis que combinam." };
 }
 
 /** Marca (ou remove, com level = null) o interesse do contato em um imóvel. */

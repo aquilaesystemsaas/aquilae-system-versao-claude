@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { getWorkspace } from "@/lib/workspace";
-import { formatBRL } from "@/lib/utils";
-import { rentalOptions } from "@/lib/rental-options";
-import { brDate, monthName, reminderLink, rentalLabel, rentalState, rentalTones, type RentalRow } from "@/lib/rentals";
-import { Tag } from "@/components/tag";
-import { Avatar } from "@/components/avatar";
-import { WhatsAppIcon } from "@/components/icons";
-import { PayButton } from "@/components/rentals/pay-button";
+import { FileWin } from "@/components/crm/file-win";
+import { BuildingIcon, CheckIcon, UserIcon, WhatsAppIcon } from "@/components/icons";
 import { RentalStatusControls, UndoPayment } from "@/components/rentals/controls";
+import { PayButton } from "@/components/rentals/pay-button";
 import { RentalForm } from "@/components/rentals/rental-form";
+import { EditSheet } from "@/components/ui/edit-sheet";
+import { PageHead } from "@/components/ui/page";
+import { moneyFrom } from "@/lib/money";
+import { coverOf } from "@/lib/photos";
+import { brDate, dayMonth, monthName, reminderLink, rentalLabel, rentalState, type RentalRow } from "@/lib/rentals";
+import { rentalOptions } from "@/lib/rental-options";
+import { createClient } from "@/lib/supabase/server";
+import { formatBRLTile } from "@/lib/utils";
+import { getWorkspace } from "@/lib/workspace";
 
 export const metadata: Metadata = { title: "Aluguel" };
 export const dynamic = "force-dynamic";
@@ -26,65 +29,58 @@ export default async function RentalPage({ params }: { params: Promise<{ id: str
   const { data } = await supabase.from("rentals_view").select("*").eq("id", id).eq("organization_id", org).maybeSingle();
   if (!data) notFound();
   const r = data as RentalRow;
-  const [{ data: payments }, { properties, contacts }] = await Promise.all([
+  const [{ data: payments }, { properties, contacts }, { data: imgs }] = await Promise.all([
     supabase.from("rental_payments").select("id, month, amount, paid_on").eq("rental_id", id).eq("organization_id", org).order("month", { ascending: false }).limit(60),
     rentalOptions(supabase, org, r.property_id),
+    r.property_id ? supabase.from("property_images").select("storage_path, is_cover, position").eq("property_id", r.property_id).limit(40) : Promise.resolve({ data: [] }),
   ]);
-  const st = rentalState(r);
-  const wa = reminderLink(r);
+  const st = rentalState(r), wa = reminderLink(r), amount = formatBRLTile(Number(r.amount));
+  const line = st === "ended" ? "Contrato encerrado" : !r.next_due ? "Todos os meses estão pagos" : st === "ok" ? `Em dia. Vence ${dayMonth(r.next_due)}` : `${rentalLabel(r)}, ${monthName(r.next_due)}`;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div>
-        <Link href="/app/alugueis" className="text-sm text-muted underline">← Voltar aos aluguéis</Link>
-        <div className="mt-3 flex items-start gap-4">
-          <Avatar name={r.tenant_name} size={56} />
-          <div className="min-w-0">
-            <h1 className="break-words font-display text-2xl sm:text-3xl">{r.property_label}</h1>
-            <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted"><Tag tone={rentalTones[st]}>{rentalLabel(r)}</Tag>{r.contact_id ? <Link href={`/app/contatos/${r.contact_id}`} className="underline">{r.tenant_name}</Link> : r.tenant_name}</p>
-          </div>
+    <>
+      <PageHead back={{ href: "/app/alugueis", label: "Aluguéis" }} title={r.property_label} note={r.tenant_name}
+        actions={<EditSheet label="Editar contrato" title="Contrato" trigger="Editar" className="btn btn-sm btn-line">
+          <RentalForm v={{ id: r.id, property_id: r.property_id ?? "", property_label: r.property_label, contact_id: r.contact_id ?? "", tenant_name: r.tenant_name, tenant_phone: r.tenant_phone ?? "", amount: moneyFrom(r.amount), due_day: String(r.due_day), first_due: r.first_due, end_date: r.end_date ?? "", notes: r.notes ?? "" }} properties={properties} contacts={contacts} submitLabel="Salvar" />
+        </EditSheet>} />
+      <div className="lg:grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
+        <div>
+          <FileWin image={coverOf(imgs)} title={`${amount} por mês`} text={line}>
+            {r.next_due && <PayButton id={r.id} due={r.next_due} monthLabel={monthName(r.next_due)} className="" />}
+            {wa && <a href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} />Lembrar<span className="sr-only"> pelo WhatsApp (nova aba)</span></a>}
+            {r.contact_id && <Link href={`/app/contatos/${r.contact_id}`}><UserIcon size={18} />Inquilino</Link>}
+            {r.property_id && (!r.contact_id || !wa) && <Link href={`/app/imoveis/${r.property_id}`}><BuildingIcon size={18} />Imóvel</Link>}
+          </FileWin>
+          {r.overdue_count > 1 && <p className="bad mt-4">{r.overdue_count} meses em aberto, somando {formatBRLTile(Number(r.amount) * r.overdue_count)}. O botão “Recebi” baixa um de cada vez, do mais antigo para o mais novo.</p>}
+          {r.next_due && !wa && <p className="hint mt-3">Coloque o WhatsApp do inquilino em Editar para mandar lembretes com um toque.</p>}
+        </div>
+        <div>
+          <section aria-labelledby="al-pag"><div className="sh lg:!pt-0"><h2 id="al-pag">Pagamentos</h2></div>
+            {(payments ?? []).length === 0 ? <p className="text-tx2">Nenhum mês recebido ainda.</p> : (
+              <ul className="rows rows-0">
+                {(payments ?? []).map((p) => (
+                  <li key={p.id as string} className="row">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[color:var(--c-green-bg)] text-[color:var(--c-green-tx)]"><CheckIcon size={18} strokeWidth={2.2} /></span>
+                    <div className="min-w-0"><h3 className="first-letter:uppercase">{monthName(p.month as string)}</h3><p className="num">{formatBRLTile(Number(p.amount))}, recebido em {brDate(p.paid_on as string).slice(0, 5)}</p></div>
+                    <UndoPayment paymentId={p.id as string} rentalId={r.id} label={monthName(p.month as string)} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section aria-labelledby="al-ct"><div className="sh"><h2 id="al-ct">Contrato</h2></div>
+            <dl className="dl">
+              <dt>Inquilino</dt><dd>{r.contact_id ? <Link href={`/app/contatos/${r.contact_id}`} className="underline underline-offset-4">{r.tenant_name}</Link> : r.tenant_name}</dd>
+              {r.tenant_phone && <><dt>WhatsApp</dt><dd className="num">{r.tenant_phone}</dd></>}
+              <dt>Vence todo dia</dt><dd>{r.due_day}</dd>
+              <dt>Vai até</dt><dd>{r.end_date ? brDate(r.end_date) : "Sem data para acabar"}</dd>
+              {r.property_id && <><dt>Imóvel</dt><dd><Link href={`/app/imoveis/${r.property_id}`} className="underline underline-offset-4">Abrir cadastro</Link></dd></>}
+            </dl>
+            {r.notes && <p className="mt-4 whitespace-pre-line rounded-2xl bg-soft px-4 py-3">{r.notes}</p>}
+            <div className="mt-5"><RentalStatusControls id={r.id} status={r.status} name={r.tenant_name} /></div>
+          </section>
         </div>
       </div>
-
-      <section className="panel p-5 sm:p-7" aria-labelledby="al-prox">
-        <h2 id="al-prox" className="text-sm text-muted">{r.next_due ? `Aluguel de ${monthName(r.next_due)}` : st === "ended" ? "Contrato encerrado" : "Todos os meses do contrato estão pagos"}</h2>
-        <p className="mt-1 font-display text-4xl">{formatBRL(Number(r.amount))}</p>
-        <dl className="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
-          {r.next_due && <div><dt className="text-muted">{st === "late" ? "Venceu em" : "Vence em"}</dt><dd className={`mt-0.5 font-semibold ${st === "late" ? "text-red-700" : ""}`}>{brDate(r.next_due)}</dd></div>}
-          <div><dt className="text-muted">Dia do vencimento</dt><dd className="mt-0.5 font-semibold">{r.due_day}</dd></div>
-          <div><dt className="text-muted">Contrato até</dt><dd className="mt-0.5 font-semibold">{r.end_date ? brDate(r.end_date) : "Sem data"}</dd></div>
-        </dl>
-        {r.overdue_count > 1 && <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{r.overdue_count} meses em aberto, somando {formatBRL(Number(r.amount) * r.overdue_count)}. Marque um de cada vez, do mais antigo para o mais novo.</p>}
-        {r.next_due && (
-          <div className="mt-6 grid gap-2.5 sm:flex sm:flex-wrap sm:items-center">
-            <PayButton id={r.id} due={r.next_due} monthLabel={monthName(r.next_due)} />
-            {wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-dark"><WhatsAppIcon size={18} />Enviar lembrete<span className="sr-only"> pelo WhatsApp (nova aba)</span></a>
-              : <p className="text-sm text-muted">Coloque o WhatsApp do inquilino para enviar lembretes.</p>}
-          </div>
-        )}
-      </section>
-
-      <section className="panel p-5 sm:p-7" aria-labelledby="al-pag">
-        <h2 id="al-pag" className="font-display text-xl">Pagamentos</h2>
-        {(payments ?? []).length === 0 ? <p className="mt-3 text-sm text-muted">Nenhum pagamento marcado ainda.</p> : (
-          <ul className="mt-2 divide-y divide-line">
-            {(payments ?? []).map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-3 py-3">
-                <div className="min-w-0"><p className="font-semibold first-letter:uppercase">{monthName(p.month as string)}</p><p className="text-sm text-muted">{formatBRL(Number(p.amount))} · marcado em {brDate(p.paid_on as string)}</p></div>
-                <UndoPayment paymentId={p.id as string} rentalId={r.id} label={monthName(p.month as string)} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <details className="panel px-5 py-2 sm:px-7">
-        <summary className="add">Editar contrato</summary>
-        <div className="pb-5 pt-4">
-          <RentalForm v={{ id: r.id, property_id: r.property_id ?? "", property_label: r.property_label, contact_id: r.contact_id ?? "", tenant_name: r.tenant_name, tenant_phone: r.tenant_phone ?? "", amount: Number(r.amount).toLocaleString("pt-BR", { minimumFractionDigits: 2 }), due_day: String(r.due_day), first_due: r.first_due, end_date: r.end_date ?? "", notes: r.notes ?? "" }} properties={properties} contacts={contacts} submitLabel="Salvar contrato" />
-          <div className="mt-6 border-t border-line pt-4"><RentalStatusControls id={r.id} status={r.status} name={r.tenant_name} /></div>
-        </div>
-      </details>
-    </div>
+    </>
   );
 }

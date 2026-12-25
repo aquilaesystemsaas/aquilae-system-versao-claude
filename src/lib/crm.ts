@@ -50,6 +50,11 @@ export const fmtDay = (v: string | Date) =>
 export const fmtTime = (v: string | Date) => new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(new Date(v));
 export const fmtShortDate = (v: string | Date) => new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "short", year: "numeric", timeZone: TZ }).format(new Date(v));
 
+export function greeting(now: Date): string {
+  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: TZ }).format(now));
+  return h < 5 ? "Boa noite" : h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
+}
+
 /** "2026-12-17" no fuso de São Paulo (para agrupar por dia). */
 export const dayKey = (v: string | Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(v));
 
@@ -80,3 +85,25 @@ export type CommissionStatus = keyof typeof commissionStatuses;
 export const interestLevels = { low: "Baixo", medium: "Médio", high: "Alto" } as const;
 export type InterestLevel = keyof typeof interestLevels;
 export const dealLostReasons = ["Cliente desistiu", "Fechou com outro corretor", "Sem financiamento aprovado", "Valor não chegou a acordo", "Problema na documentação", "Outro motivo"];
+
+/** "há 5 horas", "há 2 dias", "agora há pouco". */
+export function ago(v: string | Date, now = new Date()): string {
+  const m = Math.max(0, Math.round((now.getTime() - new Date(v).getTime()) / 60000));
+  if (m < 3) return "agora há pouco";
+  if (m < 60) return `há ${m} min`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `há ${h} ${h === 1 ? "hora" : "horas"}`;
+  const d = Math.round(h / 24);
+  if (d < 31) return d === 1 ? "ontem" : `há ${d} dias`;
+  const mo = Math.round(d / 30);
+  return mo < 12 ? `há ${mo} ${mo === 1 ? "mês" : "meses"}` : "há mais de um ano";
+}
+
+/** Etapas com nome curto, para caber na tela do celular. */
+export function shortStage(name: string): string {
+  const k: Record<string, string> = { "novo lead": "Novo", "primeiro contato": "Contato", "visita agendada": "Visita", "proposta enviada": "Proposta", "em negociação": "Negociação" };
+  return k[name.trim().toLowerCase()] ?? name;
+}
+
+export const firstName = (n: string) => n.trim().split(/\s+/)[0] ?? n;
+export const shortName = (n: string) => n.trim().split(/\s+/).slice(0, 2).join(" ");

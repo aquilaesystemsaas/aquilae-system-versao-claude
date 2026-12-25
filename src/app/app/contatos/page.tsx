@@ -1,13 +1,18 @@
-import { Tag } from "@/components/tag";
-import { Avatar } from "@/components/avatar";
 import Link from "next/link";
+import { Fragment } from "react";
+import { Avatar } from "@/components/avatar";
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, UsersIcon, WhatsAppIcon } from "@/components/icons";
+import { ListSearch } from "@/components/ui/list-search";
+import { Empty, PageHead } from "@/components/ui/page";
+import { contactKinds, type ContactKind } from "@/lib/crm";
+import { whatsappDigits } from "@/lib/site-shared";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
-import { contactKinds, fmtShortDate, contactTones, type ContactKind } from "@/lib/crm";
 
 export const metadata = { title: "Contatos" };
 export const dynamic = "force-dynamic";
-const PAGE = 50;
+const PAGE = 60;
+const plural: Record<ContactKind, string> = { client: "Clientes", owner: "Proprietários", partner: "Parceiros", other: "Outros" };
 
 export default async function ContactsPage({ searchParams }: { searchParams: Promise<{ q?: string; tipo?: string; pagina?: string }> }) {
   const ws = await getWorkspace();
@@ -17,64 +22,60 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
   const page = Math.max(1, Math.min(200, parseInt(sp.pagina ?? "1", 10) || 1));
   const supabase = await createClient();
 
-  let query = supabase.from("contacts").select("id, full_name, kind, phone, whatsapp, email, city, state, tags, created_at", { count: "exact" })
+  let query = supabase.from("contacts").select("id, full_name, kind, phone, whatsapp, email, city, tags", { count: "exact" })
     .eq("organization_id", ws.organization.id).order("full_name").range((page - 1) * PAGE, page * PAGE - 1);
   if (kind) query = query.eq("kind", kind);
   if (q) {
     const s = q.replace(/[%,()*\\"']/g, " ").trim();
-    if (s) query = query.or(`full_name.ilike.%${s}%,phone.ilike.%${s}%,whatsapp.ilike.%${s}%,email.ilike.%${s}%`);
+    if (s) query = query.or(`full_name.ilike.%${s}%,phone.ilike.%${s}%,whatsapp.ilike.%${s}%,email.ilike.%${s}%,city.ilike.%${s}%`);
   }
   const { data: rows, count, error } = await query;
   const total = count ?? 0;
-  const href = (p: number) => `/app/contatos?${new URLSearchParams({ ...(q ? { q } : {}), ...(kind ? { tipo: kind } : {}), ...(p > 1 ? { pagina: String(p) } : {}) }).toString()}`;
+  const href = (o: { tipo?: string | null; pagina?: number }) => { const n = new URLSearchParams(); if (q) n.set("q", q); const t = o.tipo === undefined ? kind : o.tipo; if (t) n.set("tipo", t); if (o.pagina && o.pagina > 1) n.set("pagina", String(o.pagina)); return `/app/contatos${n.size ? `?${n}` : ""}`; };
+  const letter = (n: string) => (n.normalize("NFD").replace(/[\u0300-\u036f]/g, "")[0] ?? "").toUpperCase();
+  const blank = !q && !kind && total === 0;
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl">Contatos</h1>
-          <p className="mt-1 text-muted">Clientes, proprietários e parceiros, com todo o histórico de conversa em um lugar só.</p>
-        </div>
-        <Link href="/app/contatos/novo" className="btn btn-gold">+ Novo contato</Link>
-      </div>
-
-      <form role="search" method="get" className="mt-6 grid gap-3 sm:grid-cols-[1fr_12rem_auto]">
-        <div><label htmlFor="q" className="sr-only">Buscar por nome, telefone ou e-mail</label>
-          <input id="q" name="q" type="search" defaultValue={q} placeholder="Buscar por nome, telefone ou e-mail" className="field" /></div>
-        <div><label htmlFor="tipo" className="sr-only">Tipo de contato</label>
-          <select id="tipo" name="tipo" defaultValue={kind ?? ""} className="field"><option value="">Todos os tipos</option>{Object.entries(contactKinds).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-        <button className="btn btn-dark">Buscar</button>
-      </form>
-
-      {error && <p role="alert" className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">Não foi possível carregar os contatos.</p>}
-      {!error && total === 0 && (
-        <div className="mt-6 rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
-          <p className="font-display text-2xl">{q || kind ? "Nenhum contato encontrado" : "Nenhum contato ainda"}</p>
-          <p className="mx-auto mt-2 max-w-md text-muted">{q || kind ? "Tente outro nome ou limpe o filtro." : "Cadastre quem você atende, ou salve um lead como contato para guardar o histórico."}</p>
-        </div>
+    <>
+      <PageHead title="Contatos" note={error || blank ? undefined : `${total} ${total === 1 ? "pessoa" : "pessoas"}`} actions={blank ? undefined : <Link href="/app/contatos/novo" className="btn btn-sm btn-line"><PlusIcon size={18} />Novo</Link>} />
+      {blank && !error ? (
+        <Empty icon={<UsersIcon size={24} />} title="Nenhum contato ainda" text="Cadastre quem você atende. Um lead também vira contato com um toque na ficha dele."><Link href="/app/contatos/novo" className="btn btn-gold"><PlusIcon size={19} />Novo contato</Link></Empty>
+      ) : (
+        <>
+          <div className="lg:max-w-[30rem]"><ListSearch placeholder="Nome, telefone, e-mail ou cidade" /></div>
+          <nav aria-label="Tipo de contato" className="opts opts-x mt-3">
+            <Link href={href({ tipo: null })} className="opt !min-h-10 !text-sm" aria-current={!kind ? "page" : undefined}>Todos</Link>
+            {(Object.keys(contactKinds) as ContactKind[]).map((k) => <Link key={k} href={href({ tipo: k })} className="opt !min-h-10 !text-sm" aria-current={kind === k ? "page" : undefined}>{plural[k]}</Link>)}
+          </nav>
+        </>
       )}
-      <ul className="mt-6 space-y-2">
-        {(rows ?? []).map((c) => (
-          <li key={c.id}>
-            <Link href={`/app/contatos/${c.id}`} className="panel flex items-center gap-3.5 p-4 transition-colors hover:border-gold">
-              <Avatar name={c.full_name} />
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold">{c.full_name} <Tag tone={contactTones[c.kind as ContactKind]} className="ml-1">{contactKinds[c.kind as ContactKind] ?? c.kind}</Tag></p>
-                <p className="truncate text-sm text-muted">{[c.whatsapp ?? c.phone, c.email, [c.city, c.state].filter(Boolean).join("/")].filter(Boolean).join(" · ") || "Sem dados de contato"}</p>
-                {(c.tags as string[] | null)?.length ? <p className="mt-1 text-xs text-muted">{(c.tags as string[]).map((t) => `#${t}`).join("  ")}</p> : null}
-              </div>
-              <span className="hidden shrink-0 text-xs text-muted sm:block">desde {fmtShortDate(c.created_at as string)}</span>
-            </Link>
-          </li>
-        ))}
+      {error && <p role="alert" className="mt-5 bad">Não foi possível carregar os contatos. Atualize a página.</p>}
+      {!error && !blank && total === 0 && <div className="mt-6"><Empty title="Ninguém por aqui" text={q ? `Nada para “${q}”. Tente só o primeiro nome ou parte do telefone.` : "Nenhum contato desse tipo."} /></div>}
+      <ul className="mt-2 lg:grid lg:grid-cols-2 lg:gap-x-10">
+        {(rows ?? []).map((c, i) => {
+          const wa = whatsappDigits(c.whatsapp ?? c.phone), l = letter(c.full_name), head = !q && (i === 0 || letter(rows![i - 1].full_name) !== l);
+          const tags = (c.tags as string[] | null) ?? [];
+          return (
+            <Fragment key={c.id}>
+              {head && <li aria-hidden="true" className="grp lg:hidden">{l}</li>}
+              <li className={`relative ${head ? "" : "border-t border-hair lg:border-t-0"} lg:border-b lg:border-hair`}>
+                <div className="row">
+                  <Avatar name={c.full_name} size={52} />
+                  <div className="min-w-0"><h3 className="truncate"><Link href={`/app/contatos/${c.id}`} className="hit">{c.full_name}</Link></h3><p className="truncate">{[c.kind !== "client" ? contactKinds[c.kind as ContactKind] : null, c.whatsapp ?? c.phone ?? c.email, c.city, ...tags].filter(Boolean).join(", ") || "Sem telefone nem e-mail"}</p></div>
+                  {wa ? <a className="wa up" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" aria-label={`Chamar ${c.full_name} no WhatsApp`}><WhatsAppIcon size={20} /></a> : <ChevronRightIcon size={18} className="go" />}
+                </div>
+              </li>
+            </Fragment>
+          );
+        })}
       </ul>
       {total > PAGE && (
-        <nav aria-label="Páginas" className="mt-6 flex items-center justify-between text-sm">
-          {page > 1 ? <Link href={href(page - 1)} className="btn btn-ghost-dark !py-2">← Anterior</Link> : <span />}
-          <span className="text-muted">Página {page} de {Math.ceil(total / PAGE)} · {total} contatos</span>
-          {page * PAGE < total ? <Link href={href(page + 1)} className="btn btn-ghost-dark !py-2">Próxima →</Link> : <span />}
+        <nav aria-label="Páginas" className="mt-6 flex items-center justify-between gap-3">
+          {page > 1 ? <Link href={href({ pagina: page - 1 })} className="btn btn-sm btn-line"><ChevronLeftIcon size={17} />Anterior</Link> : <span />}
+          <span className="hint">{page} de {Math.ceil(total / PAGE)}</span>
+          {page * PAGE < total ? <Link href={href({ pagina: page + 1 })} className="btn btn-sm btn-line">Próxima<ChevronRightIcon size={17} /></Link> : <span />}
         </nav>
       )}
-    </div>
+    </>
   );
 }

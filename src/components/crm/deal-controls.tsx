@@ -1,100 +1,75 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useId, useState, useTransition } from "react";
-import { deleteDeal, moveDeal, saveCommission } from "@/app/app/negociacoes/actions";
+import { useActionState, useState, useTransition } from "react";
+import { deleteDeal, saveCommission } from "@/app/app/negociacoes/actions";
 import { FormFeedback } from "@/components/form-feedback";
 import { SubmitButton } from "@/components/submit-button";
-import { commissionStatuses, dealLostReasons } from "@/lib/crm";
-import { formatBRL } from "@/lib/utils";
+import { commissionStatuses } from "@/lib/crm";
+import { money } from "@/lib/money";
+import { formatBRLTile } from "@/lib/utils";
+import { CheckIcon, TrashIcon } from "../icons";
+import { EditSheet, useSaved } from "../ui/edit-sheet";
+import { ask, toast } from "../ui/feedback";
+import { Money } from "../ui/inputs";
 
-type Stage = { id: string; name: string; kind: string };
+export type Commission = { percentage: string; amount: string; status: string; due: string; notes: string; receivedLabel: string | null; dueLabel: string | null; value: number | null };
 
-export function DealStageControl({ dealId, stages, stageId }: { dealId: string; stages: Stage[]; stageId: string }) {
-  const uid = useId();
-  const router = useRouter();
-  const [stage, setStage] = useState(stageId);
-  const [reason, setReason] = useState(dealLostReasons[0]);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [pending, start] = useTransition();
-  const target = stages.find((s) => s.id === stage);
-  const dirty = stage !== stageId;
+function CommissionForm({ dealId, dealValue, c }: { dealId: string; dealValue: number | null; c: Commission }) {
+  const [state, action] = useActionState(saveCommission, undefined);
+  useSaved(state);
+  const [pct, setPct] = useState(c.percentage);
+  const [amount, setAmount] = useState(c.amount);
+  const [status, setStatus] = useState(c.status);
+  const n = Number(pct.replace(",", ".")), auto = dealValue && Number.isFinite(n) && pct !== "" ? Math.round(dealValue * n) / 100 : null;
   return (
-    <div className="space-y-3">
-      <div className="space-y-1.5">
-        <label htmlFor={`${uid}-st`} className="text-sm font-medium">Etapa</label>
-        <select id={`${uid}-st`} value={stage} onChange={(e) => setStage(e.target.value)} className="field">{stages.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select>
+    <form action={action} className="space-y-4">
+      <input type="hidden" name="deal_id" value={dealId} /><input type="hidden" name="status" value={status} />
+      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4">
+        <div><label htmlFor="cm-pc" className="lbl">Percentual</label><div className="relative"><input id="cm-pc" name="percentage" inputMode="decimal" value={pct} onChange={(e) => { setPct(e.target.value.replace(/[^\d.,]/g, "")); setAmount(""); }} className="field num !pr-9" placeholder="6" /><span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-tx2" aria-hidden="true">%</span></div></div>
+        <Money id="cm-am" name="amount" label="Valor da comissão" value={amount} onChange={setAmount} placeholder={auto ? money(auto.toFixed(2).replace(".", ",").replace(/,00$/, "")) : "Calculado"} />
       </div>
-      {dirty && target?.kind === "lost" && (
-        <div className="space-y-1.5">
-          <label htmlFor={`${uid}-rs`} className="text-sm font-medium">Motivo da perda</label>
-          <select id={`${uid}-rs`} value={reason} onChange={(e) => setReason(e.target.value)} className="field">{dealLostReasons.map((r) => <option key={r}>{r}</option>)}</select>
-        </div>
-      )}
-      {dirty && target?.kind === "won" && <p className="text-sm text-muted">Ao concluir, o imóvel ligado a esta negociação é marcado como vendido ou alugado e sai do seu site.</p>}
-      {dirty && (
-        <button type="button" disabled={pending} className="btn btn-gold !py-2.5"
-          onClick={() => start(async () => { const r = await moveDeal(dealId, stage, reason); if (r.ok) { setMsg({ ok: true, text: r.propertyUpdated ? "Negociação concluída e imóvel atualizado." : "Etapa atualizada." }); router.refresh(); } else setMsg({ ok: false, text: r.error ?? "Erro." }); })}>
-          Mover para “{target?.name}”
-        </button>
-      )}
-      <span role={msg?.ok === false ? "alert" : "status"} className={`block text-sm ${msg?.ok === false ? "text-red-700" : "text-muted"}`}>{msg?.text}</span>
-    </div>
+      {auto !== null && amount === "" && <p className="hint !mt-2">{pct}% de {formatBRLTile(dealValue!)} dá {formatBRLTile(auto)}.</p>}
+      <div><span className="lbl">Situação</span><div className="seg" role="group" aria-label="Situação da comissão">{Object.entries(commissionStatuses).map(([k, l]) => <button key={k} type="button" aria-pressed={status === k} onClick={() => setStatus(k)}>{l}</button>)}</div></div>
+      <div><label htmlFor="cm-du" className="lbl">Quando deve receber</label><input id="cm-du" name="due" type="date" defaultValue={c.due} className="field" /></div>
+      <div><label htmlFor="cm-no" className="lbl">Observações</label><input id="cm-no" name="notes" maxLength={2000} defaultValue={c.notes} className="field" /></div>
+      <FormFeedback state={state?.error ? state : undefined} />
+      <SubmitButton pending="Salvando">Salvar comissão</SubmitButton>
+    </form>
   );
 }
 
-export function CommissionForm({ dealId, dealValue, c }: { dealId: string; dealValue: number | null; c: { percentage: string; amount: string; status: string; due: string; notes: string; receivedLabel: string | null } }) {
-  const [state, action] = useActionState(saveCommission, undefined);
-  const [pct, setPct] = useState(c.percentage);
-  const [amount, setAmount] = useState(c.amount);
-  const pctNum = Number(pct.replace(",", "."));
-  const suggested = dealValue && Number.isFinite(pctNum) && pct !== "" ? Math.round(dealValue * pctNum) / 100 : null;
+/** Comissão da negociação: o valor em destaque e "Recebi" com um toque. */
+export function CommissionCard({ dealId, dealValue, c }: { dealId: string; dealValue: number | null; c: Commission }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const set = c.value !== null && c.value > 0;
+  const got = () => start(async () => {
+    const fd = new FormData();
+    Object.entries({ deal_id: dealId, percentage: c.percentage, amount: c.amount, status: "received", due: c.due, notes: c.notes }).forEach(([k, v]) => fd.set(k, v));
+    const r = await saveCommission(undefined, fd);
+    if (r?.error) { toast(r.error, { bad: true }); return; }
+    toast("Comissão recebida"); router.refresh();
+  });
   return (
-    <form action={action} className="space-y-4">
-      <input type="hidden" name="deal_id" value={dealId} />
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="space-y-1.5">
-          <label htmlFor="cm-pc" className="text-sm font-medium">Percentual (%)</label>
-          <input id="cm-pc" name="percentage" inputMode="decimal" value={pct} onChange={(e) => setPct(e.target.value)} className="field" placeholder="6" />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="cm-am" className="text-sm font-medium">Valor da comissão (R$)</label>
-          <input id="cm-am" name="amount" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className="field" placeholder={suggested ? String(suggested).replace(".", ",") : "Calculado pelo percentual"} />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="cm-st" className="text-sm font-medium">Situação</label>
-          <select id="cm-st" name="status" defaultValue={c.status} className="field">{Object.entries(commissionStatuses).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        </div>
+    <section className="deep" aria-label="Comissão">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">{set ? <><p className="n !text-[2rem] !leading-10">{formatBRLTile(c.value!)}</p><p>{c.status === "received" ? "de comissão recebida" : c.status === "canceled" ? "comissão cancelada" : "de comissão prevista"}{c.percentage ? `, ${c.percentage}%` : ""}</p></> : <><p className="text-lg font-semibold text-[#EDF1F7]">Comissão</p><p className="text-[#AEBAC9]">Diga o percentual e a conta sai sozinha.</p></>}
+          {set && (c.status === "received" ? c.receivedLabel : c.dueLabel) && <p className="mt-0.5 text-sm text-[#8B99AB]">{c.status === "received" ? `Em ${c.receivedLabel}` : `Para ${c.dueLabel}`}</p>}</div>
+        <EditSheet label="Editar comissão" title="Comissão" trigger={set ? "Editar" : "Definir"} className="mini shrink-0 !text-[#EDF1F7] !shadow-[inset_0_0_0_1px_rgba(200,218,242,.28)]"><CommissionForm dealId={dealId} dealValue={dealValue} c={c} /></EditSheet>
       </div>
-      {suggested !== null && amount === "" && <p className="-mt-2 text-sm text-muted">Com {pct}% sobre {formatBRL(dealValue!)}, a comissão será {formatBRL(suggested)}.</p>}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <label htmlFor="cm-du" className="text-sm font-medium">Previsão de recebimento</label>
-          <input id="cm-du" name="due" type="date" defaultValue={c.due} className="field" />
-        </div>
-        <div className="space-y-1.5">
-          <label htmlFor="cm-no" className="text-sm font-medium">Observações</label>
-          <input id="cm-no" name="notes" maxLength={2000} defaultValue={c.notes} className="field" />
-        </div>
-      </div>
-      {c.receivedLabel && <p className="text-sm text-muted">Recebida em {c.receivedLabel}.</p>}
-      <FormFeedback state={state} />
-      <SubmitButton pending="Salvando...">Salvar comissão</SubmitButton>
-    </form>
+      {set && c.status === "expected" && <button type="button" disabled={pending} className="mini mini-gold mt-4 !min-h-11" onClick={got}>{pending ? <span className="spin" /> : <CheckIcon size={18} strokeWidth={2.2} />}Já recebi</button>}
+    </section>
   );
 }
 
 export function DeleteDealButton({ id, name }: { id: string; name: string }) {
   const router = useRouter();
-  const [err, setErr] = useState("");
   const [pending, start] = useTransition();
   return (
-    <div>
-      <button type="button" disabled={pending} className="min-h-11 text-sm text-red-700 underline"
-        onClick={() => { if (confirm(`Excluir a negociação "${name}"? A comissão dela também será apagada.`)) start(async () => { const r = await deleteDeal(id); if (r.ok) router.push("/app/negociacoes"); else setErr(r.error ?? "Erro."); }); }}>
-        {pending ? "Excluindo..." : "Excluir negociação"}
-      </button>
-      {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
-    </div>
+    <button type="button" disabled={pending} className="mini mini-bad !min-h-11" onClick={async () => {
+      if (!(await ask({ title: "Excluir esta negociação?", text: `“${name}” e a comissão dela são apagadas. Isso não tem volta.`, yes: "Excluir", danger: true }))) return;
+      start(async () => { const r = await deleteDeal(id); if (r.ok) { toast("Negociação excluída"); router.push("/app/negociacoes"); } else toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); });
+    }}>{pending ? <span className="spin" /> : <TrashIcon size={17} />}Excluir</button>
   );
 }

@@ -6,7 +6,7 @@ import { company } from "@/config/company";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   const legal = "inline-flex min-h-11 items-center px-1 underline-offset-4 hover:text-accent hover:underline";
   return (
-    <div className="min-h-dvh bg-band lg:grid lg:grid-cols-[0.9fr_1.1fr]">
+    <div className="auth min-h-dvh bg-band text-tx lg:grid lg:grid-cols-[0.9fr_1.1fr]">
       <aside className="relative isolate hidden flex-col justify-between overflow-hidden border-r border-hair p-12 lg:flex">
         <BrandBackdrop mark="center" corners="bottom" />
         <Link href="/" aria-label="Voltar ao início" className="w-fit"><Logo height={64} /></Link>

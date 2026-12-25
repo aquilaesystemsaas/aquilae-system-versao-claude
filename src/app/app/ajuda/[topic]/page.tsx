@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { helpTopics, topicBySlug } from "@/lib/help";
+import { ArrowRightIcon } from "@/components/icons";
 import { SupportButton } from "@/components/support-button";
+import { PageHead } from "@/components/ui/page";
 
 export function generateStaticParams() {
   return helpTopics.map((t) => ({ topic: t.slug }));
@@ -16,43 +18,23 @@ export async function generateMetadata({ params }: { params: Promise<{ topic: st
 export default async function HelpTopicPage({ params }: { params: Promise<{ topic: string }> }) {
   const t = topicBySlug((await params).topic);
   if (!t) notFound();
-  const others = helpTopics.filter((o) => o.slug !== t.slug);
+  const next = helpTopics[(helpTopics.indexOf(t) + 1) % helpTopics.length];
   return (
-    <div className="mx-auto max-w-3xl">
-      <Link href="/app/ajuda" className="text-sm text-muted underline underline-offset-4 hover:text-ink">← Todos os assuntos</Link>
-      <h1 className="mt-3 font-display text-3xl md:text-4xl">{t.title}</h1>
-      <p className="mt-2 text-muted">{t.summary}</p>
-
-      <h2 className="mt-8 font-display text-2xl">Passo a passo</h2>
-      <ol className="mt-4 space-y-3">
+    <div className="narrow">
+      <PageHead back={{ href: "/app/ajuda", label: "Ajuda" }} title={t.title} note={t.summary} />
+      <ol className="space-y-5">
         {t.steps.map((s, i) => (
-          <li key={i} className="flex gap-4 rounded-2xl border border-line bg-white p-4">
-            <span className="w-5 shrink-0 font-display text-xl text-gold-dark" aria-hidden="true">{i + 1}</span>
-            <span>{s}</span>
-          </li>
+          <li key={i} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-3.5"><span className="avatar h-8 w-8 text-sm" aria-hidden="true">{i + 1}</span><p className="pt-1 text-base leading-6">{s}</p></li>
         ))}
       </ol>
-
-      {t.tips.length > 0 && (
-        <>
-          <h2 className="mt-8 font-display text-2xl">Dicas</h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-muted">
-            {t.tips.map((tip) => <li key={tip}>{tip}</li>)}
-          </ul>
-        </>
-      )}
-
-      <div className="mt-8 flex flex-wrap gap-3">
-        {t.path !== "/app" || t.slug === "primeiros-passos" ? <Link href={t.path} className="btn btn-dark">Ir para {t.slug === "primeiros-passos" ? "o Início" : t.title}</Link> : null}
-      </div>
-
-      <section className="mt-10 rounded-2xl border border-line bg-white p-6" aria-labelledby="suporte">
-        <h2 id="suporte" className="font-display text-xl">Ainda não resolveu?</h2>
-        <p className="mt-1.5 text-muted">Chame o suporte. Já avisamos que sua dúvida é sobre “{t.title}”.</p>
-        <div className="mt-4"><SupportButton topic={t.title} /></div>
+      {t.tips.length > 0 && <section className="mt-8 rounded-[1.375rem] bg-soft p-5" aria-label="Bom saber"><h2 className="text-lg">Bom saber</h2><ul className="mt-2 space-y-2 text-tx2">{t.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul></section>}
+      {(t.path !== "/app" || t.slug === "primeiros-passos") && <Link href={t.path} className="btn btn-gold mt-7 w-full sm:w-auto">Abrir {t.slug === "primeiros-passos" ? "o Início" : t.title}</Link>}
+      <section className="mt-9 border-t border-line pt-6" aria-labelledby="suporte">
+        <h2 id="suporte" className="text-lg">Ainda com dúvida?</h2>
+        <p className="mb-4 mt-1 text-tx2">Chame o suporte. A mensagem já vai com o assunto “{t.title}”.</p>
+        <SupportButton topic={t.title} className="btn btn-line" />
       </section>
-
-      <p className="mt-8 text-sm text-muted">Outros assuntos: {others.map((o, i) => (<span key={o.slug}>{i > 0 && " · "}<Link href={`/app/ajuda/${o.slug}`} className="underline underline-offset-4 hover:text-ink">{o.title}</Link></span>))}</p>
+      <Link href={`/app/ajuda/${next.slug}`} className="set-r mt-6 border-t border-line"><span className="text-tx2" aria-hidden="true"><ArrowRightIcon size={20} /></span><span><small>Próximo assunto</small><strong>{next.title}</strong></span></Link>
     </div>
   );
 }

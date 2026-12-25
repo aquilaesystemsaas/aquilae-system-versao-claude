@@ -1,16 +1,21 @@
 "use client";
-import { useState, useTransition } from "react";
-import { payRent } from "@/app/app/alugueis/actions";
 
-export function PayButton({ id, due, monthLabel, className = "btn btn-gold" }: { id: string; due: string; monthLabel: string; className?: string }) {
-  const [err, setErr] = useState("");
+import { useTransition } from "react";
+import { payRent, undoPayment } from "@/app/app/alugueis/actions";
+import { CheckIcon } from "../icons";
+import { toast } from "../ui/feedback";
+
+/** "Recebi" com um toque. O aviso que aparece depois deixa desfazer. */
+export function PayButton({ id, due, monthLabel, className = "mini mini-gold" }: { id: string; due: string; monthLabel: string; className?: string }) {
   const [pending, start] = useTransition();
   return (
-    <>
-      <button type="button" disabled={pending} className={className} onClick={() => start(async () => { const r = await payRent(id, due); setErr(r.ok ? "" : r.error ?? "Erro."); })}>
-        {pending ? "Salvando..." : "Marcar como pago"}<span className="sr-only"> o aluguel de {monthLabel}</span>
-      </button>
-      {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
-    </>
+    <button type="button" disabled={pending} className={className} onClick={() => start(async () => {
+      const r = await payRent(id, due);
+      if (!r.ok) { toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); return; }
+      const pay = r.paymentId;
+      toast(`Recebido: ${monthLabel}`, pay ? { action: "Desfazer", onAction: () => { void undoPayment(pay, id).then((u) => toast(u.ok ? "Voltou a ficar em aberto" : u.error ?? "Não deu certo.", u.ok ? {} : { bad: true })); } } : {});
+    })}>
+      {pending ? <span className="spin" /> : <CheckIcon size={18} strokeWidth={2.2} />}Recebi<span className="sr-only"> o aluguel de {monthLabel}</span>
+    </button>
   );
 }

@@ -148,6 +148,12 @@ export async function setAppointmentStatus(appointmentId: string, status: string
   const supabase = await createClient();
   const { data: ap, error } = await supabase.from("appointments").update({ status: status as AppointmentStatus }).eq("id", appointmentId).eq("organization_id", ws.organization.id).select("title, type, lead_id, contact_id").maybeSingle();
   if (error || !ap) return { ok: false, error: "Não foi possível atualizar." };
+  if (status === "scheduled" && (ap.lead_id || ap.contact_id)) {
+    // a pessoa voltou atrás logo depois de marcar: tira do histórico o registro que acabou de entrar
+    let q = supabase.from("activities").delete().eq("organization_id", ws.organization.id).eq("created_by", ws.userId).eq("subject", `Realizado: ${ap.title}`).gte("created_at", new Date(Date.now() - 300000).toISOString());
+    q = ap.contact_id ? q.eq("contact_id", ap.contact_id) : q.eq("lead_id", ap.lead_id);
+    await q;
+  }
   if (status === "done" && (ap.lead_id || ap.contact_id)) {
     await supabase.from("activities").insert({
       organization_id: ws.organization.id, lead_id: ap.lead_id, contact_id: ap.contact_id,
@@ -165,6 +171,48 @@ export async function deleteAppointment(appointmentId: string): Promise<Result> 
   const supabase = await createClient();
   const { error } = await supabase.from("appointments").delete().eq("id", appointmentId).eq("organization_id", ws.organization.id);
   if (error) return { ok: false, error: "Não foi possível excluir." };
+  refresh();
+  return { ok: true };
+}
+
+/** Lead rápido do botão +: nome e WhatsApp. O resto a pessoa completa depois, na ficha. */
+export async function quickLead(input: { name: string; phone: string; propertyId?: string | null }): Promise<Result & { id?: string }> {
+  const ws = await getWorkspace();
+  const name = (input.name ?? "").trim().slice(0, 200);
+  const phone = (input.phone ?? "").trim().slice(0, 30);
+  if (name.length < 2) return { ok: false, error: "Escreva o nome." };
+  if (phone.replace(/\D/g, "").length < 10) return { ok: false, error: "Confira o WhatsApp: faltou o DDD ou algum número." };
+  const supabase = await createClient();
+  let propertyId = id(input.propertyId);
+  let rent = false;
+  if (propertyId) {
+    const { data: p } = await supabase.from("properties").select("id, purpose").eq("id", propertyId).eq("organization_id", ws.organization.id).maybeSingle();
+    propertyId = (p?.id as string | undefined) ?? null;
+    rent = p?.purpose === "rent";
+  }
+  const { data, error } = await supabase.from("leads").insert({
+    organization_id: ws.organization.id, name, phone, whatsapp: phone, interest: rent ? "rent" : "buy", source_key: "manual", property_id: propertyId, assigned_to: ws.userId,
+  }).select("id").single();
+  if (error || !data) return { ok: false, error: "Não foi possível salvar o lead." };
+  refresh();
+  return { ok: true, id: data.id as string };
+}
+
+/** Muda dia e hora mantendo a duração. O lembrete do novo horário sai sozinho. */
+export async function rescheduleAppointment(appointmentId: string, start: string): Promise<Result> {
+  const ws = await getWorkspace();
+  if (!id(appointmentId)) return { ok: false, error: "Compromisso inválido." };
+  const at = localToIso(start);
+  if (!at) return { ok: false, error: "Escolha data e hora." };
+  const supabase = await createClient();
+  const { data: ap } = await supabase.from("appointments").select("title, starts_at, ends_at, lead_id, contact_id").eq("id", appointmentId).eq("organization_id", ws.organization.id).maybeSingle();
+  if (!ap) return { ok: false, error: "Compromisso não encontrado." };
+  const span = ap.ends_at ? new Date(ap.ends_at as string).getTime() - new Date(ap.starts_at as string).getTime() : 3600000;
+  const { error } = await supabase.from("appointments").update({ starts_at: at, ends_at: new Date(new Date(at).getTime() + Math.max(span, 900000)).toISOString(), status: "scheduled" }).eq("id", appointmentId).eq("organization_id", ws.organization.id);
+  if (error) return { ok: false, error: "Não foi possível remarcar." };
+  if (ap.lead_id || ap.contact_id) {
+    await supabase.from("activities").insert({ organization_id: ws.organization.id, lead_id: ap.lead_id, contact_id: ap.contact_id, type: "system", subject: `Remarcado: ${ap.title}`, created_by: ws.userId });
+  }
   refresh();
   return { ok: true };
 }

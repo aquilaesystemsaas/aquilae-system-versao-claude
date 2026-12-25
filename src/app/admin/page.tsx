@@ -1,48 +1,32 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { ChevronRightIcon, ShieldIcon } from "@/components/icons";
+import { PageHead } from "@/components/ui/page";
 import { subStatusLabels } from "@/lib/admin";
+import { createClient } from "@/lib/supabase/server";
 
 type Overview = { orgs_total: number; orgs_active: number; orgs_suspended: number; signups_7d: number; signups_30d: number; subs: Record<string, number>; properties_total: number; leads_30d: number; sites_published: number; privacy_open: number };
-
-function Tile({ label, value, href }: { label: string; value: number | string; href?: string }) {
-  const inner = (<><dt className="text-xs uppercase tracking-wider text-muted">{label}</dt><dd className="mt-1 font-display text-3xl">{value}</dd></>);
-  return href ? <Link href={href} className="lift block rounded-2xl border border-line bg-white p-5">{inner}</Link> : <div className="rounded-2xl border border-line bg-white p-5">{inner}</div>;
-}
 
 export default async function AdminHome() {
   const supabase = await createClient();
   const { data } = await supabase.rpc("admin_overview");
   const o = data as Overview | null;
-  if (!o) return <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">Não foi possível carregar a visão geral.</p>;
+  if (!o) return <><PageHead title="Visão geral" /><p role="alert" className="bad">Não foi possível carregar a visão geral. Atualize a página.</p></>;
+  const subs = Object.entries(o.subs).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...subs.map(([, v]) => v));
+  const stats: [number, string][] = [[o.sites_published, o.sites_published === 1 ? "site no ar" : "sites no ar"], [o.properties_total, "imóveis cadastrados"], [o.leads_30d, "leads em 30 dias"], [o.orgs_suspended, o.orgs_suspended === 1 ? "conta suspensa" : "contas suspensas"]];
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="font-display text-3xl md:text-4xl">Visão geral</h1>
-        <p className="mt-1 text-muted">Só números. O conteúdo dos clientes de cada corretor não aparece aqui.</p>
-      </div>
-      <dl className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <Tile label="Corretores" value={o.orgs_total} href="/admin/corretores" />
-        <Tile label="Contas ativas" value={o.orgs_active} />
-        <Tile label="Contas suspensas" value={o.orgs_suspended} />
-        <Tile label="Novos em 7 dias" value={o.signups_7d} />
-        <Tile label="Novos em 30 dias" value={o.signups_30d} />
-        <Tile label="Sites publicados" value={o.sites_published} />
-        <Tile label="Imóveis cadastrados" value={o.properties_total} />
-        <Tile label="Leads em 30 dias" value={o.leads_30d} />
-      </dl>
-      <section className="rounded-2xl border border-line bg-white p-5 md:p-7" aria-labelledby="a-ass">
-        <h2 id="a-ass" className="font-display text-2xl">Assinaturas</h2>
-        <ul className="mt-4 flex flex-wrap gap-3">
-          {Object.entries(o.subs).length === 0 && <li className="text-muted">Nenhuma assinatura ainda.</li>}
-          {Object.entries(o.subs).map(([k, v]) => <li key={k} className="rounded-full border border-line px-4 py-1.5 text-sm"><span className="font-semibold">{v}</span> · {subStatusLabels[k] ?? k}</li>)}
-        </ul>
-      </section>
-      {o.privacy_open > 0 && (
-        <Link href="/admin/privacidade" className="lift block rounded-2xl border border-gold bg-white p-5">
-          <p className="font-display text-xl">{o.privacy_open} {o.privacy_open === 1 ? "pedido de privacidade aberto" : "pedidos de privacidade abertos"}</p>
-          <p className="mt-1 text-sm text-muted">A LGPD pede resposta em prazo curto. Abrir a lista.</p>
+    <>
+      <PageHead title="Visão geral" note="Só números. Os clientes de cada corretor não aparecem aqui." />
+      {o.privacy_open > 0 && <Link href="/admin/privacidade" className="panel mb-5 block px-4"><span className="set-r"><ShieldIcon size={22} /><span><strong>{o.privacy_open === 1 ? "1 pedido de privacidade em aberto" : `${o.privacy_open} pedidos de privacidade em aberto`}</strong><small>A LGPD pede resposta em prazo curto</small></span><span className="v"><ChevronRightIcon size={20} /></span></span></Link>}
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
+        <Link href="/admin/corretores" className="deep block">
+          <p className="n">{o.orgs_total}</p><p>{o.orgs_total === 1 ? "corretor na Aquilae" : "corretores na Aquilae"}</p>
+          <span className="mt-4 grid grid-cols-2 gap-4 border-t border-[rgba(163,187,219,.16)] pt-3.5 text-sm text-[#AEBAC9] [&_b]:block [&_b]:text-lg [&_b]:font-semibold [&_b]:text-[#EDF1F7]"><span><b className="num">{o.signups_7d}</b>chegaram em 7 dias</span><span><b className="num">{o.signups_30d}</b>chegaram em 30 dias</span></span>
         </Link>
-      )}
-    </div>
+        <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 lg:mt-3">{stats.map(([n, l]) => <div key={l} className="flex flex-col-reverse justify-end border-l border-line pl-4 [&:nth-child(odd)]:border-l-0 [&:nth-child(odd)]:pl-0"><dt className="text-tx2">{l}</dt><dd className="num text-[1.875rem] font-medium leading-9 tracking-[-0.035em]">{n}</dd></div>)}</dl>
+        <section aria-labelledby="a-ass"><div className="sh"><h2 id="a-ass">Assinaturas</h2></div>
+          {subs.length === 0 ? <p className="text-tx2">Nenhuma assinatura ainda.</p> : <ul className="space-y-4">{subs.map(([k, v]) => <li key={k}><p className="flex items-baseline justify-between gap-3"><span className="font-semibold">{subStatusLabels[k] ?? k}</span><span className="num text-tx2">{v}</span></p><span className="prog mt-2" aria-hidden="true"><i style={{ width: `${(v / max) * 100}%` }} /></span></li>)}</ul>}
+        </section>
+      </div>
+    </>
   );
 }

@@ -30,11 +30,11 @@ export const blockLabels: Record<BlockType, string> = {
 };
 
 export const layoutInfo: Record<LayoutKey, { label: string; desc: string }> = {
-  aquilae: { label: "Aquilae", desc: "O visual da casa: topo preto e dourado com sua foto em destaque, busca sobreposta e fundo creme (pode trocar para escuro)." },
-  classico: { label: "Clássico", desc: "Topo colorido e grande, imóveis em grade de 3 colunas. Elegante e tradicional." },
-  moderno: { label: "Moderno", desc: "Fundo claro, muito espaço e foto grande ao lado do título. Limpo e sofisticado." },
-  vitrine: { label: "Vitrine", desc: "Busca e imóveis logo na primeira tela. Ideal para quem tem muitos imóveis." },
-  livre: { label: "Livre", desc: "Você escolhe quais blocos aparecem e a ordem, do jeito que quiser." },
+  aquilae: { label: "Aquilae", desc: "Topo escuro, com a sua foto em destaque e a busca logo abaixo." },
+  classico: { label: "Clássico", desc: "Topo grande na cor que você escolher e imóveis em três colunas." },
+  moderno: { label: "Moderno", desc: "Fundo claro, bastante espaço e uma foto grande ao lado do título." },
+  vitrine: { label: "Vitrine", desc: "Busca e imóveis logo na primeira tela. Bom para quem tem muitos imóveis." },
+  livre: { label: "Livre", desc: "Você escolhe quais partes aparecem e em que ordem." },
 };
 
 const vender: Block = { id: "vender", type: "vender", visible: true };

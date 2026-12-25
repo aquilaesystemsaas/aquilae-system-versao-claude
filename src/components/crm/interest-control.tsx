@@ -1,29 +1,20 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { setInterest } from "@/app/app/contatos/actions";
 import { interestLevels, type InterestLevel } from "@/lib/crm";
+import { HeartIcon } from "../icons";
+import { toast } from "../ui/feedback";
 
+/** Interesse do cliente num imóvel: um toque marca, outro toque sobe o nível, tocar no nível atual tira. */
 export function InterestControl({ contactId, propertyId, level: initial, title }: { contactId: string; propertyId: string; level: InterestLevel | null; title: string }) {
-  const uid = useId();
   const [level, setLevel] = useState<InterestLevel | null>(initial);
-  const [err, setErr] = useState("");
   const [pending, start] = useTransition();
-  const save = (next: InterestLevel | null) => start(async () => { const prev = level; setLevel(next); const r = await setInterest(contactId, propertyId, next); if (!r.ok) { setLevel(prev); setErr(r.error ?? "Erro."); } else setErr(""); });
+  const save = (next: InterestLevel | null) => start(async () => { const prev = level; setLevel(next); const r = await setInterest(contactId, propertyId, next); if (!r.ok) { setLevel(prev); toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); } });
+  if (level === null) return <button type="button" disabled={pending} className="mini mt-2.5" onClick={() => save("medium")}><HeartIcon size={16} />Gostou<span className="sr-only"> de {title}</span></button>;
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-2">
-      {level === null ? (
-        <button type="button" disabled={pending} className="min-h-11 rounded-full px-4 text-sm font-medium ring-1 ring-line hover:ring-gold" onClick={() => save("medium")}>Marcar interesse<span className="sr-only"> em {title}</span></button>
-      ) : (
-        <>
-          <label htmlFor={`${uid}-lv`} className="text-sm text-muted">Interesse:</label>
-          <select id={`${uid}-lv`} value={level} disabled={pending} onChange={(e) => save(e.target.value as InterestLevel)} className="field !min-h-10 !w-auto !py-1.5 text-sm">
-            {Object.entries(interestLevels).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
-          <button type="button" disabled={pending} className="min-h-11 text-sm underline" onClick={() => save(null)}>Remover<span className="sr-only"> interesse em {title}</span></button>
-        </>
-      )}
-      {err && <span role="alert" className="text-xs text-red-700">{err}</span>}
+    <div className="seg mt-2.5 [&>button]:!min-h-9 [&>button]:!px-1 [&>button]:!text-[0.8125rem]" role="group" aria-label={`Interesse em ${title}`}>
+      {(Object.keys(interestLevels) as InterestLevel[]).map((k) => <button key={k} type="button" disabled={pending} aria-pressed={level === k} onClick={() => save(level === k ? null : k)}>{interestLevels[k]}</button>)}
     </div>
   );
 }

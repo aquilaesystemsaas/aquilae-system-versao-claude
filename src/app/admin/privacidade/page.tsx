@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin";
 import { PrivacyStatusControl } from "@/components/admin-controls";
+import { MailIcon, ShieldIcon } from "@/components/icons";
+import { Empty, PageHead } from "@/components/ui/page";
 
 export const metadata: Metadata = { title: "Pedidos LGPD" };
 
@@ -13,26 +15,20 @@ export default async function PrivacyAdminPage() {
   const { data } = await supabase.from("privacy_requests").select("id, name, email, kind, message, status, created_at, resolved_at").order("created_at", { ascending: false }).limit(100);
   const rows = data ?? [];
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-3xl md:text-4xl">Pedidos de privacidade</h1>
-        <p className="mt-1 text-muted">Pedidos feitos em “Seus dados (LGPD)”. Responda por e-mail e depois marque como resolvido.</p>
-      </div>
-      {rows.length === 0 && <p className="rounded-2xl border border-dashed border-line bg-white p-6 text-muted">Nenhum pedido até agora.</p>}
-      <ul className="space-y-3">
-        {rows.map((r) => (
-          <li key={r.id} className="rounded-2xl border border-line bg-white p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-medium">{kinds[r.kind] ?? r.kind}</p>
-                <p className="text-sm text-muted">{r.name} · <a className="underline" href={`mailto:${r.email}`}>{r.email}</a> · {new Date(r.created_at).toLocaleDateString("pt-BR")}</p>
-              </div>
-              <PrivacyStatusControl id={r.id} status={r.status} />
-            </div>
-            {r.message && <p className="mt-3 whitespace-pre-line text-sm">{r.message}</p>}
-          </li>
-        ))}
-      </ul>
+    <div className="narrow">
+      <PageHead title="Pedidos LGPD" note="Responda por e-mail e depois marque como resolvido." />
+      {rows.length === 0 ? <Empty icon={<ShieldIcon size={24} />} title="Nenhum pedido" text="Quando alguém pedir acesso, correção ou exclusão dos dados, o pedido aparece aqui." /> : (
+        <ul className="space-y-3">
+          {rows.map((r) => (
+            <li key={r.id} className="panel box">
+              <h2>{kinds[r.kind] ?? r.kind}</h2>
+              <p className="hint">{r.name}, {new Date(r.created_at).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p>
+              {r.message && <p className="mt-3 whitespace-pre-line rounded-2xl bg-soft px-4 py-3">{r.message}</p>}
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-[auto_minmax(0,14rem)] sm:justify-between"><a className="btn btn-line" href={`mailto:${r.email}`}><MailIcon size={18} />Responder {r.email}</a><PrivacyStatusControl id={r.id} status={r.status} /></div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

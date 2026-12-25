@@ -6,12 +6,14 @@ import { shrinkImage } from "@/lib/image";
 import { cutOutPerson } from "@/lib/cutout";
 import { siteAssetUrl } from "@/lib/site-shared";
 import { PHOTO_SPECS, checkPhoto, specHint } from "@/lib/photo-specs";
+import { CameraIcon, CheckIcon } from "./icons";
+import { Toggle } from "./ui/inputs";
 
 type Mode = "photo" | "auto" | "ready";
 const modes: { k: Mode; title: string; desc: string }[] = [
-  { k: "photo", title: "Usar a foto como está", desc: "Aparece inteira, com o fundo original, dentro de uma moldura." },
-  { k: "auto", title: "Recortar o fundo automaticamente", desc: "Fica só você, sem o fundo, em destaque no topo do site. Feito no seu aparelho." },
-  { k: "ready", title: "Minha foto já está recortada", desc: "Para um PNG que você já recortou (fundo transparente)." },
+  { k: "photo", title: "Como está", desc: "Com o fundo original, dentro de uma moldura." },
+  { k: "auto", title: "Recortar o fundo", desc: "Fica só você, em destaque no topo. O recorte é feito no seu aparelho." },
+  { k: "ready", title: "Já está recortada", desc: "Para um PNG com fundo transparente." },
 ];
 
 /** Foto do corretor: o corretor escolhe, foto a foto, se quer recortar o fundo ou não. */
@@ -32,14 +34,14 @@ export function BrokerPhotoField({ orgId, value, cutout, onChange }: { orgId: st
     const chk = await checkPhoto(f, PHOTO_SPECS.corretor);
     if (!chk.ok) { setErr(chk.problem); setDetail(null); return; }
     setErr(null); setDetail(null); setCut(null); setFile(f); setOrigUrl(mk(f));
-    setMode(f.type === "image/png" ? "photo" : "photo");
+    setMode("photo");
   }
   async function choose(m: Mode) {
     setMode(m); setErr(null);
     if (m === "auto" && file && !cut) {
       setBusy("cut");
       try { const r = await cutOutPerson(file); setCut({ blob: r.blob, url: mk(r.blob), method: r.method }); }
-      catch (e) { setErr("Não foi possível recortar esta foto automaticamente. Use a foto como está, ou envie um PNG já recortado (opção abaixo)."); setDetail(e instanceof Error ? e.message : String(e)); setMode("photo"); }
+      catch (e) { setErr("Não foi possível recortar esta foto automaticamente. Use a foto como está ou envie um PNG já recortado."); setDetail(e instanceof Error ? e.message : String(e)); setMode("photo"); }
       setBusy(null);
     }
   }
@@ -65,53 +67,45 @@ export function BrokerPhotoField({ orgId, value, cutout, onChange }: { orgId: st
   const onGold = file ? mode !== "photo" : cutout;
 
   return (
-    <div className="min-w-0 space-y-3 md:col-span-3">
-      <p className="text-sm font-medium">Sua foto</p>
-      <div className="grid gap-4 sm:grid-cols-[11rem_1fr]">
-        <div className={`flex h-48 items-end justify-center overflow-hidden rounded-xl ring-1 ring-line ${onGold ? "bg-[#171C24]" : "bg-slate-100"}`}>
-          {busy === "cut" ? <span className="m-auto px-3 text-center text-sm text-muted">Recortando… na 1ª vez pode levar até 1 minuto.</span>
-            : preview ? (
+    <div className="panel p-4">
+      <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 sm:grid-cols-[9rem_minmax(0,1fr)]">
+        <div className={`flex h-[8.125rem] items-end justify-center overflow-hidden rounded-2xl sm:h-[11.25rem] ${onGold ? "bg-[#131D29]" : "bg-alt"}`}>
+          {busy === "cut" ? <span className="m-auto flex flex-col items-center gap-2 px-2 text-center text-sm text-[#AEBAC9]"><span className="spin" />Recortando. Na primeira vez pode levar 1 minuto.</span>
+            : preview
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="Pré-visualização da sua foto" className={`h-full w-full ${onGold ? "object-contain object-bottom" : "object-cover"}`} />
-            ) : <span className="m-auto text-sm text-muted">Sem foto</span>}
+              ? <img src={preview} alt="Prévia da sua foto" className={`h-full w-full ${onGold ? "object-contain object-bottom" : "object-cover"}`} /> : <span className="m-auto text-muted"><CameraIcon size={26} /></span>}
         </div>
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <label htmlFor="img-broker" className={`btn btn-dark !px-4 !py-2 focus-within:ring-2 focus-within:ring-gold ${busy ? "opacity-60" : "cursor-pointer"}`}>
-              {current || file ? "Escolher outra foto" : "Escolher foto"}
-              <input id="img-broker" type="file" accept="image/jpeg,image/png,image/webp" disabled={!!busy} onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} className="sr-only" />
+        <div className="min-w-0 self-center">
+          <p className="set-t">Sua foto</p><p className="hint">{file ? "Como você quer que ela apareça?" : "Aparece no topo e em Sobre você. De frente e com boa luz funciona melhor."}</p>
+          {!file && <div className="mt-3 flex flex-wrap items-center gap-2">
+            <label htmlFor="img-broker" className={`mini !min-h-11 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[color:var(--c-goldline)] ${busy ? "opacity-60" : "cursor-pointer"} ${current ? "" : "mini-on"}`}>
+              {current ? "Trocar" : "Escolher foto"}
+              <input id="img-broker" type="file" accept="image/jpeg,image/png,image/webp" disabled={!!busy} onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} className="sr-only" />
             </label>
-            {!file && value && <button type="button" onClick={() => onChange("", false)} className="min-h-11 text-sm text-red-700 underline">Remover foto</button>}
-          </div>
-
-          {file ? (
-            <>
-              <div role="radiogroup" aria-label="O que fazer com o fundo da foto" className="space-y-2">
-                {modes.map((m) => (
-                  <button key={m.k} type="button" role="radio" aria-checked={mode === m.k} disabled={!!busy} onClick={() => choose(m.k)}
-                    className={`block w-full rounded-xl p-3 text-left ring-2 transition-colors ${mode === m.k ? "ring-gold" : "ring-line hover:ring-gold/60"}`}>
-                    <span className="block text-sm font-semibold">{m.title}</span>
-                    <span className="block text-xs text-muted">{m.desc}</span>
-                  </button>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <button type="button" className="btn btn-gold !py-2.5" disabled={!!busy || (mode === "auto" && !cut)} onClick={send}>{busy === "send" ? "Enviando..." : "Usar esta foto"}</button>
-                <button type="button" className="btn btn-ghost-dark !py-2.5" disabled={!!busy} onClick={() => { setFile(null); setCut(null); setOrigUrl(null); setErr(null); }}>Cancelar</button>
-              </div>
-            </>
-          ) : value ? (
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input type="checkbox" checked={cutout} onChange={(e) => onChange(value, e.target.checked)} className="h-4 w-4 accent-[#CFB677]" />
-              Esta foto está sem fundo (recortada)
-            </label>
-          ) : null}
-          {!file && <p className="text-xs text-muted">Escolha, foto a foto, se quer recortar o fundo ou manter como está. {specHint(PHOTO_SPECS.corretor)} Ao enviar, você declara ter o direito de usar a imagem.</p>}
-          {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
-          {detail && <p className="break-words text-xs text-muted">Detalhe técnico: {detail}</p>}
-          {file && mode === "auto" && cut?.method === "fundo-liso" && <p className="text-xs text-muted">Recortei pelo fundo liso da foto. Confira as bordas na prévia; se não gostar, use a foto como está.</p>}
+            {value && <button type="button" onClick={() => onChange("", false)} className="mini mini-bad !min-h-11">Remover</button>}
+          </div>}
         </div>
       </div>
+      {file && (
+        <>
+          <div role="radiogroup" aria-label="O que fazer com o fundo da foto" className="mt-4 space-y-2">
+            {modes.map((m) => (
+              <button key={m.k} type="button" role="radio" aria-checked={mode === m.k} disabled={!!busy} onClick={() => void choose(m.k)} className={`flex w-full items-center gap-3 rounded-2xl p-3 text-left ${mode === m.k ? "shadow-[inset_0_0_0_2px_var(--c-goldline)]" : "shadow-[inset_0_0_0_1px_var(--c-line2)]"}`}>
+                <span className={`flex h-6 w-6 flex-none items-center justify-center rounded-full ${mode === m.k ? "bg-strong text-[color:var(--c-strong-tx)]" : "shadow-[inset_0_0_0_2px_var(--c-line2)]"}`}>{mode === m.k && <CheckIcon size={15} strokeWidth={2.6} />}</span>
+                <span className="min-w-0"><span className="block font-semibold leading-snug">{m.title}</span><span className="hint block">{m.desc}</span></span>
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 flex gap-2">
+            <button type="button" className="btn btn-gold flex-1" disabled={!!busy || (mode === "auto" && !cut)} onClick={() => void send()}>{busy === "send" && <span className="spin" />}{busy === "send" ? "Enviando" : "Usar esta foto"}</button>
+            <button type="button" className="btn btn-line" disabled={!!busy} onClick={() => { setFile(null); setCut(null); setOrigUrl(null); setErr(null); }}>Cancelar</button>
+          </div>
+          {mode === "auto" && cut?.method === "fundo-liso" && <p className="hint mt-3">Recortei pelo fundo liso da foto. Confira as bordas; se não gostar, use a foto como está.</p>}
+        </>
+      )}
+      {!file && value && <div className="mt-4 border-t border-line pt-3.5"><Toggle on={cutout} onChange={(x) => onChange(value, x)} title="Foto sem fundo" text="Ligue se a pessoa está recortada." /></div>}
+      {err ? <p role="alert" className="bad mt-3 text-sm">{err}</p> : !file && <p className="hint mt-3">{specHint(PHOTO_SPECS.corretor)}</p>}
+      {detail && <p className="hint mt-1 break-words">Detalhe técnico: {detail}</p>}
     </div>
   );
 }

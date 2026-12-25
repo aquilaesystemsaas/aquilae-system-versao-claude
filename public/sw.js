@@ -1,9 +1,9 @@
 /* Service worker do Aquilae System.
  * Objetivo: permitir instalar o app e mostrar uma página amigável sem internet.
  * Não guarda páginas nem dados do painel (nada de informação de cliente em cache). */
-const VERSION = "aq-v3";
+const VERSION = "aq-v4";
 const STATIC = `${VERSION}-static`;
-const PRECACHE = ["/offline.html", "/brand/pwa-192.png", "/brand/pwa-512.png"];
+const PRECACHE = ["/offline.html", "/brand/app-192.png", "/brand/app-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -49,7 +49,7 @@ self.addEventListener("push", (e) => {
   e.waitUntil((async () => {
     await self.registration.showNotification(d.title || "Aquilae", {
       body: d.body || "Você tem um aviso novo.",
-      icon: "/brand/pwa-192.png",
+      icon: "/brand/app-192.png",
       badge: "/brand/aviso-96.png",
       tag: d.id || "aquilae",
       lang: "pt-BR",

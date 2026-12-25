@@ -11,17 +11,17 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#0F1318",
-    theme_color: "#0F1318",
+    background_color: "#0B1017",
+    theme_color: "#0B1017",
     categories: ["business", "productivity"],
     icons: [
-      { src: "/brand/pwa-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/brand/pwa-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/brand/pwa-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: "/brand/app-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/brand/app-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/brand/app-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Novo imóvel", short_name: "Novo imóvel", url: "/app/imoveis/novo", icons: [{ src: "/brand/pwa-192.png", sizes: "192x192" }] },
-      { name: "Leads", short_name: "Leads", url: "/app/leads", icons: [{ src: "/brand/pwa-192.png", sizes: "192x192" }] },
+      { name: "Novo imóvel", short_name: "Novo imóvel", url: "/app/imoveis/novo", icons: [{ src: "/brand/app-192.png", sizes: "192x192" }] },
+      { name: "Leads", short_name: "Leads", url: "/app/leads", icons: [{ src: "/brand/app-192.png", sizes: "192x192" }] },
     ],
   };
 }

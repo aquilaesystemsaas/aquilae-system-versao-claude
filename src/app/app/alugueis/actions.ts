@@ -72,18 +72,18 @@ export async function saveRental(_: FormState, fd: FormData): Promise<FormState>
 }
 
 /** Marca como pago o vencimento mostrado na tela. O mês vai junto para um toque duplo nunca pagar dois meses. */
-export async function payRent(id: string, due: string): Promise<Result> {
+export async function payRent(id: string, due: string): Promise<Result & { paymentId?: string }> {
   const ws = await getWorkspace();
   if (!uid(id) || !isDate(due)) return { ok: false, error: "Dados inválidos." };
   const supabase = await createClient();
   const { data: r } = await supabase.from("rentals").select("amount, status").eq("id", id).eq("organization_id", ws.organization.id).maybeSingle();
   if (!r || r.status !== "active") return { ok: false, error: "Contrato não encontrado ou encerrado." };
-  const { error } = await supabase.from("rental_payments").insert({ organization_id: ws.organization.id, rental_id: id, month: monthOf(due), amount: r.amount });
+  const { data: paid, error } = await supabase.from("rental_payments").insert({ organization_id: ws.organization.id, rental_id: id, month: monthOf(due), amount: r.amount }).select("id").maybeSingle();
   if (error && error.code !== "23505") return { ok: false, error: "Não foi possível marcar como pago." };
   // o aviso de atraso desse contrato deixa de ser novidade
   await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("type", "rentals").eq("data->>rental_id", id).is("read_at", null);
   refresh(id);
-  return { ok: true };
+  return { ok: true, paymentId: paid?.id as string | undefined };
 }
 
 export async function undoPayment(paymentId: string, rentalId: string): Promise<Result> {

@@ -1,36 +1,58 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { MoonIcon, SmartphoneIcon, SunIcon } from "./icons";
 
-type Theme = "light" | "dark";
+type Theme = "light" | "dark" | "auto";
 
-/** Alterna entre modo claro e escuro. Lembra a escolha neste aparelho. */
-export function ThemeToggle({ className = "" }: { className?: string }) {
-  const [theme, setTheme] = useState<Theme | null>(null);
-
-  useEffect(() => {
-    const saved = document.documentElement.dataset.theme as Theme | undefined;
-    setTheme(saved ?? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
-  }, []);
-
-  function toggle() {
-    const next: Theme = theme === "light" ? "dark" : "light";
-    const root = document.documentElement;
-    root.classList.add("theme-fade");
-    window.setTimeout(() => root.classList.remove("theme-fade"), 450);
-    root.dataset.theme = next;
-    try { localStorage.setItem("theme", next); } catch { /* sem armazenamento: vale só nesta visita */ }
-    setTheme(next);
+/** Troca o tema com uma passagem suave da tela inteira. "auto" segue o aparelho. */
+function applyTheme(next: Theme) {
+  const root = document.documentElement;
+  const set = () => {
+    if (next === "auto") delete root.dataset.theme; else root.dataset.theme = next;
+    try { if (next === "auto") localStorage.removeItem("theme"); else localStorage.setItem("theme", next); } catch { /* sem armazenamento: vale só nesta visita */ }
     window.dispatchEvent(new Event("aq-theme"));
-  }
+  };
+  const d = document as Document & { startViewTransition?: (f: () => void) => unknown };
+  if (d.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) d.startViewTransition(set);
+  else { root.classList.add("theme-fade"); window.setTimeout(() => root.classList.remove("theme-fade"), 450); set(); }
+}
 
-  const toLight = theme === "dark";
+function useTheme() {
+  const [theme, setTheme] = useState<Theme | null>(null);
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const read = () => {
+      const t = document.documentElement.dataset.theme as "light" | "dark" | undefined;
+      setTheme(t ?? "auto");
+      setDark(t ? t === "dark" : !window.matchMedia("(prefers-color-scheme: light)").matches);
+    };
+    read();
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    window.addEventListener("aq-theme", read); mq.addEventListener("change", read);
+    return () => { window.removeEventListener("aq-theme", read); mq.removeEventListener("change", read); };
+  }, []);
+  return { theme, dark };
+}
+
+/** Um botão só: alterna entre claro e escuro. */
+export function ThemeToggle({ className = "", short = false }: { className?: string; short?: boolean }) {
+  const { theme, dark } = useTheme();
+  const label = theme === null ? "Aparência" : dark ? "Modo claro" : "Modo escuro";
   return (
-    <button type="button" onClick={toggle} className={className}>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        {toLight ? <path d="M12 4V2m0 20v-2M4 12H2m20 0h-2M5.6 5.6 4.2 4.2m15.6 15.6-1.4-1.4M5.6 18.4l-1.4 1.4m15.6-15.6-1.4 1.4M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" /> : <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" />}
-      </svg>
-      {theme === null ? "Aparência" : toLight ? "Modo claro" : "Modo escuro"}
+    <button type="button" onClick={() => applyTheme(dark ? "light" : "dark")} className={className} aria-label={short ? label : undefined} title={short ? label : undefined}>
+      {dark ? <SunIcon size={short ? 21 : 18} /> : <MoonIcon size={short ? 21 : 18} />}{!short && label}
     </button>
+  );
+}
+
+/** As três opções lado a lado: claro, escuro ou igual ao aparelho. */
+export function ThemeSegment({ className = "" }: { className?: string }) {
+  const { theme } = useTheme();
+  const opts = [["light", "Claro", SunIcon], ["dark", "Escuro", MoonIcon], ["auto", "Automático", SmartphoneIcon]] as const;
+  return (
+    <div className={`seg ${className}`} style={{ gridTemplateColumns: "1fr 1.05fr 1.3fr", gridAutoFlow: "row" }} role="group" aria-label="Aparência">
+      {opts.map(([k, l, Icon]) => <button key={k} type="button" aria-pressed={theme === k} onClick={() => applyTheme(k)}><Icon size={18} />{l}</button>)}
+    </div>
   );
 }

@@ -1,20 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { deleteContact } from "@/app/app/contatos/actions";
+import { TrashIcon } from "../icons";
+import { ask, toast } from "../ui/feedback";
 
 export function DeleteContactButton({ id, name }: { id: string; name: string }) {
   const router = useRouter();
-  const [err, setErr] = useState("");
   const [pending, start] = useTransition();
   return (
-    <div>
-      <button type="button" disabled={pending} className="min-h-11 text-sm text-red-700 underline"
-        onClick={() => { if (confirm(`Excluir o contato ${name}? O histórico dele também será apagado. Isso não pode ser desfeito.`)) start(async () => { const r = await deleteContact(id); if (r.ok) router.push("/app/contatos"); else setErr(r.error ?? "Erro."); }); }}>
-        {pending ? "Excluindo..." : "Excluir contato"}
-      </button>
-      {err && <p role="alert" className="text-sm text-red-700">{err}</p>}
-    </div>
+    <button type="button" disabled={pending} className="mini mini-bad !min-h-11" onClick={async () => {
+      if (!(await ask({ title: `Excluir ${name}?`, text: "O histórico desse contato também é apagado. Isso não tem volta.", yes: "Excluir contato", danger: true }))) return;
+      start(async () => { const r = await deleteContact(id); if (r.ok) { toast("Contato excluído"); router.push("/app/contatos"); } else toast(r.error ?? "Não deu certo. Tente de novo.", { bad: true }); });
+    }}>{pending ? <span className="spin" /> : <TrashIcon size={17} />}Excluir contato</button>
   );
 }

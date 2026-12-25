@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
+import { Tag } from "@/components/tag";
+import { PageHead } from "@/components/ui/page";
 import { createClient } from "@/lib/supabase/server";
 import { can, orgStatusLabels, requireAdmin, subStatusLabels } from "@/lib/admin";
 import { OrgStatusControl, SubscriptionControl } from "@/components/admin-controls";
@@ -16,8 +18,10 @@ type Detail = {
   audit: { action: string; entity_type: string; created_at: string }[];
 };
 
-const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("pt-BR") : "—");
-const fmtTime = (d: string) => new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
+const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "sem data");
+const fmtTime = (d: string) => new Date(d).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
+const acts: Record<string, string> = { insert: "Criou", update: "Alterou", delete: "Excluiu" };
+const things: Record<string, string> = { organizations: "a conta", subscriptions: "a assinatura", memberships: "um usuário", properties: "um imóvel", sites: "o site", leads: "um lead", contacts: "um contato", deals: "uma negociação", commissions: "uma comissão", rentals: "um aluguel", appointments: "um compromisso", tasks: "uma tarefa", plans: "um plano" };
 const UUID = /^[0-9a-f-]{36}$/i;
 
 export default async function BrokerDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -31,57 +35,27 @@ export default async function BrokerDetail({ params }: { params: Promise<{ id: s
   ]);
   const d = data as Detail | null;
   if (!d) notFound();
-  const card = "rounded-2xl border border-line bg-white p-5 md:p-7";
-  const sub = d.subscription;
+  const sub = d.subscription, ok = d.org.status === "active";
+  const facts: [string, string][] = [["Responsável", d.owner.name ?? "Não informado"], ["E-mail", d.owner.email ?? "Não informado"], ["Telefone", d.owner.phone ?? d.org.phone ?? "Não informado"], ["CRECI", d.org.creci ?? "Não informado"], ["Site", d.site ? `${d.site.slug}, ${d.site.is_published ? "no ar" : "fora do ar"}` : "Não criado"], ["Cadastro", fmt(d.org.created_at)]];
+  const stats: [number, string, string?][] = [[d.counts.properties, d.counts.properties === 1 ? "imóvel" : "imóveis", `${d.counts.properties_published} no site`], [d.counts.leads, d.counts.leads === 1 ? "lead" : "leads"], [d.counts.contacts, d.counts.contacts === 1 ? "contato" : "contatos"], [d.counts.deals, d.counts.deals === 1 ? "negociação" : "negociações"]];
   return (
-    <div className="space-y-6">
-      <Link href="/admin/corretores" className="text-sm text-muted underline underline-offset-4 hover:text-ink">← Corretores</Link>
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <>
+      <PageHead back={{ href: "/admin/corretores", label: "Corretores" }} title={d.org.name} note={d.owner.email} actions={<Tag tone={ok ? "green" : "red"}>{orgStatusLabels[d.org.status] ?? d.org.status}</Tag>} />
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">{stats.map(([n, l, h]) => <div key={l} className="flex flex-col-reverse justify-end border-l border-line pl-4 first:border-l-0 first:pl-0 max-sm:[&:nth-child(3)]:border-l-0 max-sm:[&:nth-child(3)]:pl-0"><dt className="text-tx2">{l}{h && <span className="hint block">{h}</span>}</dt><dd className="num text-[1.875rem] font-medium leading-9 tracking-[-0.035em]">{n}</dd></div>)}</dl>
+      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
         <div>
-          <h1 className="font-display text-3xl md:text-4xl">{d.org.name}</h1>
-          <p className="mt-1 text-muted">{d.owner.name} · {d.owner.email}</p>
+          <section aria-labelledby="d-ass" className="panel box mt-7"><h2 id="d-ass">Assinatura</h2><p className="mb-4 mt-0.5 text-sm text-tx2">{sub?.plan_name ? `${sub.plan_name}, ${(subStatusLabels[sub.status] ?? sub.status).toLowerCase()}${sub.trial_ends_at ? `, teste até ${fmt(sub.trial_ends_at)}` : ""}.` : "Sem assinatura."} O ajuste é manual; a cobrança automática ainda não existe.</p>
+            <SubscriptionControl orgId={d.org.id} plans={plans ?? []} planCode={sub?.plan_code ?? ""} status={sub?.status ?? "trialing"} trialEnds={sub?.trial_ends_at ? sub.trial_ends_at.slice(0, 10) : ""} allowed={can.billing(a.role)} />
+          </section>
+          <section aria-labelledby="d-conta" className="panel box mt-4"><h2 id="d-conta">Conta</h2><p className="mb-4 mt-0.5 text-sm text-tx2">Suspender tira o corretor do painel e o site dele do ar. Nada é apagado.</p><OrgStatusControl orgId={d.org.id} status={d.org.status} allowed={can.suspend(a.role)} /></section>
         </div>
-        <span className={`rounded-full px-3 py-1 text-sm font-semibold ${d.org.status === "active" ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-800"}`}>{orgStatusLabels[d.org.status] ?? d.org.status}</span>
+        <div>
+          <section aria-labelledby="d-info"><div className="sh"><h2 id="d-info">Dados</h2></div><dl className="dl">{facts.map(([l, v]) => <Fragment key={l}><dt>{l}</dt><dd>{v}</dd></Fragment>)}</dl></section>
+          <section aria-labelledby="d-log"><div className="sh"><h2 id="d-log">Últimos registros</h2></div>
+            {d.audit.length === 0 ? <p className="text-tx2">Nada registrado.</p> : <ul className="line-list">{d.audit.slice(0, 8).map((l, i) => <li key={i} data-auto><p>{acts[l.action] ?? l.action} {things[l.entity_type] ?? l.entity_type}</p><p className="hint">{fmtTime(l.created_at)}</p></li>)}</ul>}
+          </section>
+        </div>
       </div>
-
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-6">
-        {[["Imóveis", `${d.counts.properties} (${d.counts.properties_published} publicados)`], ["Leads", d.counts.leads], ["Contatos", d.counts.contacts], ["Negociações", d.counts.deals], ["Usuários", d.counts.members], ["Cadastro", fmt(d.org.created_at)]].map(([l, v]) => (
-          <div key={String(l)} className="bg-white p-4"><dt className="text-xs uppercase tracking-wider text-muted">{l}</dt><dd className="mt-1 font-display text-xl">{v}</dd></div>
-        ))}
-      </dl>
-
-      <section className={card} aria-labelledby="d-info">
-        <h2 id="d-info" className="font-display text-2xl">Dados</h2>
-        <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-          <div><dt className="text-muted">Responsável</dt><dd className="mt-0.5 font-medium">{d.owner.name ?? "—"}</dd></div>
-          <div><dt className="text-muted">E-mail</dt><dd className="mt-0.5 font-medium break-all">{d.owner.email ?? "—"}</dd></div>
-          <div><dt className="text-muted">Telefone</dt><dd className="mt-0.5 font-medium">{d.owner.phone ?? d.org.phone ?? "—"}</dd></div>
-          <div><dt className="text-muted">CRECI</dt><dd className="mt-0.5 font-medium">{d.org.creci ?? "—"}</dd></div>
-          <div><dt className="text-muted">Site</dt><dd className="mt-0.5 font-medium">{d.site ? `${d.site.slug} · ${d.site.is_published ? "publicado" : "não publicado"}` : "—"}</dd></div>
-          <div><dt className="text-muted">Plano</dt><dd className="mt-0.5 font-medium">{sub?.plan_name ?? "—"} · {subStatusLabels[sub?.status ?? ""] ?? "—"}{sub?.trial_ends_at ? ` (teste até ${fmt(sub.trial_ends_at)})` : ""}</dd></div>
-        </dl>
-      </section>
-
-      <section className={card} aria-labelledby="d-ass">
-        <h2 id="d-ass" className="font-display mb-4 text-2xl">Assinatura</h2>
-        <p className="mb-4 text-sm text-muted">Ajuste manual. A cobrança automática ainda não existe.</p>
-        <SubscriptionControl orgId={d.org.id} plans={plans ?? []} planCode={sub?.plan_code ?? ""} status={sub?.status ?? "trialing"} trialEnds={sub?.trial_ends_at ? sub.trial_ends_at.slice(0, 10) : ""} allowed={can.billing(a.role)} />
-      </section>
-
-      <section className={card} aria-labelledby="d-conta">
-        <h2 id="d-conta" className="font-display mb-2 text-2xl">Conta</h2>
-        <p className="mb-4 text-sm text-muted">Suspender tira o corretor do painel e o site dele do ar. Nada é apagado.</p>
-        <OrgStatusControl orgId={d.org.id} status={d.org.status} allowed={can.suspend(a.role)} />
-      </section>
-
-      <section className={card} aria-labelledby="d-log">
-        <h2 id="d-log" className="font-display mb-3 text-2xl">Últimos registros</h2>
-        {d.audit.length === 0 ? <p className="text-muted">Nada registrado.</p> : (
-          <ul className="divide-y divide-line text-sm">
-            {d.audit.map((l, i) => <li key={i} className="flex justify-between gap-4 py-2"><span>{l.action} · <span className="text-muted">{l.entity_type}</span></span><span className="text-muted">{fmtTime(l.created_at)}</span></li>)}
-          </ul>
-        )}
-      </section>
-    </div>
+    </>
   );
 }

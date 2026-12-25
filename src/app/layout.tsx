@@ -13,13 +13,13 @@ export const metadata: Metadata = {
   title: { default: "Aquilae System — O site e o CRM do corretor de imóveis", template: "%s | Aquilae System" },
   description: "Crie seu site imobiliário profissional, cadastre imóveis e acompanhe seus clientes em um só lugar.",
   metadataBase: new URL(getSiteUrl()),
-  icons: { icon: brand.icon, apple: "/brand/apple-touch-icon.png" },
+  icons: { icon: brand.icon, apple: "/brand/app-apple-180.png" },
   appleWebApp: { capable: true, title: "Aquilae", statusBarStyle: "default" },
   applicationName: "Aquilae System",
   openGraph: { siteName: brand.name, locale: "pt_BR", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#0F1318" }], width: "device-width", initialScale: 1, viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#F3F6FA" }, { media: "(prefers-color-scheme: dark)", color: "#0B1017" }], width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

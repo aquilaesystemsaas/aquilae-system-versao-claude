@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageHead } from "@/components/ui/page";
 import { createClient } from "@/lib/supabase/server";
 import { getWorkspace } from "@/lib/workspace";
 import { DealForm, type DealPropertyOption } from "@/components/crm/deal-form";
@@ -18,18 +18,16 @@ export default async function NewDealPage({ searchParams }: { searchParams: Prom
     supabase.from("deal_stages").select("id, name").eq("organization_id", org).eq("kind", "open").order("position"),
   ]);
   const ok = (v?: string) => (v && UUID.test(v) ? v : "");
-  const options: DealPropertyOption[] = (props ?? []).map((p) => ({ id: p.id, label: `${p.code} — ${p.title}`, sale: p.sale_price != null ? Number(p.sale_price) : null, rent: p.rent_price != null ? Number(p.rent_price) : null }));
+  const options: DealPropertyOption[] = (props ?? []).map((p) => ({ id: p.id, label: `${p.code}, ${p.title}`, sale: p.sale_price != null ? Number(p.sale_price) : null, rent: p.rent_price != null ? Number(p.rent_price) : null }));
+  const rent = (props ?? []).find((p) => p.id === sp.imovel)?.purpose === "rent";
   return (
-    <div className="mx-auto max-w-2xl">
-      <Link href="/app/negociacoes" className="text-sm text-muted underline">← Voltar às negociações</Link>
-      <h1 className="mt-3 font-display text-3xl">Nova negociação</h1>
-      <div className="mt-6 rounded-2xl border border-line bg-white p-4 sm:p-6">
-        <DealForm
-          v={{ title: "", deal_type: "sale", contact_id: ok(sp.contato), property_id: ok(sp.imovel), value: "", expected: "", notes: "", lead_id: ok(sp.lead) }}
-          contacts={(contacts ?? []).map((c) => ({ id: c.id, label: c.full_name }))} properties={options}
-          stages={(stages ?? []) as { id: string; name: string }[]} submitLabel="Criar negociação"
-        />
-      </div>
+    <div className="narrow">
+      <PageHead back={{ href: "/app/negociacoes", label: "Negociações" }} title="Nova negociação" note="Escolha o cliente e o imóvel. O valor vem sozinho." />
+      <DealForm
+        v={{ title: "", deal_type: rent ? "rent" : "sale", contact_id: ok(sp.contato), property_id: ok(sp.imovel), value: "", expected: "", notes: "", lead_id: ok(sp.lead) }}
+        contacts={(contacts ?? []).map((c) => ({ id: c.id, label: c.full_name }))} properties={options}
+        stages={(stages ?? []) as { id: string; name: string }[]} submitLabel="Criar negociação"
+      />
     </div>
   );
 }

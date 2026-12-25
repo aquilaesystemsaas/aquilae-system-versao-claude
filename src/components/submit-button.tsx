@@ -5,7 +5,7 @@ export function SubmitButton({ children, pending: label }: { children: React.Rea
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="btn btn-gold w-full">
-      {pending ? (label ?? "Aguarde...") : children}
+      {pending && <span className="spin" aria-hidden="true" />}{pending ? (label ?? "Aguarde").replace(/\.+$/, "") : children}
     </button>
   );
 }

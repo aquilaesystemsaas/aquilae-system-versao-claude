@@ -25,12 +25,14 @@ export function rentalLabel(r: Pick<RentalRow, "status" | "next_due" | "days_to_
   switch (rentalState(r)) {
     case "ended": return "Encerrado";
     case "done": return "Tudo pago";
-    case "late": return `Vencido há ${-d} ${d === -1 ? "dia" : "dias"}`;
+    case "late": return `Atrasado há ${-d} ${d === -1 ? "dia" : "dias"}`;
     case "soon": return d === 0 ? "Vence hoje" : d === 1 ? "Vence amanhã" : `Vence em ${d} dias`;
     default: return "Em dia";
   }
 }
 
+/** "5 de janeiro", para ler sem fazer conta. */
+export const dayMonth = (v: string) => new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${v.slice(0, 10)}T12:00:00Z`));
 /** Datas do banco são só dia ("2027-01-10"), sem hora: formata sem mexer em fuso. */
 export const brDate = (v: string) => v.slice(0, 10).split("-").reverse().join("/");
 export const monthName = (v: string) => new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${v.slice(0, 7)}-01T12:00:00Z`));
