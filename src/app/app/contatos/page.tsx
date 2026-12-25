@@ -42,7 +42,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
         <Empty icon={<UsersIcon size={24} />} title="Nenhum contato ainda" text="Cadastre quem você atende. Um lead também vira contato com um toque na ficha dele."><Link href="/app/contatos/novo" className="btn btn-gold"><PlusIcon size={19} />Novo contato</Link></Empty>
       ) : (
         <>
-          <div className="lg:max-w-[30rem]"><ListSearch placeholder="Nome, telefone, e-mail ou cidade" /></div>
+          <div className="lg:max-w-[30rem]"><ListSearch placeholder="Buscar contato" /></div>
           <nav aria-label="Tipo de contato" className="opts opts-x mt-3">
             <Link href={href({ tipo: null })} className="opt !min-h-10 !text-sm" aria-current={!kind ? "page" : undefined}>Todos</Link>
             {(Object.keys(contactKinds) as ContactKind[]).map((k) => <Link key={k} href={href({ tipo: k })} className="opt !min-h-10 !text-sm" aria-current={kind === k ? "page" : undefined}>{plural[k]}</Link>)}

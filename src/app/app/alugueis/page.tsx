@@ -55,7 +55,7 @@ export default async function RentalsPage({ searchParams }: { searchParams: Prom
         <>
           <section className="deep lg:grid lg:grid-cols-[auto_auto_1fr] lg:items-end lg:gap-12 lg:!py-5" aria-label="Resumo">
             <div><p className="n">{formatBRLTile(received)}</p><p>recebido neste mês</p></div>
-            <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-[rgba(163,187,219,.16)] pt-3.5 lg:mt-0 lg:gap-12 lg:border-0 lg:pt-0 [&_dd]:text-lg [&_dd]:font-semibold [&_dd]:tracking-[-0.02em] [&_dt]:text-sm [&_dt]:text-[#AEBAC9] [&>div]:flex [&>div]:flex-col-reverse [&>div]:justify-end">
+            <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.75rem),1fr))] gap-x-4 gap-y-3 border-t border-[rgba(163,187,219,.16)] pt-3.5 lg:mt-0 lg:gap-12 lg:border-0 lg:pt-0 [&_dd]:text-[clamp(1rem,4.8vw,1.125rem)] [&_dd]:font-semibold [&_dd]:tracking-[-0.02em] [&_dt]:text-sm [&_dt]:text-[#AEBAC9] [&>div]:flex [&>div]:flex-col-reverse [&>div]:justify-end">
               <div><dt>{late.length ? `em atraso, ${late.length === 1 ? "1 contrato" : `${late.length} contratos`}` : "nada em atraso"}</dt><dd className={`num ${late.length ? "text-[#F19A91]" : ""}`}>{formatBRLTile(lateValue)}</dd></div>
               <div><dt>por mês em {active.length === 1 ? "1 contrato" : `${active.length} contratos`}</dt><dd className="num">{formatBRLTile(perMonth)}</dd></div>
             </dl>

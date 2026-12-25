@@ -6,6 +6,7 @@ import { BellIcon, BuildingIcon, ChevronRightIcon, DownloadIcon, GlobeIcon, Lock
 import { NotificationPreferences, type PrefMap } from "@/components/notifications/preferences";
 import { PushCard } from "@/components/notifications/push-card";
 import { SignOutButton } from "@/components/sign-out-button";
+import { MotionSwitch } from "@/components/motion-switch";
 import { ThemeSegment } from "@/components/theme-toggle";
 import { EditSheet } from "@/components/ui/edit-sheet";
 import { PageHead } from "@/components/ui/page";
@@ -47,10 +48,10 @@ export default async function SettingsPage() {
     <div className="narrow">
       <PageHead title="Configurações" />
 
-      <section className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-4" aria-label="Você">
+      <section className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-[clamp(0.625rem,3.6vw,1rem)]" aria-label="Você">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {photo ? <img src={photo} alt="" className="h-16 w-16 rounded-[1.25rem] bg-alt object-cover object-top" /> : <span className="flex h-16 w-16 items-center justify-center rounded-[1.25rem] bg-[color:var(--c-deep)] text-[1.375rem] font-medium text-[#E6D9B4]" aria-hidden="true">{initials}</span>}
-        <div className="min-w-0"><h2 className="truncate text-[1.1875rem] leading-6">{name}</h2><p className="truncate text-tx2">{p?.creci ? `Corretor, CRECI ${p.creci}` : [p?.city, p?.state].filter(Boolean).join(", ") || "Corretor autônomo"}</p></div>
+        <div className="min-w-0"><h2 className="line-clamp-2 text-[clamp(1rem,4.8vw,1.1875rem)] leading-6">{name}</h2><p className="text-[clamp(0.875rem,4vw,1rem)] leading-5 text-tx2">{p?.creci ? `Corretor, CRECI ${p.creci}` : [p?.city, p?.state].filter(Boolean).join(", ") || "Corretor autônomo"}</p></div>
         <EditSheet label="Editar seus dados" title="Seus dados" trigger="Editar" className="btn btn-sm btn-line"><ProfileForm v={{ full_name: p?.full_name ?? "", phone: p?.phone ?? "", whatsapp: p?.whatsapp ?? "", creci: p?.creci ?? "", city: p?.city ?? "", state: p?.state ?? "" }} /></EditSheet>
       </section>
 
@@ -74,6 +75,7 @@ export default async function SettingsPage() {
         <PushCard userId={ws.userId} bare />
         <EditSheet label="O que a Aquilae avisa" title="O que a Aquilae avisa" text="Escolha os assuntos e onde quer receber." className="set-r" trigger={<><BellIcon size={22} /><span><strong>O que a Aquilae avisa</strong><small>Leads, agenda, atrasos e aluguéis</small></span><span className="v">{go}</span></>}><NotificationPreferences initial={prefMap} /></EditSheet>
         <div className="pb-4"><div className="set-r !pb-2.5"><SunIcon size={22} /><strong>Aparência</strong></div><ThemeSegment className="max-[359px]:[&_svg]:hidden" /></div>
+        <MotionSwitch />
         <InstallApp className="set-r" icon label={<strong>Instalar o app neste aparelho</strong>} />
       </div>
 

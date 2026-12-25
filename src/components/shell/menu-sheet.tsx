@@ -49,20 +49,20 @@ export function MenuSheet({ open, onClose, ws, counts }: { open: boolean; onClos
       <div onClick={(e) => { if ((e.target as HTMLElement).closest("a")) onClose(); }}>
         <div className="grid grid-cols-[3rem_minmax(0,1fr)_2.75rem] items-center gap-3.5 pt-1">
           <Avatar name={ws.fullName} size={48} />
-          <div className="min-w-0"><p className="truncate text-[1.125rem] font-semibold leading-6 tracking-[-0.018em]">{ws.fullName}</p><p className="truncate text-sm text-tx2">{ws.subscription?.plan_name ? `Plano ${ws.subscription.plan_name}` : ws.organization.name}</p></div>
+          <div className="min-w-0"><p className="line-clamp-2 text-[1.125rem] font-semibold leading-6 tracking-[-0.018em]">{ws.fullName}</p><p className="line-clamp-2 text-sm text-tx2">{ws.subscription?.plan_name ? `Plano ${ws.subscription.plan_name}` : ws.organization.name}</p></div>
           <button type="button" className="icb -mr-2" onClick={onClose} aria-label="Fechar"><XIcon size={22} /></button>
         </div>
 
         {site !== null && (
-          <section className="-mx-1 mt-4 grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-3.5 rounded-3xl bg-card p-2.5 shadow-[inset_0_0_0_1px_var(--c-line)]" aria-label="Meu site">
+          <section className="-mx-1 mt-4 grid grid-cols-[clamp(4.5rem,25vw,6rem)_minmax(0,1fr)] items-center gap-[clamp(0.625rem,3.4vw,0.875rem)] rounded-3xl bg-card p-2.5 shadow-[inset_0_0_0_1px_var(--c-line)]" aria-label="Meu site">
             {site?.image
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={site.image} alt="" className="thumb h-24 w-24 !rounded-2xl" />
-              : <span className={`thumb flex h-24 w-24 items-center justify-center !rounded-2xl text-muted ${site ? "" : "sk"}`}>{site && <GlobeIcon size={26} />}</span>}
+              ? <img src={site.image} alt="" className="thumb aspect-square w-full !rounded-2xl" />
+              : <span className={`thumb flex aspect-square w-full items-center justify-center !rounded-2xl text-muted ${site ? "" : "sk"}`}>{site && <GlobeIcon size={26} />}</span>}
             <div className="min-w-0">
               <h2 className="text-base font-semibold"><Link href="/app/site">Meu site</Link></h2>
               <p className="text-sm text-tx2">{site ? (site.live ? (site.count === 1 ? "1 imóvel no ar" : `${site.count} imóveis no ar`) : "Ainda não publicado") : <span className="sk mt-1 h-4 w-28" />}</p>
-              <div className="mt-2.5 flex gap-2">
+              <div className="mt-2.5 flex flex-wrap gap-2 [&>*]:flex-auto sm:[&>*]:flex-none">
                 {site?.live
                   ? <><ShareLink url={url} title={ws.organization.name} className="btn btn-sm btn-gold !px-3.5"><SendIcon size={17} strokeWidth={2} />Compartilhar</ShareLink><a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-line !px-3.5">Abrir</a></>
                   : <Link href="/app/site" className="btn btn-sm btn-gold !px-3.5">{site ? "Publicar meu site" : "Meu site"}</Link>}
@@ -71,22 +71,22 @@ export function MenuSheet({ open, onClose, ws, counts }: { open: boolean; onClos
           </section>
         )}
 
-        <nav aria-label="Todas as páginas" className="mt-3.5 grid grid-cols-2 gap-x-5">
+        <nav aria-label="Todas as páginas" className="mt-3.5 grid grid-cols-2 gap-x-[clamp(0.75rem,5vw,1.25rem)]">
           {menuKeys.map((k) => {
             const i = items[k], n = counts[k] ?? 0;
             const href = k === "help" ? `/app/ajuda/${topicForPath(path).slug}` : i.href;
             return (
-              <Link key={k} href={href} className="grid h-[3.375rem] grid-cols-[1.375rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-hair font-semibold tracking-[-0.01em] [&:nth-last-child(-n+2)]:border-b-0">
-                <i.Icon size={21} className="text-tx2" /><span className="truncate">{i.label}</span>
+              <Link key={k} href={href} className="grid h-[3.375rem] grid-cols-[1.375rem_minmax(0,1fr)_auto] items-center gap-[clamp(0.375rem,2.8vw,0.75rem)] border-b border-hair text-[clamp(0.75rem,3.95vw,1rem)] font-semibold tracking-[-0.015em] [&:nth-last-child(-n+2)]:border-b-0">
+                <i.Icon size={21} className="text-tx2" /><span className="min-w-0 leading-[1.125rem]">{i.label}</span>
                 {n > 0 && <b className="min-w-5 rounded-full bg-strong px-1.5 text-center text-xs font-semibold leading-5 text-[color:var(--c-strong-tx)]">{n}<span className="sr-only"> para ver</span></b>}
               </Link>
             );
           })}
-          <span className="grid h-[3.375rem] grid-cols-[1.375rem_minmax(0,1fr)] items-center gap-3 text-muted"><SoonIcon size={21} /><span className="leading-[1.125rem]">Assinatura<span className="block text-xs leading-[0.9375rem]">em breve</span></span></span>
+          <span className="grid h-[3.375rem] grid-cols-[1.375rem_minmax(0,1fr)] items-center gap-[clamp(0.375rem,2.8vw,0.75rem)] text-[clamp(0.75rem,3.95vw,1rem)] text-muted"><SoonIcon size={21} /><span className="leading-[1.125rem]">Assinatura<span className="block text-xs leading-[0.9375rem]">em breve</span></span></span>
         </nav>
 
         <ThemeSegment className="-mx-1 mt-3" />
-        <div className="mt-2 flex justify-around gap-2">
+        <div className="mt-2 flex flex-wrap justify-around gap-x-2">
           <InstallApp icon className="flex min-h-11 items-center gap-2 px-3 text-sm font-semibold text-tx2" />
           <span className="flex items-center text-tx2"><LogOutIcon size={18} /><SignOutButton className="min-h-11 pl-2 pr-3 text-sm font-semibold" /></span>
         </div>

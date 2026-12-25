@@ -10,10 +10,10 @@ export function SearchForm({ action, values = {}, auto = false, className = "" }
   return (
     <Form action={action} role="search" aria-label="Buscar imóveis" className={`panel p-2.5 text-tx md:p-3 ${className}`}>
       <div className="flex gap-2">
-        <label className="relative min-w-0 flex-1"><span className="sr-only">Bairro, cidade ou nome</span><SearchIcon size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" /><input name="local" defaultValue={values.local ?? ""} maxLength={60} placeholder="Bairro ou cidade" enterKeyHint="search" className="field !pl-11" /></label>
-        <button type="submit" className="btn st-btn !min-h-[3.125rem] flex-none">Buscar</button>
+        <label className="relative min-w-0 flex-1"><span className="sr-only">Bairro, cidade ou nome</span><SearchIcon size={20} className="pointer-events-none absolute left-4 top-1/2 hidden -translate-y-1/2 text-muted sm:block" /><input name="local" defaultValue={values.local ?? ""} maxLength={60} placeholder="Bairro ou cidade" enterKeyHint="search" className="field sm:!pl-11" /></label>
+        <button type="submit" className="btn st-btn !min-h-[3.125rem] flex-none max-sm:!px-4"><SearchIcon size={20} className="sm:hidden" /><span className="max-sm:sr-only">Buscar</span></button>
       </div>
-      <div className="-mx-2.5 mt-2.5 flex gap-2 overflow-x-auto px-2.5 py-0.5 [scrollbar-width:none] md:mx-0 md:px-0" role="group" aria-label="Filtros">
+      <div className="mt-2.5 flex flex-wrap gap-1.5 sm:gap-2 [&>*]:flex-auto sm:[&>*]:flex-none max-sm:[&>.opt]:!text-sm" role="group" aria-label="Filtros">
         {([["", "Todos"], ["sale", "Comprar"], ["rent", "Alugar"]] as const).map(([k, l]) => <label key={k} className="opt !min-h-11"><input type="radio" name="finalidade" value={k} defaultChecked={(values.finalidade ?? "") === k} onChange={change} className="sr-only" />{l}</label>)}
         <select name="tipo" aria-label="Tipo de imóvel" defaultValue={values.tipo ?? ""} onChange={change} className={sel}><option value="">Tipo</option>{Object.entries(propertyTypes).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         <select name="quartos" aria-label="Quartos" defaultValue={values.quartos ?? ""} onChange={change} className={sel}><option value="">Quartos</option>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} ou mais</option>)}</select>

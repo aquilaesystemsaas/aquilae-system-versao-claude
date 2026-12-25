@@ -52,12 +52,12 @@ export const maskMoney = (v: string) => { const d = v.replace(/\D/g, "").replace
 function PersonField({ people, value, onPick, text, onText }: { people: Person[]; value: Person | null; onPick: (p: Person | null) => void; text: string; onText: (v: string) => void }) {
   if (value) return (
     <div className="flex items-center gap-3 border-b border-hair2 pb-2.5">
-      <Avatar name={value.name} size={40} /><div className="min-w-0 flex-1"><p className="text-sm text-tx2">Com quem</p><p className="truncate text-[1.0625rem] font-semibold">{value.name}</p></div>
+      <Avatar name={value.name} size={40} /><div className="min-w-0 flex-1"><p className="text-sm text-tx2">Com quem</p><p className="line-clamp-2 text-[1.0625rem] font-semibold leading-6">{value.name}</p></div>
       <button type="button" className="icb text-muted" aria-label="Trocar a pessoa" onClick={() => onPick(null)}><XIcon size={18} /></button>
     </div>
   );
   const t = plain(text.trim());
-  const list = (t ? people.filter((p) => plain(p.name).includes(t) || (t.replace(/\D/g, "").length > 3 && (p.phone ?? "").replace(/\D/g, "").includes(t.replace(/\D/g, "")))) : people).slice(0, t ? 4 : 5);
+  const list = (t ? people.filter((p) => plain(p.name).includes(t) || (t.replace(/\D/g, "").length > 3 && (p.phone ?? "").replace(/\D/g, "").includes(t.replace(/\D/g, "")))) : people).slice(0, 4);
   return (
     <div>
       <label className="big"><span>Com quem</span><input value={text} onChange={(e) => onText(e.target.value)} placeholder="Nome do cliente" autoComplete="off" maxLength={120} /></label>
@@ -75,7 +75,7 @@ function PropField({ props, value, onPick, label }: { props: Prop[]; value: stri
     <div>
       <p className="text-sm text-tx2">{label}</p>
       {q !== null && <input autoFocus className="field mt-2" placeholder="Nome do imóvel" value={q} onChange={(e) => setQ(e.target.value)} />}
-      <div className="pick">
+      <div className="pick roll">
         {(q !== null ? list : ordered).slice(0, q !== null ? 12 : 6).map((p) => (
           <button key={p.id} type="button" aria-pressed={p.id === value} onClick={() => onPick(p.id === value ? "" : p.id)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -149,8 +149,8 @@ export function CreateSheet({ seed, onClose }: { seed: CreateSeed | null; onClos
 
   return (
     <Sheet open={seed !== null} onClose={onClose} label="Criar">
-      <div className="opts opts-x lg:pt-4" role="group" aria-label="O que você quer criar">
-        {TABS.map(([k, l]) => <button key={k} type="button" className="opt" aria-pressed={kind === k} onClick={() => { if (k === "rental") { onClose(); router.push("/app/alugueis/novo"); return; } setErr(""); setKind(k); }}>{l}</button>)}
+      <div className="seg lg:mt-4" role="group" aria-label="O que você quer criar">
+        {TABS.map(([k, l]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => { if (k === "rental") { onClose(); router.push("/app/alugueis/novo"); return; } setErr(""); setKind(k); }}>{l}</button>)}
       </div>
       <form className="pt-5" onSubmit={(e) => { e.preventDefault(); if (!pending) submit(); }}>
         {kind === "lead" && (
@@ -164,7 +164,7 @@ export function CreateSheet({ seed, onClose }: { seed: CreateSeed | null; onClos
         )}
         {kind === "visit" && (
           <div className="space-y-4">
-            <div className="seg [&>button]:!px-0 [&>button]:!text-[0.8125rem]" role="group" aria-label="Tipo">{(Object.keys(appointmentTypes) as AppointmentType[]).map((k) => <button key={k} type="button" aria-pressed={f.type === k} onClick={() => put({ type: k })}>{k === "other" ? "Outro" : alone[k]}</button>)}</div>
+            <div className="opts opts-x" role="group" aria-label="Tipo">{(Object.keys(appointmentTypes) as AppointmentType[]).map((k) => <button key={k} type="button" className="opt" aria-pressed={f.type === k} onClick={() => put({ type: k })}>{k === "other" ? "Outro" : alone[k]}</button>)}</div>
             <PersonField people={data.people} value={f.person} onPick={(p) => put({ person: p })} text={f.who} onText={(v) => put({ who: v })} />
             <When value={f.when} onChange={(v) => put({ when: v })} busy={data.apps} />
             <PropField props={data.props} value={f.prop} onPick={(v) => put({ prop: v })} label="Imóvel" />
@@ -181,8 +181,8 @@ export function CreateSheet({ seed, onClose }: { seed: CreateSeed | null; onClos
         )}
         {kind === "task" && (
           <div className="space-y-4">
-            <label className="big"><span>O que precisa fazer</span><input value={f.title} onChange={(e) => put({ title: e.target.value })} placeholder="Ligar para retornar a proposta" maxLength={200} autoComplete="off" /></label>
-            <div className="opts opts-x" role="group" aria-label="Até quando">{dues.map(([v, l]) => <button key={l} type="button" className="opt" aria-pressed={f.due === v} onClick={() => put({ due: v })}>{l}</button>)}
+            <label className="big"><span>O que precisa fazer</span><input value={f.title} onChange={(e) => put({ title: e.target.value })} placeholder="Retornar a proposta" maxLength={200} autoComplete="off" /></label>
+            <div className="grid grid-cols-3 gap-1.5 [&>.opt]:!px-1 [&>.opt]:!text-sm" role="group" aria-label="Até quando">{dues.map(([v, l]) => <button key={l} type="button" className="opt" aria-pressed={f.due === v} onClick={() => put({ due: v })}>{l}</button>)}
               <label className="opt" data-on={Boolean(f.due) && !dues.some(([v]) => v === f.due) ? "" : undefined}>{f.due && !dues.some(([v]) => v === f.due) ? `${labelDay(f.due.slice(0, 10))}, ${f.due.slice(11)}` : "Escolher"}<input type="datetime-local" value={f.due} onChange={(e) => put({ due: e.target.value })} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* o toque já abre */ } }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Escolher data e hora" /></label></div>
             <details><summary className={more}>Mais opções</summary>
               <div className="space-y-4 pt-1">
@@ -197,7 +197,7 @@ export function CreateSheet({ seed, onClose }: { seed: CreateSeed | null; onClos
           <div className="space-y-4">
             <div><h2 className="text-[1.625rem] font-semibold leading-8 tracking-[-0.03em]">Novo imóvel</h2><p className="text-tx2">Cria um rascunho e já abre para as fotos.</p></div>
             <label className="big"><span>Nome do anúncio</span><input ref={first} value={f.title} onChange={(e) => put({ title: e.target.value })} placeholder="Casa com piscina e vista" maxLength={160} autoComplete="off" /></label>
-            <div className="opts opts-x" role="group" aria-label="Tipo de imóvel">{Object.entries(propertyTypes).map(([k, l]) => <button key={k} type="button" className="opt" aria-pressed={f.ptype === k} onClick={() => put({ ptype: k })}>{l.split(" / ")[0]}</button>)}</div>
+            <div className="roll" role="group" aria-label="Tipo de imóvel">{Object.entries(propertyTypes).map(([k, l]) => <button key={k} type="button" className="opt" aria-pressed={f.ptype === k} onClick={() => put({ ptype: k })}>{l.split(" / ")[0]}</button>)}</div>
             <div className="seg" role="group" aria-label="Finalidade">{[["sale", "Venda"], ["rent", "Aluguel"]].map(([k, l]) => <button key={k} type="button" aria-pressed={f.purpose === k} onClick={() => put({ purpose: k })}>{l}</button>)}</div>
             <label className="big"><span>{f.purpose === "rent" ? "Aluguel por mês" : "Valor"}</span><span className="!flex items-baseline gap-2 !text-[1.3125rem] !leading-[1.875rem] font-semibold !text-[color:var(--c-text)]">R$<input value={f.price} onChange={(e) => put({ price: maskMoney(e.target.value) })} inputMode="numeric" placeholder="0" /></span></label>
             <div className="grid grid-cols-2 gap-4"><label className="big"><span>Bairro</span><input value={f.hood} onChange={(e) => put({ hood: e.target.value })} maxLength={120} autoComplete="off" /></label><label className="big"><span>Cidade</span><input value={f.city} onChange={(e) => put({ city: e.target.value })} maxLength={120} autoComplete="address-level2" /></label></div>

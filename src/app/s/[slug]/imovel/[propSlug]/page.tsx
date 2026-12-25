@@ -115,7 +115,7 @@ export default async function PropertyPage({ params }: { params: Params }) {
 
       {others.length > 0 && <section aria-labelledby="outros" className="mt-14 px-5 lg:px-0"><h2 id="outros" className="st-h2 mb-6">Veja também</h2><ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{others.map((x) => <li key={x.id}><PropertyCard p={x} base={base} /></li>)}</ul></section>}
 
-      {wa && <div className="buybar"><p className="num min-w-0 truncate text-[1.1875rem] font-semibold leading-6 tracking-[-0.03em]">{label}</p><a href={wa} target="_blank" rel="noopener noreferrer" className="btn st-btn flex-none"><WhatsAppIcon size={20} />Falar<span className="sr-only"> sobre este imóvel no WhatsApp (abre em nova aba)</span></a></div>}
+      {wa && <div className="buybar"><p className="num min-w-0 text-[1.1875rem] font-semibold leading-6 tracking-[-0.03em]">{label.split(" ou ").map((t, i) => <span key={t} className={i ? "block text-sm font-medium leading-5 tracking-normal text-tx2" : "block"}>{i ? `ou ${t}` : t}</span>)}</p><a href={wa} target="_blank" rel="noopener noreferrer" className="btn st-btn flex-none"><WhatsAppIcon size={20} />Falar<span className="sr-only"> sobre este imóvel no WhatsApp (abre em nova aba)</span></a></div>}
     </div>
   );
 }

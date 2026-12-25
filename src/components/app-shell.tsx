@@ -6,6 +6,7 @@ import { topicForPath } from "@/lib/help";
 import type { Workspace } from "@/lib/workspace";
 import { brand } from "@/config/brand";
 import { Avatar } from "./avatar";
+import { City } from "./city";
 import { CommitLogin } from "./commit-login";
 import { HelpIcon, LogOutIcon, MoreIcon, PlusIcon, SearchIcon } from "./icons";
 import { AppWorker, InstallApp } from "./install-app";
@@ -90,6 +91,7 @@ export function AppShell({ ws, counts = {}, unread = 0, hello, children }: { ws:
         </aside>
 
         <div className="main">
+          <City veil="top" calm /><City veil="foot" calm />
           <header className="topbar" data-solid={solid ? "" : undefined}>
             <Link href="/app" aria-label="Início" className="flex h-11 items-center">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -103,7 +105,7 @@ export function AppShell({ ws, counts = {}, unread = 0, hello, children }: { ws:
               <Avatar name={ws.fullName} size={36} />{others > 0 && <i aria-hidden="true" className="icb-dot !right-1 !top-1" />}
             </button>
           </header>
-          {ws.organization.status !== "active" && <p role="alert" className="mt-2 rounded-2xl bg-[color:var(--c-red-bg)] px-4 py-3 font-semibold text-[color:var(--c-red-tx)]">Sua conta está suspensa. Entre em contato com o suporte da Aquilae.</p>}
+          {ws.organization.status !== "active" && <p role="alert" className="relative mt-2 rounded-2xl bg-[color:var(--c-red-bg)] px-4 py-3 font-semibold text-[color:var(--c-red-tx)]">Sua conta está suspensa. Entre em contato com o suporte da Aquilae.</p>}
           <div className="relative mx-auto max-w-[72rem]">
             <div className="tools">
               <button type="button" className="tools-s" onClick={() => setSearch(true)}><SearchIcon size={18} />Buscar cliente, imóvel ou negócio<kbd>Ctrl K</kbd></button>

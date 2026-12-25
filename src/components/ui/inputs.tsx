@@ -29,7 +29,7 @@ export function Stepper({ label, value, onChange, max = 50 }: { label: string; v
 
 /** Opções lado a lado em botões. */
 export function Choice({ label, options, value, onChange, scroll = false }: { label: string; options: [string, string][]; value: string; onChange: (v: string) => void; scroll?: boolean }) {
-  return <div className={`opts ${scroll ? "opts-x" : ""}`} role="group" aria-label={label}>{options.map(([k, l]) => <button key={k} type="button" className="opt" aria-pressed={value === k} onClick={() => onChange(k)}>{l}</button>)}</div>;
+  return <div className={scroll ? "roll" : "opts"} role="group" aria-label={label}>{options.map(([k, l]) => <button key={k} type="button" className="opt" aria-pressed={value === k} onClick={() => onChange(k)}>{l}</button>)}</div>;
 }
 
 /** Liga/desliga com explicação ao lado. */

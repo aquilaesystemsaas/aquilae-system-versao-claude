@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { fmtTime } from "@/lib/crm";
 import { Outcome, type Past } from "../crm/outcome";
 import { CheckIcon } from "../icons";
@@ -72,22 +72,30 @@ export function DayRuler({ items, now: first }: { items: DayItem[]; now: string 
   const now = useNow(first);
   const [open, setOpen] = useState<DayItem | null>(null);
   const hour = (v: string | number) => { const [h, m] = fmtTime(new Date(v)).split(":").map(Number); return h + m / 60; };
+  // a largura da régua decide quantos cartões cabem lado a lado; o que não couber desce para a linha de baixo
+  const box = useRef<HTMLDivElement>(null);
+  const [px, setPx] = useState(860);
+  useEffect(() => {
+    const e = box.current; if (!e) return;
+    const o = new ResizeObserver(() => { if (e.clientWidth) setPx(e.clientWidth); }); o.observe(e);
+    return () => o.disconnect();
+  }, []);
   const { from, to, lanes, flip } = useMemo(() => {
     const hs = items.map((a) => hour(a.starts));
-    const wide = items.map((a) => (new Date(a.starts).getTime() <= now ? 3.2 : a.image ? 3 : 2.4));
     const from = Math.floor(Math.min(8, ...hs)), to = Math.min(24, Math.ceil(Math.max(19, ...hs.map((h) => h + 0.5))));
+    const wide = items.map((a) => (new Date(a.starts).getTime() <= now ? 296 : a.image ? 262 : 200) / (px / (to - from)));
     // perto do fim da régua, o cartão fica à esquerda da hora para não sair do quadro
     const flip = hs.map((h) => (h - from) / (to - from) > 0.64);
     const ends: number[] = [];
     const lanes = items.map((a, i) => { const h = hs[i], w = wide[i], s = flip[i] ? h - w : h; let l = ends.findIndex((e) => e <= s); if (l < 0) l = ends.length; ends[l] = s + w; return l; });
     return { from, to, lanes, flip };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a largura só muda quando um compromisso passa
-  }, [items, items.filter((a) => new Date(a.starts).getTime() <= now).length]);
+  }, [items, px, items.filter((a) => new Date(a.starts).getTime() <= now).length]);
   const x = (h: number) => `${((h - from) / (to - from)) * 100}%`;
   const n = hour(now), rows = Math.max(1, ...lanes.map((l) => l + 1));
   return (
     <>
-      <div className="relative mx-1 mt-2" style={{ height: `${2.25 + rows * 4.125 + 1.25}rem` }}>
+      <div ref={box} className="relative mx-1 mt-2" style={{ height: `${2.25 + rows * 4.125 + 1.25}rem` }}>
         {Array.from({ length: to - from + 1 }, (_, i) => <i key={i} className="absolute inset-y-0 w-px bg-hair not-italic" style={{ left: x(from + i) }}>{i < to - from && <span className="absolute -bottom-0.5 left-[7px] text-[0.8125rem] leading-4 text-muted">{from + i}h</span>}</i>)}
         {n >= from && n <= to && <div className="absolute bottom-[1.125rem] top-0 z-[2] w-0.5 rounded bg-[color:var(--c-goldline)]" style={{ left: x(n) }} suppressHydrationWarning><b className="absolute -top-0.5 left-[9px] bg-card pr-1 text-[0.8125rem] font-bold leading-4" suppressHydrationWarning>{fmtTime(new Date(now))}</b><span className="absolute -left-1 top-px h-2.5 w-2.5 rounded-full bg-[color:var(--c-goldline)]" /></div>}
         {items.map((a, i) => {

@@ -86,9 +86,9 @@ export function Funnel({ stages, cards: initial, move, base, noun, lossTitle, re
       {/* celular */}
       <div className="lg:hidden">
         <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-5 bg-[color:var(--c-glass)] px-5 pt-1 [backdrop-filter:blur(18px)]">
-          <div ref={bar} className="steps" role="group" aria-label="Etapas">
-            {stages.map((s) => { const n = byStage.get(s.id)?.length ?? 0; return <button key={s.id} type="button" aria-pressed={s.id === active} disabled={n === 0} onClick={() => goTo(s.id)}><b>{n}</b>{shortStage(s.name)}</button>; })}
-          </div>
+          {filled.length > 1 && <div ref={bar} className="roll steps" role="group" aria-label="Etapas">
+            {filled.map((s) => <button key={s.id} type="button" aria-pressed={s.id === active} onClick={() => goTo(s.id)}><b>{byStage.get(s.id)?.length ?? 0}</b>{shortStage(s.name)}</button>)}
+          </div>}
         </div>
         <div className="flex items-center justify-between pt-3 text-sm text-tx2"><span>{total} em aberto</span>{cards.length > 0 && <button type="button" className="mini !min-h-9 text-tx" aria-pressed={moving} onClick={() => setMoving((v) => !v)}>{moving ? "Pronto" : "Mover"}</button>}</div>
         {filled.map((s) => {

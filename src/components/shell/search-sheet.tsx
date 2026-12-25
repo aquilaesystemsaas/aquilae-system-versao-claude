@@ -47,7 +47,7 @@ export function SearchSheet({ open, onClose }: { open: boolean; onClose: () => v
           <label className="relative block">
             <span className="sr-only">Buscar cliente, imóvel ou negócio</span>
             <SearchIcon size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
-            <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} className="field !pl-12 !pr-12" placeholder="Nome, telefone, imóvel ou código" enterKeyHint="search" autoComplete="off" maxLength={80} />
+            <input ref={input} value={q} onChange={(e) => setQ(e.target.value)} className="field !pl-12 !pr-12" placeholder="Cliente ou imóvel" enterKeyHint="search" autoComplete="off" maxLength={80} />
             {q && <button type="button" onClick={() => { setQ(""); input.current?.focus(); }} className="icb absolute right-0.5 top-1/2 -translate-y-1/2 text-muted" aria-label="Limpar"><XIcon size={18} /></button>}
           </label>
         </div>

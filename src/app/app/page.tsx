@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BrandBackdrop } from "@/components/brand-backdrop";
+import { City } from "@/components/city";
 import { Countdown, DayLine, DayRuler, type DayItem } from "@/components/home/day";
 import { Waiting, type Wait } from "@/components/home/waiting";
 import { BuildingIcon, CalendarIcon, CameraIcon, CheckIcon, ChevronRightIcon, GlobeIcon, OpenIcon, PenIcon, PlusIcon, RouteIcon, SendIcon, SmartphoneIcon, UserIcon, WhatsAppIcon } from "@/components/icons";
@@ -172,7 +172,7 @@ export default async function HomePage() {
           <div className="relative">
             <section className="win" aria-label="Em destaque">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {win.image ? <img src={win.image} alt="" fetchPriority="high" /> : <div className="zone-dark absolute inset-0"><BrandBackdrop mark="top" corners="bottom" /></div>}
+              {win.image ? <img src={win.image} alt="" fetchPriority="high" /> : <div className="zone-dark absolute inset-0"><City veil="win" /></div>}
               <div className="win-cap"><p className="win-k">{win.k}</p><h2>{win.title}</h2><p>{win.text}</p></div>
             </section>
             <nav aria-label="Ações rápidas" className={`win-bar ${win.actions.length === 2 ? "two" : ""}`}>{win.actions}</nav>
@@ -213,13 +213,13 @@ export default async function HomePage() {
 
       <div className="mt-8 lg:mt-5 lg:grid lg:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)] lg:gap-5">
         {live.length > 0 || won.length > 0 ? (
-          <section className="deep lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-center lg:gap-6 lg:!px-[1.375rem]" aria-label="Previsão de comissão">
+          <section className="deep lg:!px-[1.375rem] min-[1360px]:grid min-[1360px]:grid-cols-[14rem_minmax(0,1fr)] min-[1360px]:items-center min-[1360px]:gap-6" aria-label="Previsão de comissão">
             <div>
               <p className="n"><Link href="/app/negociacoes">{formatBRLTile(forecast || total)}</Link></p>
               <p>{forecast ? "de comissão prevista em " : "em "}{forecast ? plural(live.length, "negócio", "negócios") : plural(live.length, "negócio aberto", "negócios abertos")}</p>
               {s && Number(s.sales_total_value) > 0 && <p className="mt-1 text-sm text-[#8B99AB]">{formatBRLTile(Number(s.sales_total_value))} já concluídos</p>}
             </div>
-            <ul className="fly lg:!mt-1">
+            <ul className="fly min-[1360px]:!mt-1">
               {flow.map(([label, list], i) => (
                 <li key={label} className={i < far ? (i === 0 ? "to" : "on") : ""}>
                   {list.length ? <span className="pics">{list.slice(0, 2).map((d, k) => d.img

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { brand } from "@/config/brand";
 import { Avatar } from "./avatar";
+import { City } from "./city";
 import { CommitLogin } from "./commit-login";
 import { CardIcon, ChartIcon, LogOutIcon, ShieldIcon, UsersIcon } from "./icons";
 import { Logo } from "./logo";
@@ -37,6 +38,7 @@ export function AdminShell({ role, email, open, children }: { role: string; emai
         </div>
       </aside>
       <div className="main">
+        <City veil="top" calm /><City veil="foot" calm />
         <header className="topbar" data-solid={solid ? "" : undefined}>
           <Link href="/admin" aria-label="Visão geral" className="flex h-11 items-center gap-2.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -44,7 +46,7 @@ export function AdminShell({ role, email, open, children }: { role: string; emai
           </Link>
           <span className="flex-1" /><ThemeToggle short className="icb" /><SignOutButton className="mini !min-h-10" />
         </header>
-        <main id="conteudo" key={path} className="page">{children}</main>
+        <main id="conteudo" key={path} className="page relative">{children}</main>
       </div>
       <nav aria-label="Administração" className="dock" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>{links.map((l) => <Link key={l.href} href={l.href} aria-current={active(path, l.href) ? "page" : undefined}><l.Icon size={22} strokeWidth={1.7} />{l.href.endsWith("privacidade") && open > 0 && <b>{open}<span className="sr-only"> em aberto</span></b>}{l.href.endsWith("privacidade") ? "LGPD" : l.label}</Link>)}</nav>
       <AskHost /><Toaster /><CommitLogin />

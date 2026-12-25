@@ -46,8 +46,8 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
         <Empty icon={<BuildingIcon size={24} />} title="Cadastre seu primeiro imóvel" text="Nome, valor e fotos já bastam para divulgar. Leva poucos minutos."><CreateButton seed={{ kind: "property" }} className="btn btn-gold"><PlusIcon size={19} />Novo imóvel</CreateButton></Empty>
       ) : (
         <>
-          <div className="lg:max-w-[30rem]"><ListSearch placeholder="Nome, código, bairro ou cidade" /></div>
-          <nav aria-label="Situação" className="opts opts-x mb-3 mt-3 lg:mb-5">{tabs.map(([k, l]) => <Link key={k} href={href(k)} className="opt !min-h-10 !text-sm" aria-current={status === k ? "page" : undefined}>{l}</Link>)}</nav>
+          <div className="lg:max-w-[30rem]"><ListSearch placeholder="Buscar imóvel" /></div>
+          <nav aria-label="Situação" className="seg mb-3 mt-3 lg:mb-5 lg:w-fit">{tabs.map(([k, l]) => <Link key={k} href={href(k)} aria-current={status === k ? "page" : undefined}>{l}</Link>)}</nav>
           {!error && props?.length === 0 && <Empty title="Nenhum imóvel aqui" text={q ? `Nada para “${q}”.` : "Nenhum imóvel nessa situação."} />}
         </>
       )}
@@ -71,8 +71,8 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
                   {live && <ShareLink url={`${base}/imovel/${p.slug}`} title={p.title} label={`Divulgar ${p.title}`} className="wa up -mt-1 hidden sm:inline-flex"><SendIcon size={18} /></ShareLink>}
                 </div>
                 <p className="num mt-0.5 font-semibold">{price ? <>{formatBRLTile(Number(price))}{p.purpose === "rent" && <span className="font-medium text-tx2"> por mês</span>}</> : <span className="font-medium text-tx2">Sem valor</span>}</p>
-                <p className="truncate text-sm text-tx2">{specs || p.code}</p>
-                <p className="mt-0.5 flex items-center gap-1.5 text-[0.8125rem] leading-5 text-tx2"><i className={`h-[7px] w-[7px] flex-none rounded-full ${live ? "bg-[color:var(--c-green-tx)]" : p.status === "sold" || p.status === "rented" ? "bg-gold" : "bg-[color:var(--c-line2)]"}`} /><span className="truncate">{live ? "No site" : p.status === "published" ? (!base ? "Aguardando o site" : "Falta confirmar as fotos") : st?.label}{n > 0 ? `, ${n} ${n === 1 ? "interessado" : "interessados"}` : p.status === "draft" && tips[0] ? `, ${score}% pronto` : ""}</span></p>
+                <p className="text-sm leading-5 text-tx2">{specs || p.code}</p>
+                <p className="mt-0.5 flex items-start gap-1.5 text-[0.8125rem] leading-5 text-tx2"><i className={`mt-[0.40625rem] h-[7px] w-[7px] flex-none rounded-full ${live ? "bg-[color:var(--c-green-tx)]" : p.status === "sold" || p.status === "rented" ? "bg-gold" : "bg-[color:var(--c-line2)]"}`} /><span className="min-w-0">{live ? "No site" : p.status === "published" ? (!base ? "Aguardando o site" : "Falta confirmar as fotos") : st?.label}{n > 0 ? `, ${n} ${n === 1 ? "interessado" : "interessados"}` : p.status === "draft" && tips[0] ? `, ${score}% pronto` : ""}</span></p>
               </div>
             </li>
           );

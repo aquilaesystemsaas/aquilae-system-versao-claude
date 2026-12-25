@@ -39,7 +39,7 @@ export function DealForm({ v, contacts, properties, stages, submitLabel }: {
       <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
         <div>
           <label htmlFor="dl-title" className="lbl">Nome da negociação {!v.id && <span className="font-normal">(opcional)</span>}</label>
-          <input id="dl-title" name="title" maxLength={200} defaultValue={v.title} className="field" placeholder="Se deixar vazio, usa o cliente e o imóvel" required={Boolean(v.id)} />
+          <input id="dl-title" name="title" maxLength={200} defaultValue={v.title} className="field" placeholder="Preenche sozinho" required={Boolean(v.id)} />
         </div>
         <div>
           <span className="lbl">Tipo</span><input type="hidden" name="deal_type" value={type} />

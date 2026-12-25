@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AutoScroll } from "@/components/auto-scroll";
 import { BrandBackdrop } from "@/components/brand-backdrop";
+import { City } from "@/components/city";
 import { DayTour, Shot, type DayStep } from "@/components/day-tour";
 import { BellIcon, ChartIcon, CheckIcon, ChevronDownIcon, KeyIcon, PlayIcon, ShieldIcon, SmartphoneIcon, UsersIcon } from "@/components/icons";
 import { PlansSection } from "@/components/plans-section";
@@ -38,10 +39,9 @@ export default function HomePage() {
     <>
       <AutoScroll />
       <div className="relative isolate overflow-hidden bg-band text-tx">
-        <BrandBackdrop wide />
         <SiteHeader />
         <main id="conteudo">
-          <section className="mx-auto grid max-w-[72rem] items-center gap-10 px-5 pt-28 md:px-6 md:pt-36 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pb-10" aria-labelledby="titulo">
+          <section className="relative isolate overflow-hidden" aria-labelledby="titulo"><City veil="hero" /><BrandBackdrop wide mark="none" corners="top" /><div className="mx-auto grid max-w-[72rem] items-center gap-10 px-5 pt-28 md:px-6 md:pt-36 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pb-10">
             <div className="hero-rise lg:pb-16">
               <h1 id="titulo" className="font-display text-[2.625rem] leading-[2.8125rem] sm:text-[3.25rem] sm:leading-[3.5rem] xl:text-[4rem] xl:leading-[4.25rem]">O escritório inteiro de quem trabalha sozinho</h1>
               <p className="mt-5 max-w-[31rem] text-[1.0625rem] leading-7 text-tx2 md:text-lg md:leading-8">Um site com o seu nome para o cliente e um painel simples para você. Imóveis, leads, visitas e comissões no mesmo lugar.</p>
@@ -50,15 +50,15 @@ export default function HomePage() {
                 <Link href="#video" className="btn btn-line !min-h-[3.25rem] !px-4 sm:!px-5"><PlayIcon size={18} />Ver o vídeo</Link>
               </div>
             </div>
-            {/* o site que o cliente vê, atrás; o painel que o corretor usa, na frente */}
-            <div className="hero-rise relative mx-auto h-[25rem] w-full max-w-[26rem] sm:h-[30rem] lg:h-[36rem] lg:max-w-none" style={{ animationDelay: "0.12s" }}>
-              <div className="phone absolute left-0 top-16 w-[11.5rem] sm:w-[14rem] lg:left-2 lg:top-24 lg:w-[15.5rem]"><div>
+            {/* o site que o cliente vê e o painel que o corretor usa, lado a lado: um não cobre o texto do outro */}
+            <div className="hero-rise mx-auto flex w-full max-w-[26rem] items-start justify-between pb-12 lg:max-w-[33rem] lg:pb-0" style={{ animationDelay: "0.12s" }}>
+              <div className="phone mt-14 w-[46%] !rounded-[1.75rem] !p-1.5 [&>div]:!rounded-[1.4375rem] lg:mt-24"><div>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/telas/site.webp" width={640} height={1385} alt="Site de um corretor feito com a Aquilae" loading="lazy" decoding="async" />
               </div></div>
-              <div className="phone absolute right-0 top-0 w-[13.25rem] sm:w-[16rem] lg:right-2 lg:w-[18rem]"><div><Shot name="inicio" alt="Tela de início do painel, com a próxima visita do dia" /></div></div>
+              <div className="phone w-[51.5%] !rounded-[2rem] !p-1.5 [&>div]:!rounded-[1.625rem]"><div><Shot name="inicio" alt="Tela de início do painel, com a próxima visita do dia" /></div></div>
             </div>
-          </section>
+          </div></section>
 
           <section id="video" className="relative scroll-mt-4 border-t border-hair bg-band px-5 pb-16 pt-12 md:px-6 md:pb-28 md:pt-20" aria-labelledby="video-titulo">
             <div className="mx-auto max-w-[56rem]">
@@ -78,7 +78,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="bg-[color:var(--c-deep)] text-[#EDF1F7]" aria-labelledby="site-titulo">
+      <section className="zone-dark relative isolate overflow-hidden bg-[color:var(--c-bg)] text-[#EDF1F7]" aria-labelledby="site-titulo">
+        <City veil="deep" />
         <div className="pg grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
           <div>
             <h2 id="site-titulo" className="pg-h">Um site com o seu nome, sem chamar programador</h2>
@@ -111,7 +112,7 @@ export default function HomePage() {
       </section>
 
       <section className="relative isolate overflow-hidden bg-band text-tx" aria-labelledby="fim-titulo">
-        <BrandBackdrop mark="center" />
+        <City veil="end" />
         <div className="mx-auto max-w-[44rem] px-5 py-20 text-center md:py-32">
           <h2 id="fim-titulo" className="pg-h md:!text-[3.25rem] md:!leading-[3.625rem]">Seu escritório digital, pronto para atender</h2>
           <Link href="/cadastro" className="btn btn-gold mt-8 !min-h-[3.25rem] !px-7">Criar minha conta</Link>

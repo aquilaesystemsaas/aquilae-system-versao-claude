@@ -22,7 +22,7 @@ export function DayTour({ steps }: { steps: DayStep[] }) {
         </div>
         <div id="dia-tela" role="tabpanel" aria-labelledby={`dia-${i}`} className="phone"><div className="shots">{steps.map((s, k) => <Shot key={s.shot} name={s.shot} alt={`Tela da Aquilae: ${s.title}`} on={k === i} />)}</div></div>
       </div>
-      <ol data-autoscroll tabIndex={0} aria-label="Um dia de trabalho" className="snap-row !gap-4 lg:hidden [&>li]:!flex-[0_0_17.5rem]">
+      <ol data-autoscroll tabIndex={0} aria-label="Um dia de trabalho" className="snap-row edge !gap-4 lg:hidden [&>li]:!flex-[0_0_17.5rem]">
         {steps.map((s) => (
           <li key={s.time}>
             <p className="now !mr-[-1rem] !h-8 !grid-cols-[3rem_minmax(0,1fr)]" aria-hidden="true"><span className="!text-[0.9375rem]">{s.time}</span><i /></p>

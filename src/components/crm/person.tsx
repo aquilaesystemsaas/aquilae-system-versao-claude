@@ -40,9 +40,9 @@ export function Conversations({ items, leadId, contactId, dealId, name }: { item
         <label><span className="sr-only">Anotar o que aconteceu{name ? ` com ${name}` : ""}</span>
           <textarea ref={box} rows={on ? 3 : 1} value={text} onFocus={() => setOn(true)} onChange={(e) => setText(e.target.value)} placeholder="Anotar o que aconteceu" maxLength={5000} className="field !min-h-[3.125rem] !resize-none" /></label>
         {on && (
-          <div className="mt-2.5 flex items-center gap-2">
-            <div className="min-w-0 flex-1 overflow-hidden"><div className="opts opts-x !mx-0 !px-0.5">{kinds.map((k) => <button key={k} type="button" className="opt !min-h-10 !px-3 !text-sm" aria-pressed={type === k} onClick={() => setKind(k)}>{activityTypes[k]}</button>)}</div></div>
-            <button type="submit" className="btn btn-sm btn-gold shrink-0" disabled={pending || text.trim().length < 2}>Anotar</button>
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            {kinds.map((k) => <button key={k} type="button" className="opt !min-h-10 !px-3 !text-sm" aria-pressed={type === k} onClick={() => setKind(k)}>{activityTypes[k]}</button>)}
+            <button type="submit" className="btn btn-sm btn-gold ml-auto" disabled={pending || text.trim().length < 2}>Anotar</button>
           </div>
         )}
       </form>

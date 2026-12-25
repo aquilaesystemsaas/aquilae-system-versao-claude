@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { BrandBackdrop } from "@/components/brand-backdrop";
+import { City } from "@/components/city";
 import { company } from "@/config/company";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -8,12 +9,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
   return (
     <div className="auth min-h-dvh bg-band text-tx lg:grid lg:grid-cols-[0.9fr_1.1fr]">
       <aside className="relative isolate hidden flex-col justify-between overflow-hidden border-r border-hair p-12 lg:flex">
-        <BrandBackdrop mark="center" corners="bottom" />
+        <City veil="side" />
         <Link href="/" aria-label="Voltar ao início" className="w-fit"><Logo height={64} /></Link>
         <p className="max-w-md font-display text-5xl leading-[1.08]">Um endereço profissional para cada imóvel que você <span className="text-accent">vende.</span></p>
       </aside>
       <div className="relative isolate flex min-h-dvh flex-col overflow-hidden px-6">
-        <div className="lg:hidden"><BrandBackdrop /></div>
+        <div className="lg:hidden"><City veil="auth" /><BrandBackdrop corners="top" /></div>
         <header className="pt-[calc(3.5rem+env(safe-area-inset-top))] lg:hidden">
           <Link href="/" aria-label="Voltar ao início" className="mx-auto block w-fit"><Logo height={68} /></Link>
         </header>

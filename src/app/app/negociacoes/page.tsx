@@ -54,7 +54,7 @@ export default async function DealsPage() {
         <>
           <section className="deep mb-5 lg:grid lg:grid-cols-[auto_auto_1fr] lg:items-end lg:gap-12 lg:!py-5" aria-label="Resumo">
             <div><p className="n">{formatBRLTile(expected)}</p><p>de comissão a receber</p></div>
-            <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-[rgba(163,187,219,.16)] pt-3.5 lg:mt-0 lg:gap-12 lg:border-0 lg:pt-0 [&_dd]:text-lg [&_dd]:font-semibold [&_dd]:tracking-[-0.02em] [&_dt]:text-sm [&_dt]:text-[#AEBAC9] [&>div]:flex [&>div]:flex-col-reverse [&>div]:justify-end"><div><dt>já recebida</dt><dd className="num">{formatBRLTile(received)}</dd></div><div><dt>em {open.length} {open.length === 1 ? "negócio aberto" : "negócios abertos"}</dt><dd className="num">{formatBRLTile(openValue)}</dd></div></dl>
+            <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.75rem),1fr))] gap-x-4 gap-y-3 border-t border-[rgba(163,187,219,.16)] pt-3.5 lg:mt-0 lg:gap-12 lg:border-0 lg:pt-0 [&_dd]:text-[clamp(1rem,4.8vw,1.125rem)] [&_dd]:font-semibold [&_dd]:tracking-[-0.02em] [&_dt]:text-sm [&_dt]:text-[#AEBAC9] [&>div]:flex [&>div]:flex-col-reverse [&>div]:justify-end"><div><dt>já recebida</dt><dd className="num">{formatBRLTile(received)}</dd></div><div><dt>em {open.length} {open.length === 1 ? "negócio aberto" : "negócios abertos"}</dt><dd className="num">{formatBRLTile(openValue)}</dd></div></dl>
           </section>
           <Funnel stages={(stages ?? []) as Stage[]} cards={cards} move={moveDeal} base="/app/negociacoes" noun={["negociação", "negociações"]} lossTitle="Por que a negociação se perdeu?" reasons={dealLostReasons} />
         </>

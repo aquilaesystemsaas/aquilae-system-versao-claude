@@ -21,7 +21,7 @@ const TIMES = Array.from({ length: 27 }, (_, i) => `${String(8 + Math.floor(i / 
 /** Dia e hora em dois toques. "Outra data" e "Outra hora" abrem o seletor do próprio aparelho. */
 export function When({ value, onChange, busy = [] }: { value: string; onChange: (v: string) => void; busy?: { at: string; title: string }[] }) {
   const [day, time] = value.split("T");
-  const days = Array.from({ length: 8 }, (_, i) => add(todayKey(), i));
+  const days = Array.from({ length: 7 }, (_, i) => add(todayKey(), i));
   const listed = days.includes(day), slot = TIMES.includes(time);
   const row = useRef<HTMLDivElement>(null);
   useEffect(() => { // mostra a hora escolhida sem a pessoa precisar deslizar
@@ -31,11 +31,11 @@ export function When({ value, onChange, busy = [] }: { value: string; onChange: 
   const same = busy.filter((b) => b.at.startsWith(day)).sort((a, b) => a.at.localeCompare(b.at));
   return (
     <div className="space-y-2.5">
-      <div className="opts opts-x" role="group" aria-label="Dia">
+      <div className="grid grid-cols-4 gap-1.5 [&>.opt]:!px-1 [&>.opt]:!text-sm" role="group" aria-label="Dia">
         {days.map((d) => <button key={d} type="button" className="opt" aria-pressed={d === day} onClick={() => onChange(`${d}T${time}`)}>{labelDay(d)}</button>)}
-        <label className="opt" data-on={!listed ? "" : undefined}>{listed ? "Outra data" : dayName(day)}<input type="date" value={day} min={todayKey()} onChange={(e) => e.target.value && onChange(`${e.target.value}T${time}`)} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* o toque já abre */ } }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Escolher outra data" /></label>
+        <label className="opt" data-on={!listed ? "" : undefined}>{listed ? "Outro" : dayName(day)}<input type="date" value={day} min={todayKey()} onChange={(e) => e.target.value && onChange(`${e.target.value}T${time}`)} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* o toque já abre */ } }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Escolher outra data" /></label>
       </div>
-      <div ref={row} className="opts opts-x" role="group" aria-label="Hora">
+      <div ref={row} className="roll" role="group" aria-label="Hora">
         {TIMES.map((t) => <button key={t} type="button" className="opt num !px-3" aria-pressed={t === time} onClick={() => onChange(`${day}T${t}`)}>{t}</button>)}
         <label className="opt num" data-on={!slot ? "" : undefined}>{slot ? "Outra hora" : time}<input type="time" value={time} onChange={(e) => e.target.value && onChange(`${day}T${e.target.value}`)} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* o toque já abre */ } }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Escolher outra hora" /></label>
       </div>

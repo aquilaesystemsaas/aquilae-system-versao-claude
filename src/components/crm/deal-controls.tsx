@@ -63,7 +63,7 @@ export function CommissionCard({ dealId, dealValue, c }: { dealId: string; dealV
   return (
     <section className="deep" aria-label="Comissão">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">{set ? <><p className="n !text-[2rem] !leading-10">{formatBRLTile(c.value!)}</p><p>{status === "received" ? "de comissão recebida" : status === "canceled" ? "comissão cancelada" : "de comissão prevista"}{c.percentage ? `, ${c.percentage}%` : ""}</p></> : <><p className="text-lg font-semibold text-[#EDF1F7]">Comissão</p><p className="text-[#AEBAC9]">Diga o percentual e a conta sai sozinha.</p></>}
+        <div className="min-w-0">{set ? <><p className="n !text-[clamp(1.375rem,8.2vw,2rem)]">{formatBRLTile(c.value!)}</p><p>{status === "received" ? "de comissão recebida" : status === "canceled" ? "comissão cancelada" : "de comissão prevista"}{c.percentage ? `, ${c.percentage}%` : ""}</p></> : <><p className="text-lg font-semibold text-[#EDF1F7]">Comissão</p><p className="text-[#AEBAC9]">Diga o percentual e a conta sai sozinha.</p></>}
           {set && (status === "received" ? c.receivedLabel : c.dueLabel) && <p className="mt-0.5 text-sm text-[#8B99AB]">{status === "received" ? `Em ${c.receivedLabel}` : `Para ${c.dueLabel}`}</p>}</div>
         <EditSheet label="Editar comissão" title="Comissão" trigger={set ? "Editar" : "Definir"} className="mini shrink-0 !text-[#EDF1F7] !shadow-[inset_0_0_0_1px_rgba(200,218,242,.28)]"><CommissionForm dealId={dealId} dealValue={dealValue} c={{ ...c, status }} /></EditSheet>
       </div>

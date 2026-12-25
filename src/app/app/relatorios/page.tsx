@@ -62,7 +62,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
         <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-10">
           <section className="deep" aria-label="Comissões">
             <p className="n">{formatBRLTile(Number(s.commission_received))}</p><p>de comissão recebida {period.text}</p>
-            <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-[rgba(163,187,219,.16)] pt-3.5 [&_dd]:text-lg [&_dd]:font-semibold [&_dd]:tracking-[-0.02em] [&_dt]:text-sm [&_dt]:text-[#AEBAC9] [&>div]:flex [&>div]:flex-col-reverse [&>div]:justify-end">
+            <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.75rem),1fr))] gap-x-4 gap-y-3 border-t border-[rgba(163,187,219,.16)] pt-3.5 [&_dd]:text-[clamp(1rem,4.8vw,1.125rem)] [&_dd]:font-semibold [&_dd]:tracking-[-0.02em] [&_dt]:text-sm [&_dt]:text-[#AEBAC9] [&>div]:flex [&>div]:flex-col-reverse [&>div]:justify-end">
               <div><dt>a receber{late > 0 && <span className="block text-[#F19A91]">{formatBRLTile(late)} em atraso</span>}</dt><dd className="num">{formatBRLTile(Number(s.commission_expected))}</dd></div>
               <div><dt>em {s.pipeline_open_count === 1 ? "1 negócio aberto" : `${s.pipeline_open_count} negócios abertos`}</dt><dd className="num">{formatBRLTile(Number(s.pipeline_open_value))}</dd></div>
             </dl>

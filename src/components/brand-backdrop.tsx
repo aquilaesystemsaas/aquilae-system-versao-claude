@@ -26,7 +26,6 @@ export function BrandBackdrop({ mark = "top", corners = "both", wide = false }: 
           <path d="M0 0H462L334 180Q314 212 276 226L0 332Z" fill={`url(#${id}p1)`} />
           <path d="M0 0H325L240 112Q219 143 184 152L0 200Z" fill="var(--c-plate)" fillOpacity="0.55" />
           <path className="bb-line" pathLength="1" d="M0 200L184 152Q219 143 240 112L325 0" stroke={`url(#${id}g1)`} />
-          <path className="bb-run" pathLength="1" d="M0 200L184 152Q219 143 240 112L325 0" />
         </svg>
       )}
       {corners !== "top" && (
@@ -42,7 +41,6 @@ export function BrandBackdrop({ mark = "top", corners = "both", wide = false }: 
           <path d="M320 0Q150 74 76 138Q24 184 -84 372H320Z" fill={`url(#${id}p2)`} />
           <path d="M66 372L186 190Q211 152 250 134L320 108V372Z" fill="var(--c-plate)" fillOpacity="0.55" />
           <path className="bb-line" pathLength="1" d="M66 372L186 190Q211 152 250 134L320 108" stroke={`url(#${id}g2)`} />
-          <path className="bb-run bb-run-2" pathLength="1" d="M66 372L186 190Q211 152 250 134L320 108" />
         </svg>
       )}
     </div>

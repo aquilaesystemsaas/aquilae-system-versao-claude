@@ -42,7 +42,7 @@ export default async function SiteLayout({ children, params }: { children: React
           <Link href={base || "/"} aria-label={`${brand}, página inicial`} className="mr-auto flex min-h-11 min-w-0 items-center">
             {logo
               // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={logo} alt={brand} className="h-9 w-auto max-w-[11rem] object-contain object-left md:h-10" /> : <span className="truncate text-lg font-semibold tracking-[-0.025em]">{brand}</span>}
+              ? <img src={logo} alt={brand} className="h-9 w-auto max-w-[11rem] object-contain object-left md:h-10" /> : <span className="line-clamp-2 text-[clamp(0.9375rem,4.6vw,1.125rem)] font-semibold leading-[1.2] tracking-[-0.025em]">{brand}</span>}
           </Link>
           <nav aria-label="Principal" className="flex items-center">{links.map(([h, l], i) => <Link key={h} href={h} className={`hover:underline hover:underline-offset-4 ${i && l !== "Contato" ? "!hidden lg:!inline-flex" : ""}`}>{l}</Link>)}</nav>
           {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-sm st-btn !hidden lg:!inline-flex"><WhatsAppIcon size={19} />WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>}

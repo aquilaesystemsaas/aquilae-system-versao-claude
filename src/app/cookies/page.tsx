@@ -12,17 +12,19 @@ const rows = [
   ["Conteúdo de terceiros", "YouTube (youtube-nocookie.com)", "Exibe vídeos de imóveis. O YouTube pode usar cookies ao carregar o vídeo.", "Conforme o provedor", "Só com consentimento ou clique para carregar"],
 ];
 
+const cols = ["Categoria", "Nome", "Finalidade", "Duração", "Condição"];
+
 export default function Page() {
   return (
     <LegalPage title="Política de cookies">
       <p>Cookies são pequenos arquivos guardados no seu navegador. Usamos apenas os necessários para o site funcionar e, <strong>somente se você permitir</strong>, os de estatística e de conteúdo de terceiros.</p>
 
       <H2>Quais cookies usamos</H2>
-      <div className="overflow-x-auto" role="region" aria-label="Tabela de cookies" tabIndex={0}>
-        <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
+      <div>
+        <table className="w-full border-collapse text-left text-sm max-md:block">
           <caption className="sr-only">Lista de cookies e tecnologias similares</caption>
-          <thead><tr className="border-b border-line">{["Categoria", "Nome", "Finalidade", "Duração", "Condição"].map((h) => <th key={h} scope="col" className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>
-          <tbody>{rows.map((r) => <tr key={r[1]} className="border-b border-line align-top">{r.map((c, i) => <td key={i} className="py-2.5 pr-4">{c}</td>)}</tr>)}</tbody>
+          <thead className="max-md:sr-only"><tr className="border-b border-line">{cols.map((h) => <th key={h} scope="col" className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>
+          <tbody className="max-md:block">{rows.map((r) => <tr key={r[1]} className="border-b border-line align-top max-md:block max-md:py-3">{r.map((c, i) => <td key={i} data-l={cols[i]} className="py-2.5 pr-4 max-md:grid max-md:grid-cols-[6rem_minmax(0,1fr)] max-md:gap-3 max-md:py-1 max-md:pr-0 max-md:before:font-semibold max-md:before:content-[attr(data-l)]">{c}</td>)}</tr>)}</tbody>
         </table>
       </div>
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrandBackdrop } from "@/components/brand-backdrop";
+import { City } from "@/components/city";
 import { Logo } from "@/components/logo";
 
 export const metadata: Metadata = { title: "Página não encontrada", robots: { index: false } };
@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Página não encontrada", robots: { 
 export default function NotFound() {
   return (
     <main id="conteudo" className="relative isolate flex min-h-dvh flex-col overflow-hidden bg-band px-6 text-tx">
-      <BrandBackdrop mark="center" corners="bottom" />
+      <City veil="auth" />
       <Link href="/" aria-label="Aquilae, página inicial" className="w-fit py-6"><Logo height={42} /></Link>
       <div className="m-auto max-w-md pb-24 text-center">
         <h1 className="font-display text-[2.25rem] leading-[2.625rem]">Esta página não existe</h1>

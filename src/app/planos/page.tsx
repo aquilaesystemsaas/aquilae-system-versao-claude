@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AutoScroll } from "@/components/auto-scroll";
 import { BrandBackdrop } from "@/components/brand-backdrop";
+import { City } from "@/components/city";
 import { PlansSection } from "@/components/plans-section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -12,7 +13,7 @@ export default function PlanosPage() {
     <>
       <AutoScroll />
       <div className="relative isolate overflow-hidden bg-band text-tx">
-        <BrandBackdrop wide />
+        <City veil="page" /><BrandBackdrop wide mark="none" corners="top" />
         <SiteHeader />
         <main id="conteudo" className="pg !pt-28 md:!pt-40">
           <h1 className="pg-h md:text-center">Um plano para cada fase da sua carreira</h1>

@@ -25,7 +25,7 @@ export function ListSearch({ placeholder, name = "q" }: { placeholder: string; n
     <div role="search"><label className="relative block">
       <span className="sr-only">{placeholder}</span>
       {busy ? <span className="spin absolute left-4 top-1/2 -mt-2 text-muted" /> : <SearchIcon size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />}
-      <input value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} className="field !pl-11 !pr-11" autoComplete="off" enterKeyHint="search" maxLength={80} />
+      <input value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} className={`field !pl-11 ${v ? "!pr-11" : ""}`} autoComplete="off" enterKeyHint="search" maxLength={80} />
       {v && <button type="button" className="icb !absolute right-0.5 top-1/2 -translate-y-1/2 text-muted" aria-label="Limpar busca" onClick={() => setV("")}><XIcon size={17} /></button>}
     </label></div>
   );

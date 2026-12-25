@@ -133,15 +133,15 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
         {tab === 0 && (
           <div className="space-y-8">
             <section aria-labelledby="s-mod"><h2 id="s-mod" className="lbl">Modelo</h2>
-              <div role="radiogroup" aria-label="Modelo do site" className="-mx-5 flex gap-3 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 xl:grid-cols-5">
-                {(Object.keys(layoutInfo) as LayoutKey[]).map((k) => <button key={k} type="button" role="radio" aria-checked={v.layout === k} onClick={() => chooseLayout(k)} className="group w-[8.25rem] flex-none text-left sm:w-auto"><LayoutThumb kind={k} on={v.layout === k} /><span className={`mt-2.5 flex items-center gap-1 font-semibold ${v.layout === k ? "" : "text-tx2"}`}>{layoutInfo[k].label}{v.layout === k && <CheckIcon size={16} strokeWidth={2.4} />}</span></button>)}
+              <div role="radiogroup" aria-label="Modelo do site" className="grid grid-cols-3 gap-x-3 gap-y-4 xl:grid-cols-5">
+                {(Object.keys(layoutInfo) as LayoutKey[]).map((k) => <button key={k} type="button" role="radio" aria-checked={v.layout === k} onClick={() => chooseLayout(k)} className="group min-w-0 text-left"><LayoutThumb kind={k} on={v.layout === k} /><span className={`mt-2 flex items-center gap-1 text-[clamp(0.8125rem,3.9vw,1rem)] font-semibold ${v.layout === k ? "" : "text-tx2"}`}>{layoutInfo[k].label}{v.layout === k && <CheckIcon size={16} strokeWidth={2.4} />}</span></button>)}
               </div>
               <p className="hint mt-2">{layoutInfo[v.layout].desc}</p>
             </section>
             <section aria-labelledby="s-cor"><h2 id="s-cor" className="lbl">Cores</h2>
-              <div role="radiogroup" aria-label="Cores do site" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <div role="radiogroup" aria-label="Cores do site" className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,8.25rem),1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]">
                 {[...(Object.keys(themes) as ThemeKey[]).map((k) => [k, themes[k].label, themes[k].primary, themes[k].accent] as const), ["custom", "Escolher cores", v.theme_primary, v.theme_accent] as const].map(([k, l, a, b]) => (
-                  <button key={k} type="button" role="radio" aria-checked={v.theme_preset === k} onClick={() => set("theme_preset", k)} className={`flex min-h-14 items-center gap-2.5 rounded-2xl p-2 pr-3 text-left text-sm font-semibold leading-tight ${v.theme_preset === k ? "shadow-[inset_0_0_0_2px_var(--c-goldline)]" : "text-tx2 shadow-[inset_0_0_0_1px_var(--c-line2)]"}`}>
+                  <button key={k} type="button" role="radio" aria-checked={v.theme_preset === k} onClick={() => set("theme_preset", k)} className={`flex min-h-14 min-w-0 items-center gap-[clamp(0.4375rem,2.6vw,0.625rem)] rounded-2xl p-2 pr-[clamp(0.375rem,3vw,0.75rem)] text-left text-[clamp(0.8125rem,3.7vw,0.875rem)] font-semibold leading-tight ${v.theme_preset === k ? "shadow-[inset_0_0_0_2px_var(--c-goldline)]" : "text-tx2 shadow-[inset_0_0_0_1px_var(--c-line2)]"}`}>
                     <span className="relative h-10 w-10 flex-none overflow-hidden rounded-xl ring-1 ring-black/10" style={{ background: a }}><i className="absolute bottom-0 right-0 h-5 w-5 rounded-tl-lg" style={{ background: b }} /></span>{l}
                   </button>
                 ))}
@@ -200,7 +200,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
           <div className="grid gap-5 sm:grid-cols-2">
             <Field id="whatsapp" label="WhatsApp" hint="Com DDD. É o botão principal do site."><input {...bind("whatsapp")} type="tel" placeholder="(11) 91234-5678" /></Field>
             <Field id="contact_phone" label="Telefone"><input {...bind("contact_phone")} type="tel" /></Field>
-            <Field id="whatsapp_message" label="Mensagem que já vai escrita" hint="O cliente toca no WhatsApp e este texto aparece pronto." wide><input {...bind("whatsapp_message")} maxLength={300} placeholder="Olá! Vim pelo seu site e gostaria de mais informações." /></Field>
+            <Field id="whatsapp_message" label="Mensagem que já vai escrita" hint="O cliente toca no WhatsApp e este texto aparece pronto." wide><textarea {...bind("whatsapp_message")} rows={3} maxLength={300} placeholder="Olá! Vim pelo seu site e gostaria de mais informações." /></Field>
             <Field id="contact_email" label="E-mail"><input {...bind("contact_email")} type="email" /></Field>
             <Field id="address" label="Endereço do escritório, se tiver"><input {...bind("address")} /></Field>
             <h2 className="mt-3 text-lg sm:col-span-2">Redes sociais</h2>

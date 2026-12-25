@@ -51,7 +51,7 @@ export function ThemeSegment({ className = "" }: { className?: string }) {
   const { theme } = useTheme();
   const opts = [["light", "Claro", SunIcon], ["dark", "Escuro", MoonIcon], ["auto", "Automático", SmartphoneIcon]] as const;
   return (
-    <div className={`seg ${className}`} style={{ gridTemplateColumns: "1fr 1.05fr 1.3fr", gridAutoFlow: "row" }} role="group" aria-label="Aparência">
+    <div className={`seg max-[349px]:[&_svg]:hidden ${className}`} role="group" aria-label="Aparência">
       {opts.map(([k, l, Icon]) => <button key={k} type="button" aria-pressed={theme === k} onClick={() => applyTheme(k)}><Icon size={18} />{l}</button>)}
     </div>
   );

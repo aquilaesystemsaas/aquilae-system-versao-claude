@@ -22,7 +22,7 @@ export function LeadNext({ id, nextAction, nextAt, notes }: { id: string; nextAc
   const free = v.nextAt && !quick.some(([k]) => k === v.nextAt);
   return (
     <div className="space-y-3">
-      <label className="block"><span className="sr-only">Próximo passo</span><input className="field" value={v.nextAction} maxLength={200} onChange={(e) => setV({ ...v, nextAction: e.target.value })} onBlur={() => save(v)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} placeholder="Enviar fotos do apartamento" enterKeyHint="done" /></label>
+      <label className="block"><span className="sr-only">Próximo passo</span><input className="field" value={v.nextAction} maxLength={200} onChange={(e) => setV({ ...v, nextAction: e.target.value })} onBlur={() => save(v)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} placeholder="Ex.: enviar as fotos" enterKeyHint="done" /></label>
       {v.nextAction.trim() && (
         <div className="opts" role="group" aria-label="Quando">
           {quick.map(([k, l]) => <button key={l} type="button" className="opt !min-h-10 !px-3 !text-sm" aria-pressed={v.nextAt === k} onClick={() => at(v.nextAt === k ? "" : k)}>{l}</button>)}

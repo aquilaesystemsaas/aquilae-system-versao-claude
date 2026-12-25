@@ -53,7 +53,7 @@ export function ContactForm({ v = emptyContact, submitLabel = "Salvar contato" }
         </div>
         <div>
           <label htmlFor="ct-uf" className="lbl">UF</label>
-          <input id="ct-uf" name="state" maxLength={2} defaultValue={v.state} autoCapitalize="characters" className="field uppercase" placeholder="SP" />
+          <input id="ct-uf" name="state" maxLength={2} defaultValue={v.state} autoCapitalize="characters" className="field !px-2.5 uppercase" placeholder="SP" />
         </div>
         <div>
           <label htmlFor="ct-bd" className="lbl">Nascimento <span className="font-normal">(opcional)</span></label>
@@ -62,7 +62,7 @@ export function ContactForm({ v = emptyContact, submitLabel = "Salvar contato" }
       </div>
       <div>
         <label htmlFor="ct-tg" className="lbl">Etiquetas <span className="font-normal">(separe por vírgula)</span></label>
-        <input id="ct-tg" name="tags" maxLength={300} defaultValue={v.tags} className="field" placeholder="Ex.: investidor, primeira casa, indicação do João" />
+        <input id="ct-tg" name="tags" maxLength={300} defaultValue={v.tags} className="field" placeholder="Ex.: investidor" />
       </div>
       <div>
         <label htmlFor="ct-nt" className="lbl">Anotações (só você vê)</label>

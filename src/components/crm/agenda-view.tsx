@@ -149,7 +149,7 @@ export function AgendaView({ apps, pending, tasks, now: first }: { apps: App[]; 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
       <div>
-        <header className="ph !pb-2 lg:!min-h-0 lg:!pb-3 lg:!pr-0">
+        <header className="ph !pb-2 lg:!min-h-0 lg:!pb-3 xl:!pr-0">
           <div className="ph-row !flex-nowrap"><h1>Agenda</h1>
             <button type="button" className="flex min-h-11 items-center gap-1.5 font-semibold text-tx2" onClick={() => setMonth(day.slice(0, 7))} aria-haspopup="dialog">{cap(wd(day, { month: "long" }))}<ChevronDownIcon size={17} strokeWidth={2.2} /></button></div>
         </header>
