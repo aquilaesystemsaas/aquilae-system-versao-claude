@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { deleteDeal, saveCommission } from "@/app/app/negociacoes/actions";
 import { FormFeedback } from "@/components/form-feedback";
 import { SubmitButton } from "@/components/submit-button";
@@ -12,6 +12,7 @@ import { CheckIcon, TrashIcon } from "../icons";
 import { EditSheet, useSaved } from "../ui/edit-sheet";
 import { ask, toast } from "../ui/feedback";
 import { Money } from "../ui/inputs";
+import { ActionForm } from "@/components/ui/action-form";
 
 export type Commission = { percentage: string; amount: string; status: string; due: string; notes: string; receivedLabel: string | null; dueLabel: string | null; value: number | null };
 
@@ -23,7 +24,7 @@ function CommissionForm({ dealId, dealValue, c }: { dealId: string; dealValue: n
   const [status, setStatus] = useState(c.status);
   const n = Number(pct.replace(",", ".")), auto = dealValue && Number.isFinite(n) && pct !== "" ? Math.round(dealValue * n) / 100 : null;
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} className="space-y-4">
       <input type="hidden" name="deal_id" value={dealId} /><input type="hidden" name="status" value={status} />
       <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4">
         <div><label htmlFor="cm-pc" className="lbl">Percentual</label><div className="relative"><input id="cm-pc" name="percentage" inputMode="decimal" value={pct} onChange={(e) => { setPct(e.target.value.replace(/[^\d.,]/g, "")); setAmount(""); }} className="field num !pr-9" placeholder="6" /><span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-tx2" aria-hidden="true">%</span></div></div>
@@ -35,7 +36,7 @@ function CommissionForm({ dealId, dealValue, c }: { dealId: string; dealValue: n
       <div><label htmlFor="cm-no" className="lbl">Observações</label><input id="cm-no" name="notes" maxLength={2000} defaultValue={c.notes} className="field" /></div>
       <FormFeedback state={state?.error ? state : undefined} />
       <SubmitButton pending="Salvando">Salvar comissão</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -43,22 +44,25 @@ function CommissionForm({ dealId, dealValue, c }: { dealId: string; dealValue: n
 export function CommissionCard({ dealId, dealValue, c }: { dealId: string; dealValue: number | null; c: Commission }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const set = c.value !== null && c.value > 0;
+  // "Já recebi" vale na tela na hora, mesmo antes de os dados voltarem do servidor
+  const [quick, setQuick] = useState<string | null>(null);
+  useEffect(() => setQuick(null), [c.status, c.amount]);
+  const status = quick ?? c.status, set = c.value !== null && c.value > 0;
   const got = () => start(async () => {
     const fd = new FormData();
     Object.entries({ deal_id: dealId, percentage: c.percentage, amount: c.amount, status: "received", due: c.due, notes: c.notes }).forEach(([k, v]) => fd.set(k, v));
     const r = await saveCommission(undefined, fd);
     if (r?.error) { toast(r.error, { bad: true }); return; }
-    toast("Comissão recebida"); router.refresh();
+    setQuick("received"); toast("Comissão recebida"); router.refresh();
   });
   return (
     <section className="deep" aria-label="Comissão">
       <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">{set ? <><p className="n !text-[2rem] !leading-10">{formatBRLTile(c.value!)}</p><p>{c.status === "received" ? "de comissão recebida" : c.status === "canceled" ? "comissão cancelada" : "de comissão prevista"}{c.percentage ? `, ${c.percentage}%` : ""}</p></> : <><p className="text-lg font-semibold text-[#EDF1F7]">Comissão</p><p className="text-[#AEBAC9]">Diga o percentual e a conta sai sozinha.</p></>}
-          {set && (c.status === "received" ? c.receivedLabel : c.dueLabel) && <p className="mt-0.5 text-sm text-[#8B99AB]">{c.status === "received" ? `Em ${c.receivedLabel}` : `Para ${c.dueLabel}`}</p>}</div>
-        <EditSheet label="Editar comissão" title="Comissão" trigger={set ? "Editar" : "Definir"} className="mini shrink-0 !text-[#EDF1F7] !shadow-[inset_0_0_0_1px_rgba(200,218,242,.28)]"><CommissionForm dealId={dealId} dealValue={dealValue} c={c} /></EditSheet>
+        <div className="min-w-0">{set ? <><p className="n !text-[2rem] !leading-10">{formatBRLTile(c.value!)}</p><p>{status === "received" ? "de comissão recebida" : status === "canceled" ? "comissão cancelada" : "de comissão prevista"}{c.percentage ? `, ${c.percentage}%` : ""}</p></> : <><p className="text-lg font-semibold text-[#EDF1F7]">Comissão</p><p className="text-[#AEBAC9]">Diga o percentual e a conta sai sozinha.</p></>}
+          {set && (status === "received" ? c.receivedLabel : c.dueLabel) && <p className="mt-0.5 text-sm text-[#8B99AB]">{status === "received" ? `Em ${c.receivedLabel}` : `Para ${c.dueLabel}`}</p>}</div>
+        <EditSheet label="Editar comissão" title="Comissão" trigger={set ? "Editar" : "Definir"} className="mini shrink-0 !text-[#EDF1F7] !shadow-[inset_0_0_0_1px_rgba(200,218,242,.28)]"><CommissionForm dealId={dealId} dealValue={dealValue} c={{ ...c, status }} /></EditSheet>
       </div>
-      {set && c.status === "expected" && <button type="button" disabled={pending} className="mini mini-gold mt-4 !min-h-11" onClick={got}>{pending ? <span className="spin" /> : <CheckIcon size={18} strokeWidth={2.2} />}Já recebi</button>}
+      {set && status === "expected" && <button type="button" disabled={pending} className="mini mini-gold mt-4 !min-h-11" onClick={got}>{pending ? <span className="spin" /> : <CheckIcon size={18} strokeWidth={2.2} />}Já recebi</button>}
     </section>
   );
 }

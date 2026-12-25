@@ -7,6 +7,7 @@ import { useSaved } from "@/components/ui/edit-sheet";
 import { SubmitButton } from "@/components/submit-button";
 import { propertyTypes } from "@/lib/properties";
 import type { SearchProfile } from "@/lib/matching";
+import { ActionForm } from "@/components/ui/action-form";
 
 const plain = (n: number | null) => (n == null ? "" : String(n).replace(".", ","));
 
@@ -14,7 +15,7 @@ export function SearchProfileForm({ contactId, p }: { contactId: string; p: Sear
   const [state, action] = useActionState(saveSearchProfile, undefined);
   useSaved(state);
   return (
-    <form action={action} className="space-y-5">
+    <ActionForm action={action} className="space-y-5">
       <input type="hidden" name="id" value={contactId} />
       <div className="grid gap-4 sm:grid-cols-3">
         <div>
@@ -62,6 +63,6 @@ export function SearchProfileForm({ contactId, p }: { contactId: string; p: Sear
       </div>
       <FormFeedback state={state?.error ? state : undefined} />
       <SubmitButton pending="Salvando">Salvar</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

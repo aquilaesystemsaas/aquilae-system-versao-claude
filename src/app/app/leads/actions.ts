@@ -92,7 +92,7 @@ export async function createLead(_: FormState, fd: FormData): Promise<FormState>
   const phone = onlyText(fd.get("phone"), 30);
   const email = onlyText(fd.get("email"), 254);
   if (!name || name.length < 2) return { error: "Informe o nome." };
-  if (!phone && !email) return { error: "Informe ao menos um telefone/WhatsApp ou e-mail." };
+  if (!phone && !email) return { error: "Informe o WhatsApp ou o e-mail." };
   if (email && !/^\S+@\S+\.\S+$/.test(email)) return { error: "E-mail inválido." };
   const interest = String(fd.get("interest") ?? "buy");
   if (!(interest in interests)) return { error: "Interesse inválido." };

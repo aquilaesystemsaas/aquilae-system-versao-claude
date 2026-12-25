@@ -37,7 +37,7 @@ export default async function ListPage({ params, searchParams }: { params: Promi
       <SearchForm key={JSON.stringify(sp)} action={`${base}/imoveis`} values={sp as Record<string, string>} auto className="mt-5" />
       <p className="mt-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 text-tx2" aria-live="polite"><span>{total === 0 ? "Nenhum imóvel encontrado" : `${total} ${total === 1 ? "imóvel" : "imóveis"}`}</span>{filtered && <Link href={`${base}/imoveis`} className="font-semibold text-tx underline underline-offset-4">Limpar filtros</Link>}</p>
       {total === 0 && <p className="mt-2 rounded-3xl bg-soft px-6 py-12 text-center text-tx2">{filtered ? "Tente outro bairro ou menos filtros." : "Em breve, novos imóveis por aqui."}</p>}
-      <ul className="mt-4 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{items.map((p) => <li key={p.id}><PropertyCard p={p} base={base} /></li>)}</ul>
+      <ul className="mt-4 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{items.map((p) => <li key={p.id}><PropertyCard p={p} base={base} as="h2" /></li>)}</ul>
       {pages > 1 && (
         <nav aria-label="Páginas" className="mt-12 flex items-center justify-between gap-4">
           {page > 1 ? <Link href={qs(page - 1)} className="btn btn-line">Anterior</Link> : <span />}

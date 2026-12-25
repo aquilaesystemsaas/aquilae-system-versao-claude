@@ -5,18 +5,19 @@ import { createLead } from "@/app/app/leads/actions";
 import { FormFeedback } from "@/components/form-feedback";
 import { SubmitButton } from "@/components/submit-button";
 import { interests } from "@/lib/crm";
+import { ActionForm } from "@/components/ui/action-form";
 
 export function NewLeadForm({ sources }: { sources: { key: string; name: string }[] }) {
   const [state, action] = useActionState(createLead, undefined);
   return (
-    <form action={action} className="space-y-5">
+    <ActionForm action={action} className="space-y-5">
       <div>
         <label htmlFor="nl-name" className="lbl">Nome</label>
         <input id="nl-name" name="name" required maxLength={200} autoComplete="off" className="field" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="nl-phone" className="lbl">WhatsApp / telefone</label>
+          <label htmlFor="nl-phone" className="lbl">WhatsApp</label>
           <input id="nl-phone" name="phone" type="tel" inputMode="tel" maxLength={30} autoComplete="off" className="field" placeholder="(11) 91234-5678" />
         </div>
         <div>
@@ -24,7 +25,7 @@ export function NewLeadForm({ sources }: { sources: { key: string; name: string 
           <input id="nl-email" name="email" type="email" maxLength={254} autoComplete="off" className="field" />
         </div>
       </div>
-      <p className="hint !-mt-3">Informe ao menos um: telefone/WhatsApp ou e-mail.</p>
+      <p className="hint !mt-1.5">Basta um dos dois: WhatsApp ou e-mail.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="nl-int" className="lbl">O que procura</label>
@@ -41,6 +42,6 @@ export function NewLeadForm({ sources }: { sources: { key: string; name: string 
       </div>
       <FormFeedback state={state} />
       <SubmitButton pending="Salvando">Cadastrar lead</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

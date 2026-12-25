@@ -6,12 +6,13 @@ import { signUp } from "@/app/(auth)/actions";
 import { SubmitButton } from "./submit-button";
 import { FormFeedback } from "./form-feedback";
 import { rememberTry } from "@/lib/last-login";
+import { ActionForm } from "@/components/ui/action-form";
 
 export function SignupForm({ plan, period }: { plan: string; period: string }) {
   const [state, action] = useActionState(signUp, undefined);
   const done = Boolean(state?.message);
   return (
-    <form action={action} onSubmit={() => rememberTry("email")} className="space-y-4">
+    <ActionForm action={action} onSubmit={() => rememberTry("email")} className="space-y-4">
       <input type="hidden" name="plano" value={plan} />
       <input type="hidden" name="periodo" value={period} />
       <div className="space-y-1.5">
@@ -49,6 +50,6 @@ export function SignupForm({ plan, period }: { plan: string; period: string }) {
       </label>
       <FormFeedback state={state} />
       {!done && <SubmitButton pending="Criando conta">Criar conta</SubmitButton>}
-    </form>
+    </ActionForm>
   );
 }

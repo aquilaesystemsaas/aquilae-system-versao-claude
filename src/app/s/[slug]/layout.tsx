@@ -39,7 +39,7 @@ export default async function SiteLayout({ children, params }: { children: React
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <header className={`st-head ${light ? (dark ? "bg-[color:var(--c-bg)] text-tx shadow-[0_1px_0_var(--c-line)]" : "bg-[#fff] text-[#0E1620] shadow-[0_1px_0_rgba(14,22,32,.1)]") : "bg-[var(--sp)] text-[var(--sp-fg)]"}`}>
         <div>
-          <Link href={base || "/"} aria-label={`${brand}, página inicial`} className="mr-auto flex min-w-0 items-center">
+          <Link href={base || "/"} aria-label={`${brand}, página inicial`} className="mr-auto flex min-h-11 min-w-0 items-center">
             {logo
               // eslint-disable-next-line @next/next/no-img-element
               ? <img src={logo} alt={brand} className="h-9 w-auto max-w-[11rem] object-contain object-left md:h-10" /> : <span className="truncate text-lg font-semibold tracking-[-0.025em]">{brand}</span>}

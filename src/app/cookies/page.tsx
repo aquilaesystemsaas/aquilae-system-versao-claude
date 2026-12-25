@@ -18,7 +18,7 @@ export default function Page() {
       <p>Cookies são pequenos arquivos guardados no seu navegador. Usamos apenas os necessários para o site funcionar e, <strong>somente se você permitir</strong>, os de estatística e de conteúdo de terceiros.</p>
 
       <H2>Quais cookies usamos</H2>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" role="region" aria-label="Tabela de cookies" tabIndex={0}>
         <table className="w-full min-w-[40rem] border-collapse text-left text-sm">
           <caption className="sr-only">Lista de cookies e tecnologias similares</caption>
           <thead><tr className="border-b border-line">{["Categoria", "Nome", "Finalidade", "Duração", "Condição"].map((h) => <th key={h} scope="col" className="py-2 pr-4 font-semibold">{h}</th>)}</tr></thead>

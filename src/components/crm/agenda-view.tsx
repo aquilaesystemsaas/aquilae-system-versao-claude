@@ -142,6 +142,7 @@ export function AgendaView({ apps, pending, tasks, now: first }: { apps: App[]; 
         </header>
         <Weeks day={day} today={today} onDay={setDay} has={(k) => (byDay.get(k) ?? []).some((a) => a.status !== "canceled")} />
         <div className="border-t border-hair pt-4">
+          {isToday && <h2 className="sr-only">Hoje</h2>}
           {isToday && asks.length > 0 && <div className="mb-3.5 lg:hidden"><Outcome key={asks[0].id} a={toPast(asks[0], today)} onDone={() => hide(asks[0].id)} />{asks.length > 1 && <p className="hint px-1 pt-2">Mais {asks.length - 1} {asks.length === 2 ? "compromisso" : "compromissos"} sem resposta.</p>}</div>}
           {!isToday && <h2 className="pb-1 text-[1.25rem] font-semibold leading-7 tracking-[-0.022em]">{longDay(day, today)}</h2>}
           <Day items={byDay.get(day) ?? []} now={now} today={isToday} onOpen={setOpen} empty={<div className="flex items-center justify-between gap-4 py-3"><p className="text-tx2">{isToday ? "Hoje está livre." : "Nada marcado nesse dia."}</p><button type="button" className="mini" onClick={() => openCreate({ kind: "visit", day })}><PlusIcon size={17} />Marcar</button></div>} />

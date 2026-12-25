@@ -31,7 +31,7 @@ export default async function BrokersPage({ searchParams }: { searchParams: Prom
           <li key={r.id} className="row">
             <Avatar name={r.owner_name ?? r.name} size={48} />
             <div className="min-w-0">
-              <h3 className="truncate"><Link href={`/admin/corretores/${r.id}`} className="hit">{r.name}</Link></h3>
+              <h2 className="truncate"><Link href={`/admin/corretores/${r.id}`} className="hit">{r.name}</Link></h2>
               <p className="truncate">{r.owner_email}</p>
               <p className="truncate">{r.plan_name ?? "Sem plano"}, {(subStatusLabels[r.sub_status ?? ""] ?? "sem assinatura").toLowerCase()}. {r.properties_count} {r.properties_count === 1 ? "imóvel" : "imóveis"}, {r.leads_count} {r.leads_count === 1 ? "lead" : "leads"}</p>
               {r.status !== "active" && <p className="mt-1"><Tag tone="red">{orgStatusLabels[r.status] ?? r.status}</Tag></p>}

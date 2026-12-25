@@ -17,6 +17,7 @@ export default function PlanosPage() {
         <main id="conteudo" className="pg !pt-28 md:!pt-40">
           <h1 className="pg-h md:text-center">Um plano para cada fase da sua carreira</h1>
           <p className="mb-8 mt-3 text-lg leading-7 text-tx2 md:mb-10 md:text-center">Troque de plano ou cancele quando quiser.</p>
+          <h2 className="sr-only">Planos e valores</h2>
           <PlansSection />
         </main>
       </div>

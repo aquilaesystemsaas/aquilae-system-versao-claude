@@ -5,11 +5,12 @@ import { signIn } from "@/app/(auth)/actions";
 import { SubmitButton } from "./submit-button";
 import { FormFeedback } from "./form-feedback";
 import { rememberTry } from "@/lib/last-login";
+import { ActionForm } from "@/components/ui/action-form";
 
 export function LoginForm({ next }: { next: string }) {
   const [state, action] = useActionState(signIn, undefined);
   return (
-    <form action={action} onSubmit={() => rememberTry("email")} className="space-y-5">
+    <ActionForm action={action} onSubmit={() => rememberTry("email")} className="space-y-5">
       <input type="hidden" name="next" value={next} />
       <div className="space-y-1.5">
         <label htmlFor="email" className="text-sm font-medium">E-mail</label>
@@ -22,6 +23,6 @@ export function LoginForm({ next }: { next: string }) {
       <FormFeedback state={state} />
       <SubmitButton pending="Entrando">Entrar</SubmitButton>
       <p className="text-center"><Link href="/recuperar-senha" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline underline-offset-4">Esqueci minha senha</Link></p>
-    </form>
+    </ActionForm>
   );
 }

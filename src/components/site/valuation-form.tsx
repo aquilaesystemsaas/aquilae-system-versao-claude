@@ -11,6 +11,7 @@ import { money } from "@/lib/money";
 import { PHOTO_SPECS, checkPhoto } from "@/lib/photo-specs";
 import { CameraIcon, CheckIcon, ChevronDownIcon, XIcon } from "../icons";
 import { Turnstile } from "./turnstile";
+import { ActionForm } from "@/components/ui/action-form";
 
 type State = { error?: string; message?: string } | undefined;
 const MAX_PHOTOS = 8;
@@ -71,7 +72,7 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
 
   const full = files.length >= MAX_PHOTOS;
   return (
-    <form ref={ref} action={action} onSubmit={onSubmit} className="panel space-y-4 p-5 text-tx md:p-6" aria-label="Pedido de avaliação do imóvel">
+    <ActionForm ref={ref} action={action} onSubmit={onSubmit} className="panel space-y-4 p-5 text-tx md:p-6" aria-label="Pedido de avaliação do imóvel">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="started" value={started} />
       <input type="hidden" name="submission_id" value={submissionId} />
@@ -120,6 +121,6 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
       <Turnstile />
       <div aria-live="polite">{(state?.error || err) && <p role="alert" className="rounded-2xl bg-[color:var(--c-red-bg)] px-4 py-3 text-sm font-semibold text-[color:var(--c-red-tx)]">{state?.error || err}</p>}</div>
       <button type="submit" disabled={pending || busy} className="btn st-btn w-full">{(pending || busy) && <span className="spin" />}{busy ? "Enviando as fotos" : pending ? "Enviando" : "Pedir avaliação"}</button>
-    </form>
+    </ActionForm>
   );
 }

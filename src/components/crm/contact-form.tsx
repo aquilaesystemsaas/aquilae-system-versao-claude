@@ -6,6 +6,7 @@ import { FormFeedback } from "@/components/form-feedback";
 import { useSaved } from "@/components/ui/edit-sheet";
 import { SubmitButton } from "@/components/submit-button";
 import { contactKinds } from "@/lib/crm";
+import { ActionForm } from "@/components/ui/action-form";
 
 export type ContactValues = {
   id?: string; full_name: string; kind: string; phone: string; whatsapp: string; email: string; birth_date: string; city: string; state: string; tags: string; notes: string;
@@ -16,7 +17,7 @@ export function ContactForm({ v = emptyContact, submitLabel = "Salvar contato" }
   const [state, action] = useActionState(saveContact, undefined);
   useSaved(state);
   return (
-    <form action={action} className="space-y-5">
+    <ActionForm action={action} className="space-y-5">
       {v.id && <input type="hidden" name="id" value={v.id} />}
       <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
         <div>
@@ -66,6 +67,6 @@ export function ContactForm({ v = emptyContact, submitLabel = "Salvar contato" }
       </div>
       <FormFeedback state={state?.error ? state : undefined} />
       <SubmitButton pending="Salvando">{submitLabel}</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { createPublicClient } from "@/lib/supabase/public";
+import { parseNumber } from "@/lib/properties";
 import { getPublicSite } from "@/lib/site";
 import { LEGAL_VERSION } from "@/config/company";
 
@@ -75,7 +76,7 @@ export async function submitValuation(_: State, formData: FormData): Promise<Sta
   const type = clean(formData.get("property_type"), 30);
   const state = clean(formData.get("state"), 2).toUpperCase();
   const priceRaw = clean(formData.get("desired_price"), 30).replace(/[^\d,.]/g, "");
-  const price = priceRaw ? Number(priceRaw.includes(",") ? priceRaw.replace(/\./g, "").replace(",", ".") : priceRaw) : null;
+  const price = priceRaw ? parseNumber(priceRaw) ?? NaN : null;
   if (name.length < 2) return { error: "Informe seu nome." };
   if (phone.replace(/\D/g, "").length < 10) return { error: "Informe um WhatsApp válido, com DDD." };
   if (type && !TYPES.includes(type)) return { error: "Tipo de imóvel inválido." };

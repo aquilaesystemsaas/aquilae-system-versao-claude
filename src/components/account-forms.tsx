@@ -5,6 +5,7 @@ import { FormFeedback } from "@/components/form-feedback";
 import { SubmitButton } from "@/components/submit-button";
 import { PasswordField } from "@/components/password-field";
 import { useSaved } from "@/components/ui/edit-sheet";
+import { ActionForm } from "@/components/ui/action-form";
 
 function F({ id, label, hint, children }: { id: string; label: string; hint?: string; children: React.ReactNode }) {
   return (
@@ -20,7 +21,7 @@ export function ProfileForm({ v }: { v: { full_name: string; phone: string; what
   const [state, action] = useActionState(saveProfile, undefined);
   useSaved(state);
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <F id="p-name" label="Nome completo"><input id="p-name" name="full_name" defaultValue={v.full_name} required minLength={2} maxLength={120} autoComplete="name" className="field" /></F>
         <F id="p-creci" label="CRECI"><input id="p-creci" name="creci" defaultValue={v.creci} maxLength={30} className="field" /></F>
@@ -31,7 +32,7 @@ export function ProfileForm({ v }: { v: { full_name: string; phone: string; what
       </div>
       <FormFeedback state={state?.error ? state : undefined} />
       <SubmitButton pending="Salvando">Salvar</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -39,7 +40,7 @@ export function BusinessForm({ v, canEdit }: { v: { name: string; phone: string;
   const [state, action] = useActionState(saveBusiness, undefined);
   useSaved(state);
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} className="space-y-4">
       <fieldset disabled={!canEdit} className="space-y-4 disabled:opacity-70">
         <div className="grid gap-4 sm:grid-cols-2">
           <F id="b-name" label="Nome do negócio" hint="Aparece no painel."><input id="b-name" name="name" defaultValue={v.name} required minLength={2} maxLength={120} className="field" /></F>
@@ -53,7 +54,7 @@ export function BusinessForm({ v, canEdit }: { v: { name: string; phone: string;
       {!canEdit && <p className="hint">Só o responsável pela conta pode alterar estes dados.</p>}
       <FormFeedback state={state?.error ? state : undefined} />
       {canEdit && <SubmitButton pending="Salvando">Salvar</SubmitButton>}
-    </form>
+    </ActionForm>
   );
 }
 
@@ -61,12 +62,12 @@ export function PasswordForm() {
   const [state, action] = useActionState(changePassword, undefined);
   useSaved(state);
   return (
-    <form action={action} className="space-y-4">
+    <ActionForm action={action} className="space-y-4">
       <F id="pw-cur" label="Senha atual"><input id="pw-cur" name="current" type="password" autoComplete="current-password" required className="field" /></F>
       <PasswordField id="pw-new" label="Nova senha" />
       <F id="pw-conf" label="Confirmar nova senha"><input id="pw-conf" name="confirm" type="password" autoComplete="new-password" minLength={10} required className="field" /></F>
       <FormFeedback state={state?.error ? state : undefined} />
       <SubmitButton pending="Alterando">Alterar senha</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

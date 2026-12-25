@@ -73,7 +73,7 @@ export default async function SettingsPage() {
       <div className="panel set">
         <PushCard userId={ws.userId} bare />
         <EditSheet label="O que a Aquilae avisa" title="O que a Aquilae avisa" text="Escolha os assuntos e onde quer receber." className="set-r" trigger={<><BellIcon size={22} /><span><strong>O que a Aquilae avisa</strong><small>Leads, agenda, atrasos e aluguéis</small></span><span className="v">{go}</span></>}><NotificationPreferences initial={prefMap} /></EditSheet>
-        <div className="pb-4"><div className="set-r !pb-2.5"><SunIcon size={22} /><strong>Aparência</strong></div><ThemeSegment /></div>
+        <div className="pb-4"><div className="set-r !pb-2.5"><SunIcon size={22} /><strong>Aparência</strong></div><ThemeSegment className="max-[359px]:[&_svg]:hidden" /></div>
         <InstallApp className="set-r" icon label={<strong>Instalar o app neste aparelho</strong>} />
       </div>
 

@@ -7,6 +7,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { useSaved } from "@/components/ui/edit-sheet";
 import { Money, Toggle } from "@/components/ui/inputs";
 import { moneyFrom } from "@/lib/money";
+import { ActionForm } from "@/components/ui/action-form";
 
 export type RentalValues = { id?: string; property_id: string; property_label: string; contact_id: string; tenant_name: string; tenant_phone: string; amount: string; due_day: string; first_due: string; end_date: string; notes: string };
 type PropOpt = { id: string; label: string; title: string; rent: number | null; rented: boolean };
@@ -40,7 +41,7 @@ export function RentalForm({ v, properties, contacts, submitLabel }: { v: Rental
   }
 
   return (
-    <form action={action} className="space-y-8">
+    <ActionForm action={action} className="space-y-8">
       {v.id && <input type="hidden" name="id" value={v.id} />}
       <fieldset className="space-y-4">
         <legend className="mb-3 text-lg font-semibold tracking-[-0.02em]">Imóvel</legend>
@@ -105,6 +106,6 @@ export function RentalForm({ v, properties, contacts, submitLabel }: { v: Rental
       </fieldset>
       <FormFeedback state={state?.error ? state : undefined} />
       <SubmitButton pending="Salvando">{submitLabel}</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

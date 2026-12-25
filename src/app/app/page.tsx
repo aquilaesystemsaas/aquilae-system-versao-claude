@@ -163,7 +163,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <header className={`ph ${win ? "hidden lg:block" : ""}`}><div className="ph-row"><h1>{hello}<span className="ml-2.5 hidden text-[0.9375rem] font-medium tracking-normal text-tx2 lg:inline">{fmtDay(now)}</span></h1></div>{!win && <p className="text-tx2 lg:hidden">{cap(fmtDay(now))}</p>}</header>
+      <header className={`ph ${win ? "hidden lg:block" : ""}`}><div className="ph-row"><h1>{hello}<span className="ml-2.5 hidden text-[0.9375rem] font-medium tracking-normal text-tx2 min-[1180px]:inline">{fmtDay(now)}</span></h1></div>{!win && <p className="text-tx2 lg:hidden">{cap(fmtDay(now))}</p>}</header>
       {win && <h1 className="sr-only lg:hidden">{hello}</h1>}
       {(sum.error || dayR.error) && <p role="alert" className="mb-3 bad">Alguns dados não carregaram. Atualize a página.</p>}
 

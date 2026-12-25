@@ -50,7 +50,7 @@ export function SubmissionCard({ s }: { s: SubmissionView }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {s.photos[0] ? <img src={s.photos[0]} alt="" loading="lazy" className="thumb" /> : <span className="thumb !flex items-center justify-center text-muted"><BuildingIcon size={22} /></span>}
       <div className="min-w-0">
-        <h3><button type="button" className="hit text-left" aria-haspopup="dialog" onClick={() => setOpen(true)}>{title}</button></h3>
+        <h2><button type="button" className="hit text-left" aria-haspopup="dialog" onClick={() => setOpen(true)}>{title}</button></h2>
         <p className="truncate">{s.name}{s.priceLabel ? `, pede ${s.priceLabel}` : ""}</p>
         <p className="mt-1 flex items-center gap-2"><Tag tone={submissionTones[status]}>{submissionStatuses[status]}</Tag><span suppressHydrationWarning>{ago(s.created_at)}</span></p>
       </div>

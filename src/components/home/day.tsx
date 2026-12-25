@@ -72,13 +72,15 @@ export function DayRuler({ items, now: first }: { items: DayItem[]; now: string 
   const now = useNow(first);
   const [open, setOpen] = useState<DayItem | null>(null);
   const hour = (v: string | number) => { const [h, m] = fmtTime(new Date(v)).split(":").map(Number); return h + m / 60; };
-  const { from, to, lanes } = useMemo(() => {
+  const { from, to, lanes, flip } = useMemo(() => {
     const hs = items.map((a) => hour(a.starts));
-    const wide = items.map((a) => (new Date(a.starts).getTime() <= now ? 3 : a.image ? 2.4 : 1.9));
-    const from = Math.floor(Math.min(8, ...hs)), to = Math.min(24, Math.ceil(Math.max(19, ...hs.map((h, i) => h + wide[i]))));
+    const wide = items.map((a) => (new Date(a.starts).getTime() <= now ? 3.2 : a.image ? 3 : 2.4));
+    const from = Math.floor(Math.min(8, ...hs)), to = Math.min(24, Math.ceil(Math.max(19, ...hs.map((h) => h + 0.5))));
+    // perto do fim da régua, o cartão fica à esquerda da hora para não sair do quadro
+    const flip = hs.map((h) => (h - from) / (to - from) > 0.64);
     const ends: number[] = [];
-    const lanes = items.map((a, i) => { const h = hour(a.starts), w = wide[i]; let l = ends.findIndex((e) => e <= h); if (l < 0) l = ends.length; ends[l] = h + w; return l; });
-    return { from, to, lanes };
+    const lanes = items.map((a, i) => { const h = hs[i], w = wide[i], s = flip[i] ? h - w : h; let l = ends.findIndex((e) => e <= s); if (l < 0) l = ends.length; ends[l] = s + w; return l; });
+    return { from, to, lanes, flip };
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a largura só muda quando um compromisso passa
   }, [items, items.filter((a) => new Date(a.starts).getTime() <= now).length]);
   const x = (h: number) => `${((h - from) / (to - from)) * 100}%`;
@@ -91,10 +93,10 @@ export function DayRuler({ items, now: first }: { items: DayItem[]; now: string 
         {items.map((a, i) => {
           const past = new Date(a.starts).getTime() <= now;
           return (
-            <div key={a.id} className={`absolute z-[3] flex h-[3.625rem] items-center gap-[0.6875rem] border-l-2 bg-card pl-[0.6875rem] pr-3 text-sm leading-[1.1875rem] ${past ? "border-hair2" : "border-strong"}`} style={{ left: x(hour(a.starts)), top: `${1.875 + lanes[i] * 4.125}rem` }}>
+            <div key={a.id} className={`absolute z-[3] flex h-[3.625rem] items-center gap-[0.6875rem] bg-card px-[0.6875rem] text-sm leading-[1.1875rem] ${flip[i] ? "flex-row-reverse border-r-2" : "border-l-2"} ${past ? "border-hair2" : "border-strong"}`} style={{ ...(flip[i] ? { right: `${100 - ((hour(a.starts) - from) / (to - from)) * 100}%` } : { left: x(hour(a.starts)) }), top: `${1.875 + lanes[i] * 4.125}rem` }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {!past && a.image && <img src={a.image} alt="" className="thumb h-[3.375rem] w-[3.375rem] !rounded-xl" />}
-              <Link href={a.href} className="block max-w-[10.5rem]"><strong className={`block truncate font-semibold ${past ? "!font-medium text-muted" : ""}`}>{a.name}</strong><span className="block truncate text-tx2">{fmtTime(a.starts)}, {a.sub.charAt(0).toLowerCase() + a.sub.slice(1)}</span></Link>
+              <Link href={a.href} className={`block max-w-[10.5rem] ${flip[i] ? "text-right" : ""}`}><strong className={`block truncate font-semibold ${past ? "!font-medium text-muted" : ""}`}>{a.name}</strong><span className="block truncate text-tx2">{fmtTime(a.starts)}, {a.sub.charAt(0).toLowerCase() + a.sub.slice(1)}</span></Link>
               {past && <Mark a={a} onAsk={setOpen} />}
             </div>
           );

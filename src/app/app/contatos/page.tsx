@@ -61,7 +61,7 @@ export default async function ContactsPage({ searchParams }: { searchParams: Pro
               <li className={`relative ${head ? "" : "border-t border-hair lg:border-t-0"} lg:border-b lg:border-hair`}>
                 <div className="row">
                   <Avatar name={c.full_name} size={52} />
-                  <div className="min-w-0"><h3 className="truncate"><Link href={`/app/contatos/${c.id}`} className="hit">{c.full_name}</Link></h3><p className="truncate">{[c.kind !== "client" ? contactKinds[c.kind as ContactKind] : null, c.whatsapp ?? c.phone ?? c.email, c.city, ...tags].filter(Boolean).join(", ") || "Sem telefone nem e-mail"}</p></div>
+                  <div className="min-w-0"><h2 className="truncate"><Link href={`/app/contatos/${c.id}`} className="hit">{c.full_name}</Link></h2><p className="truncate">{[c.kind !== "client" ? contactKinds[c.kind as ContactKind] : null, c.whatsapp ?? c.phone ?? c.email, c.city, ...tags].filter(Boolean).join(", ") || "Sem telefone nem e-mail"}</p></div>
                   {wa ? <a className="wa up" href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" aria-label={`Chamar ${c.full_name} no WhatsApp`}><WhatsAppIcon size={20} /></a> : <ChevronRightIcon size={18} className="go" />}
                 </div>
               </li>

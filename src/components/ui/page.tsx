@@ -32,7 +32,7 @@ export function Empty({ icon, title, text, children }: { icon?: ReactNode; title
   return (
     <div className="empty">
       {icon && <span className="empty-i">{icon}</span>}
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       {text && <p>{text}</p>}
       {children && <div className="mt-4 flex flex-wrap justify-center gap-2.5">{children}</div>}
     </div>

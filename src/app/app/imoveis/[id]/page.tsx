@@ -48,7 +48,7 @@ export default async function EditPropertyPage({ params, searchParams }: { param
   return (
     <>
       <PageHead back={{ href: "/app/imoveis", label: "Imóveis" }} title={p.title} note={[p.code, p.neighborhood].filter(Boolean).join(", ")}
-        actions={<><StatusActions key={p.status} id={id} status={p.status as string} title={p.title} />{live && <><ShareLink url={url} title={p.title} className="btn btn-sm btn-gold"><SendIcon size={17} strokeWidth={2} />Divulgar</ShareLink><a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-line">Ver no site</a></>}</>} />
+        actions={<><StatusActions key={p.status} id={id} status={p.status as string} title={p.title} />{live && <><ShareLink url={url} title={p.title} className="btn btn-sm btn-gold"><SendIcon size={17} strokeWidth={2} />Divulgar</ShareLink><a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-line">Ver<span className="sr-only sm:not-sr-only">no site</span></a></>}</>} />
       {why && <p className="-mt-1 mb-4 text-tx2">Ainda não aparece no site. {why} {!site?.is_published && <Link href="/app/site" className="font-semibold text-tx underline underline-offset-4">Publicar meu site</Link>}</p>}
       <PropertyForm orgId={ws.organization.id} propertyId={id} initial={initial} features={options ?? []} photos={(photos ?? []) as never} status={p.status as string} start={Math.max(0, stepKeys.indexOf(etapa ?? ""))} />
     </>

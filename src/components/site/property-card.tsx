@@ -13,7 +13,7 @@ export function priceLabel(p: Pick<PublicProperty, "purpose" | "sale_price" | "r
 }
 
 /** Cartão do imóvel: foto grande, preço primeiro. O cartão inteiro abre o anúncio. */
-export function PropertyCard({ p, base }: { p: PublicProperty; base: string }) {
+export function PropertyCard({ p, base, as: H = "h3" }: { p: PublicProperty; base: string; as?: "h2" | "h3" }) {
   const img = propertyImageUrl(p.cover_path), place = [p.neighborhood, p.city].filter(Boolean).join(", ");
   return (
     <article className="zoom-img group relative">
@@ -24,7 +24,7 @@ export function PropertyCard({ p, base }: { p: PublicProperty; base: string }) {
         <span className="absolute left-3 top-3 rounded-xl bg-[rgba(8,13,20,.72)] px-3 py-1.5 text-sm font-semibold leading-none text-white backdrop-blur-md">{purposes[p.purpose]}</span>
       </div>
       <p className="mt-3.5 text-[1.375rem] font-semibold leading-7 tracking-[-0.03em]">{priceLabel(p)}</p>
-      <h3 className="mt-0.5 line-clamp-2 text-base !font-semibold leading-6 !tracking-[-0.012em]"><Link href={`${base}/imovel/${p.slug}`} className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-[var(--st)] group-hover:underline-offset-4">{p.title}</Link></h3>
+      <H className="mt-0.5 line-clamp-2 text-base !font-semibold leading-6 !tracking-[-0.012em]"><Link href={`${base}/imovel/${p.slug}`} className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-[var(--st)] group-hover:underline-offset-4">{p.title}</Link></H>
       {place && <p className="text-[0.9375rem] text-tx2">{place}</p>}
       <SpecIcons p={p} className="mt-2 text-[0.9375rem] text-tx2" />
     </article>

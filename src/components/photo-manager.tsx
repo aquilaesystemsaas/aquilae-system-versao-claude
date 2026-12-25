@@ -77,7 +77,12 @@ export function PhotoManager({ orgId, propertyId, initial, onChange, disabled }:
   async function order(list: Photo[]) {
     const old = live.current, now = list.map((x, i) => ({ ...x, position: i, is_cover: i === 0 }));
     put(now);
-    const res = await Promise.all(now.filter((x) => { const o = old.find((y) => y.id === x.id); return !o || o.position !== x.position || o.is_cover !== x.is_cover; }).map((x) => supabase.from("property_images").update({ position: x.position, is_cover: x.is_cover }).eq("id", x.id)));
+    const save = (x: Photo) => supabase.from("property_images").update({ position: x.position, is_cover: x.is_cover }).eq("id", x.id);
+    const moved = now.filter((x) => { const o = old.find((y) => y.id === x.id); return !o || o.position !== x.position || o.is_cover !== x.is_cover; });
+    // o banco aceita uma capa por imóvel: a antiga precisa sair antes de a nova entrar
+    const leaving = moved.filter((x) => !x.is_cover && old.find((y) => y.id === x.id)?.is_cover);
+    const first = await Promise.all(leaving.map(save));
+    const res = first.some((r) => r.error) ? first : await Promise.all(moved.filter((x) => !leaving.includes(x)).map(save));
     if (res.some((r) => r.error)) { put(old); toast("Não deu para mudar a ordem. Tente de novo.", { bad: true }); }
   }
   const to = (from: number, dest: number) => { if (dest < 0 || dest >= photos.length || from === dest) return; const l = [...photos]; const [x] = l.splice(from, 1); l.splice(dest, 0, x); void order(l); };

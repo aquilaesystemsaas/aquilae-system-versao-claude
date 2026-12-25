@@ -8,6 +8,7 @@ import { Money } from "@/components/ui/inputs";
 import { moneyFrom } from "@/lib/money";
 import { SubmitButton } from "@/components/submit-button";
 import { dealTypes } from "@/lib/crm";
+import { ActionForm } from "@/components/ui/action-form";
 
 export type DealPropertyOption = { id: string; label: string; sale: number | null; rent: number | null };
 export type DealValues = { id?: string; title: string; deal_type: string; contact_id: string; property_id: string; value: string; expected: string; notes: string; lead_id?: string };
@@ -29,7 +30,7 @@ export function DealForm({ v, contacts, properties, stages, submitLabel }: {
   }
 
   return (
-    <form action={action} className="space-y-5">
+    <ActionForm action={action} className="space-y-5">
       {v.id && <input type="hidden" name="id" value={v.id} />}
       {v.lead_id && <input type="hidden" name="lead_id" value={v.lead_id} />}
       <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
@@ -71,6 +72,6 @@ export function DealForm({ v, contacts, properties, stages, submitLabel }: {
       </div>
       <FormFeedback state={state?.error ? state : undefined} />
       <SubmitButton pending="Salvando">{submitLabel}</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }

@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { submitLead } from "@/app/s/[slug]/actions";
 import { CheckIcon } from "../icons";
 import { Turnstile } from "./turnstile";
+import { ActionForm } from "@/components/ui/action-form";
 
 type State = { error?: string; message?: string } | undefined;
 
@@ -14,7 +15,7 @@ export function LeadForm({ slug, base, propertyId, propertyCode, title = "Deixe 
   const id = propertyId ?? "geral";
   if (state?.message) return <div role="status" className="panel px-6 py-10 text-center"><span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--c-green-bg)] text-[color:var(--c-green-tx)]"><CheckIcon size={26} strokeWidth={2.2} /></span><p className="text-xl font-semibold tracking-[-0.025em]">Recado enviado</p><p className="mx-auto mt-1 max-w-sm text-tx2">{state.message}</p></div>;
   return (
-    <form action={action} className="panel space-y-4 p-5 text-tx md:p-6" aria-labelledby={`lf-${id}`}>
+    <ActionForm action={action} className="panel space-y-4 p-5 text-tx md:p-6" aria-labelledby={`lf-${id}`}>
       <h2 id={`lf-${id}`} className="text-[1.375rem] leading-7">{title}</h2>
       <input type="hidden" name="slug" value={slug} />
       {propertyId && <input type="hidden" name="property_id" value={propertyId} />}
@@ -31,6 +32,6 @@ export function LeadForm({ slug, base, propertyId, propertyCode, title = "Deixe 
       <Turnstile />
       <div aria-live="polite">{state?.error && <p role="alert" className="rounded-2xl bg-[color:var(--c-red-bg)] px-4 py-3 text-sm font-semibold text-[color:var(--c-red-tx)]">{state.error}</p>}</div>
       <button type="submit" disabled={pending} className="btn st-btn w-full">{pending && <span className="spin" />}{pending ? "Enviando" : "Enviar"}</button>
-    </form>
+    </ActionForm>
   );
 }

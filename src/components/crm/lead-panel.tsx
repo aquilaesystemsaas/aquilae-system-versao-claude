@@ -25,7 +25,7 @@ export function LeadNext({ id, nextAction, nextAt, notes }: { id: string; nextAc
       {v.nextAction.trim() && (
         <div className="opts" role="group" aria-label="Quando">
           {quick.map(([k, l]) => <button key={l} type="button" className="opt !min-h-10 !px-3 !text-sm" aria-pressed={v.nextAt === k} onClick={() => at(v.nextAt === k ? "" : k)}>{l}</button>)}
-          <label className="opt !min-h-10 !px-3 !text-sm" aria-pressed={Boolean(free)}>{free ? `${labelDay(day)}, ${v.nextAt.slice(11)}` : "Escolher"}<input type="datetime-local" value={v.nextAt} onChange={(e) => at(e.target.value)} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* o toque já abre */ } }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Escolher data e hora" /></label>
+          <label className="opt !min-h-10 !px-3 !text-sm" data-on={Boolean(free) ? "" : undefined}>{free ? `${labelDay(day)}, ${v.nextAt.slice(11)}` : "Escolher"}<input type="datetime-local" value={v.nextAt} onChange={(e) => at(e.target.value)} onClick={(e) => { try { e.currentTarget.showPicker(); } catch { /* o toque já abre */ } }} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" aria-label="Escolher data e hora" /></label>
         </div>
       )}
       <label className="block"><span className="lbl">Para lembrar sempre</span><textarea className="field !min-h-[4.5rem]" rows={2} value={v.notes} maxLength={5000} onChange={(e) => setV({ ...v, notes: e.target.value })} onBlur={() => save(v)} placeholder="Perfil, preferências, combinados. Só você vê." /></label>

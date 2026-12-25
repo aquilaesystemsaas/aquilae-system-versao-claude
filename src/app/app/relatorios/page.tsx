@@ -95,7 +95,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             {s.leads_by_source.length ? (
               <ul className="space-y-4">{s.leads_by_source.map((x) => <li key={x.name}><p className="flex items-baseline justify-between gap-3"><span className="font-semibold">{x.name}</span><span className="num text-tx2">{x.count}</span></p><span className="prog mt-2" aria-hidden="true"><i style={{ width: `${(x.count / maxSrc) * 100}%` }} /></span></li>)}</ul>
             ) : <p className="text-tx2">Nenhum lead {period.text}.</p>}
-            {stock.length > 0 && <><div className="sh"><h2>Seus imóveis</h2><Link href="/app/imoveis">Ver todos</Link></div><p className="flex flex-wrap gap-x-5 gap-y-1.5">{stock.map(([k, one, many]) => <Link key={k} href={`/app/imoveis?status=${k}`} className="text-tx2 underline-offset-4 hover:underline"><strong className="num text-lg font-semibold text-tx">{s.properties_by_status[k]}</strong> {s.properties_by_status[k] === 1 ? one : many}</Link>)}</p></>}
+            {stock.length > 0 && <><div className="sh"><h2>Seus imóveis</h2><Link href="/app/imoveis">Ver todos</Link></div><p className="flex flex-wrap gap-x-5">{stock.map(([k, one, many]) => <Link key={k} href={`/app/imoveis?status=${k}`} className="inline-flex min-h-11 items-baseline gap-1.5 text-tx2 underline-offset-4 hover:underline"><strong className="num text-lg font-semibold text-tx">{s.properties_by_status[k]}</strong>{s.properties_by_status[k] === 1 ? one : many}</Link>)}</p></>}
           </section>
         </div>
       )}

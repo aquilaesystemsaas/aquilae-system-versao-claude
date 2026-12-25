@@ -4,11 +4,13 @@ import { useActionState } from "react";
 import { submitPrivacyRequest } from "@/app/privacidade/solicitacao/actions";
 import { SubmitButton } from "./submit-button";
 import { FormFeedback } from "./form-feedback";
+import { ActionForm } from "@/components/ui/action-form";
 
 export function PrivacyRequestForm() {
   const [state, action] = useActionState(submitPrivacyRequest, undefined);
+  if (state?.message) return <div role="status" className="panel px-6 py-10 text-center"><p className="text-xl font-semibold tracking-[-0.025em] text-tx">Pedido enviado</p><p className="mx-auto mt-1 max-w-sm text-tx2">{state.message}</p></div>;
   return (
-    <form action={action} className="panel space-y-4 p-5 md:p-6">
+    <ActionForm action={action} className="panel space-y-4 p-5 md:p-6">
       <div>
         <label htmlFor="name" className="lbl">Nome</label>
         <input id="name" name="name" autoComplete="name" required minLength={2} maxLength={200} className="field" />
@@ -37,6 +39,6 @@ export function PrivacyRequestForm() {
       <div className="hidden" aria-hidden="true"><label>Não preencha<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <FormFeedback state={state} />
       <SubmitButton pending="Enviando">Enviar pedido</SubmitButton>
-    </form>
+    </ActionForm>
   );
 }
