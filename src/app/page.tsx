@@ -1,241 +1,120 @@
 import Link from "next/link";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { GlobeIcon, BuildingIcon, FunnelIcon, UsersIcon, CalendarIcon, DealIcon, KeyIcon, SmartphoneIcon } from "@/components/icons";
-import { ScrollReveal } from "@/components/scroll-reveal";
 import { AutoScroll } from "@/components/auto-scroll";
-import { PlansSection } from "@/components/plans-section";
-import { VslPlayer } from "@/components/vsl-player";
 import { BrandBackdrop } from "@/components/brand-backdrop";
+import { DayTour, Shot, type DayStep } from "@/components/day-tour";
+import { BellIcon, ChartIcon, CheckIcon, ChevronDownIcon, KeyIcon, PlayIcon, ShieldIcon, SmartphoneIcon, UsersIcon } from "@/components/icons";
+import { PlansSection } from "@/components/plans-section";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { VslPlayer } from "@/components/vsl-player";
 
-const features = [
-  { Icon: GlobeIcon, n: "01", title: "Site próprio, com a sua cara", text: "Cinco layouts, suas cores e a sua foto com fundo recortado. Seus imóveis aparecem sozinhos, com busca, galeria, mapa e botão de WhatsApp." },
-  { Icon: BuildingIcon, n: "02", title: "Imóveis em poucos passos", text: "Cadastre fotos, vídeo, preço e localização pelo celular ou pelo computador. Publique ou oculte com um toque." },
-  { Icon: FunnelIcon, n: "03", title: "Funil de leads", text: "Quem chama pelo site cai no seu funil. Arraste de etapa em etapa e responda pelo WhatsApp direto do cartão." },
-  { Icon: UsersIcon, n: "04", title: "Contatos que você entende", text: "Histórico de cada conversa e o que o cliente procura. A Aquilae mostra os seus imóveis que combinam com ele." },
-  { Icon: CalendarIcon, n: "05", title: "Agenda e tarefas", text: "Visitas, retornos e lembretes ligados ao cliente e ao imóvel certos. O que está atrasado aparece no seu painel." },
-  { Icon: DealIcon, n: "06", title: "Negociações e comissão", text: "Acompanhe cada proposta até o fechamento e registre a sua comissão. Ao fechar, o imóvel sai da vitrine." },
-  { Icon: KeyIcon, n: "07", title: "Capte proprietários", text: "Seu site tem a página “Quero vender meu imóvel” e o pedido de avaliação. O proprietário cai no seu painel." },
-  { Icon: SmartphoneIcon, n: "08", title: "No bolso, como um app", text: "Instale no celular e use entre uma visita e outra. O painel foi desenhado para a tela pequena." },
+const day: DayStep[] = [
+  { time: "9:10", title: "Chega um recado pelo site", text: "O lead entra sozinho, já com o imóvel que a pessoa quer. Um toque e o WhatsApp abre.", shot: "leads" },
+  { time: "11:00", title: "A visita terminou. Como foi?", text: "A Aquilae pergunta e guarda a resposta no histórico do cliente.", shot: "agenda" },
+  { time: "15:30", title: "Sai a proposta", text: "A negociação muda de etapa com um toque e a comissão se calcula sozinha.", shot: "negocio" },
+  { time: "17:00", title: "Hora da próxima visita", text: "A casa, o cliente e a rota abrem a sua tela. Não precisa procurar nada.", shot: "inicio" },
+  { time: "18:20", title: "Caiu o aluguel", text: "Toque em Recebi. Se atrasar, o lembrete para o inquilino já sai escrito.", shot: "alugueis" },
 ];
-
-const alone = [
-  { title: "Sem equipe para configurar", text: "Você monta tudo sozinho, sem programador e sem designer. O que importa já vem pronto." },
-  { title: "Uma carteira só sua", text: "Seus contatos e imóveis ficam isolados na sua conta. Ninguém mais enxerga o que é seu." },
-  { title: "Do celular ao fechamento", text: "Lead, visita, proposta e comissão no mesmo lugar, sem planilha e sem perder contato no meio da conversa." },
+const site = ["Cinco modelos e as cores que você quiser", "Busca, fotos em tela cheia, vídeo e mapa em cada imóvel", "Botão do WhatsApp sempre à mão", "O proprietário pede avaliação e manda as fotos por ali"];
+const more = [
+  { Icon: UsersIcon, title: "Contatos com memória", text: "O histórico de cada conversa e quais dos seus imóveis combinam com o que a pessoa procura." },
+  { Icon: KeyIcon, title: "Aluguéis em dia", text: "Quem paga, quanto e quando vence. Você recebe o aviso antes e depois do vencimento." },
+  { Icon: BellIcon, title: "Avisos no celular", text: "Lead novo, visita chegando e aluguel atrasado aparecem na tela, mesmo com a Aquilae fechada." },
+  { Icon: ChartIcon, title: "Números que se explicam", text: "De onde vêm os leads, quais imóveis chamam mais e quanto entrou de comissão." },
+  { Icon: SmartphoneIcon, title: "Vira aplicativo", text: "Instala no Android e no iPhone direto pelo navegador, sem loja." },
+  { Icon: ShieldIcon, title: "Uma carteira só sua", text: "Seus contatos ficam separados dos de outros corretores, e você baixa uma cópia quando quiser." },
 ];
-
-const steps = [
-  { title: "Crie sua conta", text: "Escolha um plano, confirme o e-mail e entre no painel." },
-  { title: "Cadastre seus imóveis", text: "Envie as fotos e preencha os dados. O site se atualiza sozinho." },
-  { title: "Deixe o site com a sua cara", text: "Escolha layout, cores e foto. O endereço é seu." },
-  { title: "Atenda e acompanhe", text: "Os contatos chegam ao funil e você responde pelo WhatsApp." },
-];
-
 const faqs = [
   { q: "A Aquilae é só para corretor autônomo?", a: "Ela foi pensada para quem trabalha sozinho. Uma imobiliária pequena também pode usar, mas o foco do produto é o corretor autônomo." },
   { q: "Preciso saber programar?", a: "Não. O site e o painel foram feitos para quem não tem conhecimento técnico." },
-  { q: "Funciona no celular?", a: "Sim. O painel se adapta à tela pequena e pode ser instalado no celular como um aplicativo." },
+  { q: "Funciona no celular?", a: "Sim. O painel foi desenhado primeiro para o celular e pode ser instalado como um aplicativo." },
   { q: "Posso usar meu próprio domínio?", a: "Sim, nos planos que incluem domínio próprio. Você também recebe um endereço da Aquilae." },
   { q: "Meus clientes ficam separados dos de outros corretores?", a: "Sim. Cada conta tem seu espaço isolado, e ninguém acessa os dados de outro corretor." },
-  { q: "Posso cancelar quando quiser?", a: "Pode. Você gerencia a assinatura direto no painel." },
+  { q: "Posso cancelar quando quiser?", a: "Pode. É só falar com o suporte." },
 ];
-
-function Check() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 10.5l4 4 8-9" />
-    </svg>
-  );
-}
 
 export default function HomePage() {
   return (
     <>
-      <div className="home-m hidden" aria-hidden="true" />
-      <ScrollReveal />
       <AutoScroll />
-      <div className="relative isolate overflow-hidden bg-band">
-      <BrandBackdrop wide />
-      <section id="conteudo" className="relative text-tx">
+      <div className="relative isolate overflow-hidden bg-band text-tx">
+        <BrandBackdrop wide />
         <SiteHeader />
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-28 sm:px-6 md:pt-40 md:pb-24 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:pb-32">
-          <div className="hero-rise">
-            <p className="eyebrow">Para o corretor autônomo</p>
-            <h1 className="mt-3 font-display text-[2.1rem] leading-[1.1] sm:text-5xl md:text-[3.75rem]">
-              O escritório inteiro de quem <span className="text-accent">trabalha sozinho.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-tx2 md:mt-6 md:text-lg">
-              Um site bonito para o seu cliente e um painel simples para você: imóveis, leads, visitas e negociações no mesmo lugar, do celular ao fechamento.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:mt-10 md:gap-4">
-              <Link href="/cadastro" className="btn btn-gold">Criar minha conta</Link>
-              <Link href="/#funcionalidades" className="btn btn-ghost-dark">Ver o que tem dentro</Link>
-            </div>
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-tx2">
-              {["Sem programador", "Funciona no celular", "Seus dados só seus"].map((t) => (
-                <li key={t} className="flex items-center gap-2"><span className="text-accent"><Check /></span>{t}</li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Composição: o site que o cliente vê + o aviso que o corretor recebe */}
-          <div className="hero-rise relative mx-auto w-full max-w-sm lg:max-w-none" style={{ animationDelay: "0.15s" }} aria-hidden="true">
-            <div className="mx-auto w-[15rem] rounded-[2rem] border border-hair bg-band p-2.5 sm:w-[17rem] lg:ml-auto">
-              <div className="overflow-hidden rounded-[1.5rem]" style={{ background: "var(--c-bg)" }}>
-                <div className="flex items-center justify-between px-4 pb-2 pt-4">
-                  <span className="font-display text-sm">Marina Duarte</span>
-                  <span className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.5 }}>Corretora</span>
-                </div>
-                <div className="mx-3 rounded-xl px-4 py-5" style={{ background: "var(--c-alt2)" }}>
-                  <p className="font-display text-lg leading-tight">Encontre o lugar <span className="text-accent">certo para você.</span></p>
-                  <div className="mt-4 rounded-full bg-card px-3 py-2 text-[11px] text-tx2">Bairro, cidade ou código</div>
-                </div>
-                <div className="grid grid-cols-2 gap-2.5 p-3">
-                  {[["Apto. nos Jardins", "R$ 890 mil"], ["Casa com quintal", "R$ 1,2 mi"]].map(([t, p]) => (
-                    <div key={t} className="rounded-lg p-2" style={{ background: "var(--c-card)", border: "1px solid var(--c-line)" }}>
-                      <div className="h-14 rounded-md" style={{ background: "var(--c-alt2)" }} />
-                      <p className="mt-2 text-[11px] font-medium leading-tight">{t}</p>
-                      <p className="mt-0.5 text-[11px] font-semibold" style={{ color: "var(--c-gold-text)" }}>{p}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="px-3 pb-4"><div className="rounded-full py-2 text-center text-[11px] font-semibold" style={{ background: "#CFB677", color: "#0b1118" }}>Falar no WhatsApp</div></div>
+        <main id="conteudo">
+          <section className="mx-auto grid max-w-[72rem] items-center gap-10 px-5 pt-28 md:px-6 md:pt-36 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:pb-10" aria-labelledby="titulo">
+            <div className="hero-rise lg:pb-16">
+              <h1 id="titulo" className="font-display text-[2.625rem] leading-[2.8125rem] sm:text-[3.25rem] sm:leading-[3.5rem] xl:text-[4rem] xl:leading-[4.25rem]">O escritório inteiro de quem trabalha sozinho</h1>
+              <p className="mt-5 max-w-[31rem] text-[1.0625rem] leading-7 text-tx2 md:text-lg md:leading-8">Um site com o seu nome para o cliente e um painel simples para você. Imóveis, leads, visitas e comissões no mesmo lugar.</p>
+              <div className="mt-7 flex flex-wrap gap-2.5">
+                <Link href="/cadastro" className="btn btn-gold !min-h-[3.25rem] !px-[1.125rem] sm:!px-6">Criar minha conta</Link>
+                <Link href="#video" className="btn btn-line !min-h-[3.25rem] !px-4 sm:!px-5"><PlayIcon size={18} />Ver o vídeo</Link>
               </div>
             </div>
-
-            <div className="mx-auto mt-4 hidden w-full max-w-[17rem] rounded-2xl sm:block border border-hair bg-card p-4 sm:max-w-xs lg:ml-auto lg:mr-0 lg:-translate-x-12 lg:w-64">
-              <div className="flex items-center justify-between text-[11px] text-tx2">
-                <span className="uppercase tracking-widest">Novo lead</span><span>agora</span>
-              </div>
-              <p className="mt-2 font-medium">Carlos Souza</p>
-              <p className="text-sm text-tx2">Quer visitar o apto. nos Jardins</p>
-              <div className="mt-3 flex items-center justify-between">
-                <span className="rounded-full bg-gold/20 px-2.5 py-1 text-[11px] font-medium text-accent">Primeiro contato</span>
-                <span className="text-xs font-semibold text-accent underline underline-offset-4">Responder</span>
-              </div>
+            {/* o site que o cliente vê, atrás; o painel que o corretor usa, na frente */}
+            <div className="hero-rise relative mx-auto h-[25rem] w-full max-w-[26rem] sm:h-[30rem] lg:h-[36rem] lg:max-w-none" style={{ animationDelay: "0.12s" }}>
+              <div className="phone absolute left-0 top-16 w-[11.5rem] sm:w-[14rem] lg:left-2 lg:top-24 lg:w-[15.5rem]"><div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/telas/site.webp" width={640} height={1385} alt="Site de um corretor feito com a Aquilae" loading="lazy" decoding="async" />
+              </div></div>
+              <div className="phone absolute right-0 top-0 w-[13.25rem] sm:w-[16rem] lg:right-2 lg:w-[18rem]"><div><Shot name="inicio" alt="Tela de início do painel, com a próxima visita do dia" /></div></div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <section id="video" className="relative px-5 pb-16 text-tx sm:px-6 md:pb-24" aria-labelledby="video-titulo">
-        <div className="mx-auto max-w-4xl">
-          <div className="text-center">
-            <p className="eyebrow">Veja funcionando</p>
-            <h2 id="video-titulo" className="mt-3 font-display text-2xl leading-tight sm:text-3xl md:text-4xl">
-              A Aquilae em <span className="text-accent">menos de 2 minutos.</span>
-            </h2>
-          </div>
-          <div className="mt-8 md:mt-10"><VslPlayer /></div>
-          <div className="mt-8 flex justify-center"><Link href="/cadastro" className="btn btn-gold">Criar minha conta</Link></div>
-        </div>
-      </section>
-
+          <section id="video" className="relative scroll-mt-4 border-t border-hair bg-band px-5 pb-16 pt-12 md:px-6 md:pb-28 md:pt-20" aria-labelledby="video-titulo">
+            <div className="mx-auto max-w-[56rem]">
+              <h2 id="video-titulo" className="pg-h mb-7 md:mb-10 md:text-center">A Aquilae em menos de 2 minutos</h2>
+              <VslPlayer />
+            </div>
+          </section>
+        </main>
       </div>
 
-      <section className="mx-auto max-w-6xl px-5 py-12 sm:px-6 md:py-24">
-        <div className="max-w-2xl">
-          <p className="eyebrow">Dois lados, um só produto</p>
-          <h2 className="mt-3 font-display text-3xl md:text-4xl">Bonito para o seu cliente. Prático para você.</h2>
+      <section id="como-funciona" className="overflow-hidden" aria-labelledby="dia-titulo">
+        <div className="pg">
+          <h2 id="dia-titulo" className="pg-h max-w-[40rem]">Um dia de trabalho, do primeiro recado à comissão</h2>
+          <p className="mb-8 mt-4 max-w-[34rem] text-lg leading-7 text-tx2 lg:mb-10">Cada coisa aparece na hora certa e se resolve com um toque.</p>
+          <DayTour steps={day} />
+          <p className="mt-6 text-sm text-muted lg:mt-10">Telas reais da Aquilae, com dados de exemplo.</p>
         </div>
-        <div data-autoscroll className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-5">
-          <div data-reveal className="lift card-gold m-wide rounded-2xl border border-line bg-white p-7 md:p-9">
-            <p className="eyebrow">Para o seu cliente</p>
-            <h3 className="mt-3 font-display text-2xl md:text-3xl">Um site que passa confiança</h3>
-            <ul className="mt-5 space-y-3 text-muted">
-              {["Busca por bairro, tipo e preço", "Galeria, vídeo e mapa em cada imóvel", "WhatsApp a um toque, em qualquer página", "Rápido e bonito no celular"].map((t) => (
-                <li key={t} className="flex gap-3"><span className="mt-1 text-gold-dark"><Check /></span>{t}</li>
-              ))}
-            </ul>
+      </section>
+
+      <section className="bg-[color:var(--c-deep)] text-[#EDF1F7]" aria-labelledby="site-titulo">
+        <div className="pg grid items-center gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+          <div>
+            <h2 id="site-titulo" className="pg-h">Um site com o seu nome, sem chamar programador</h2>
+            <p className="mt-4 max-w-[30rem] text-lg leading-7 text-[#AEBAC9]">Você cadastra o imóvel uma vez e ele aparece no painel e no site.</p>
+            <ul className="mt-6 space-y-3">{site.map((t) => <li key={t} className="flex items-start gap-3"><CheckIcon size={21} strokeWidth={2.2} className="mt-0.5 flex-none text-[#D3C08F]" />{t}</li>)}</ul>
           </div>
-          <div data-reveal className="lift card-gold m-wide rounded-2xl border border-line bg-white p-7 md:p-9">
-            <p className="eyebrow">Para você</p>
-            <h3 className="mt-3 font-display text-2xl md:text-3xl">Um painel que organiza o seu dia</h3>
-            <ul className="mt-5 space-y-3 text-muted">
-              {["Cada lead no funil, sem perder nenhum", "O que fazer hoje, logo na primeira tela", "Visitas e retornos na agenda", "Negociações e comissão sob controle"].map((t) => (
-                <li key={t} className="flex gap-3"><span className="mt-1 text-gold-dark"><Check /></span>{t}</li>
-              ))}
-            </ul>
+          <div className="relative pb-10 pr-6 sm:pr-16">
+            {/* eslint-disable @next/next/no-img-element */}
+            <img src="/telas/sitepc.webp" width={1280} height={800} alt="O mesmo site aberto no computador" loading="lazy" decoding="async" className="w-full rounded-2xl shadow-[0_0_0_1px_rgba(163,187,219,.24),0_40px_70px_-34px_rgba(0,0,0,.8)] md:rounded-3xl" />
+            <div className="phone absolute bottom-0 right-0 w-[7.5rem] !rounded-[1.375rem] !p-1 sm:w-[11rem] sm:!rounded-[1.875rem] [&>div]:!rounded-[1.125rem] sm:[&>div]:!rounded-[1.625rem]"><div><img src="/telas/imovel.webp" width={640} height={1385} alt="Página de um imóvel no celular, com preço e botão para falar" loading="lazy" decoding="async" /></div></div>
+            {/* eslint-enable @next/next/no-img-element */}
           </div>
         </div>
       </section>
 
-      <section id="funcionalidades" className="border-t border-line bg-slate-50 py-12 md:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <div className="max-w-2xl">
-            <p className="eyebrow">Funcionalidades</p>
-            <h2 className="mt-3 font-display text-3xl md:text-4xl">Tudo o que o corretor usa no dia a dia</h2>
-            <p className="mt-4 text-muted">Sem planilhas soltas, sem contatos perdidos no WhatsApp e sem depender de terceiros para atualizar o seu site.</p>
-          </div>
-          <ul data-autoscroll className="snap-row mt-8 md:mt-10 md:grid md:grid-cols-2 md:gap-x-16 md:border-t md:border-line">
-            {features.map((f) => (
-              <li key={f.title} data-reveal className="m-card md:border-b md:border-line md:py-6">
-                <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-gold/40 bg-gold/15 text-gold-dark"><f.Icon size={21} /></span>
-                <h3 className="font-display text-xl md:text-2xl">{f.title}</h3>
-                <p className="mt-2 text-sm text-muted md:text-base">{f.text}</p>
-              </li>
-            ))}
-          </ul>
+      <section id="funcionalidades" aria-labelledby="mais-titulo">
+        <div className="pg">
+          <h2 id="mais-titulo" className="pg-h max-w-[34rem]">O que mais vem junto</h2>
+          <ul className="mt-8 grid gap-x-14 md:mt-12 md:grid-cols-2">{more.map((m) => <li key={m.title} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-4 border-t border-line py-6"><m.Icon size={24} className="mt-0.5 text-[color:var(--c-goldline)]" /><div><h3 className="text-[1.1875rem] font-semibold leading-7 tracking-[-0.022em]">{m.title}</h3><p className="mt-1 text-tx2">{m.text}</p></div></li>)}</ul>
         </div>
       </section>
 
-      <section id="como-funciona" className="relative isolate overflow-hidden bg-band py-12 text-tx md:py-24">
-        <BrandBackdrop mark="bottom" corners="top" />
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <div className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-            <div>
-              <p className="eyebrow">Feito para quem faz tudo sozinho</p>
-              <h2 className="mt-3 font-display text-3xl md:text-4xl">Você é o corretor, o atendimento e o marketing. A Aquilae cuida do resto.</h2>
-            </div>
-            <ul data-autoscroll className="snap-row md:block md:space-y-6">
-              {alone.map((a) => (
-                <li key={a.title} data-reveal className="m-card md:border-t md:border-hair md:pt-5">
-                  <h3 className="text-lg font-semibold">{a.title}</h3>
-                  <p className="mt-1.5 text-tx2">{a.text}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <h3 className="mt-10 font-display text-2xl md:mt-20 md:text-3xl">Do cadastro ao primeiro cliente</h3>
-          <ol className="mt-6 grid grid-cols-2 gap-x-5 gap-y-6 md:mt-8 md:grid-cols-4 md:gap-10">
-            {steps.map((s, i) => (
-              <li key={s.title} data-reveal className="border-t border-gold/50 pt-3 md:pt-5">
-                <span className="font-display text-2xl text-accent md:text-3xl">{i + 1}</span>
-                <h4 className="mt-1.5 text-base font-semibold md:mt-3 md:text-lg">{s.title}</h4>
-                <p className="mt-1 text-[13px] leading-snug text-tx2 md:mt-2 md:text-sm md:leading-relaxed">{s.text}</p>
-              </li>
-            ))}
-          </ol>
+      <section id="planos" className="scroll-mt-4 bg-alt" aria-labelledby="planos-titulo"><div className="pg"><h2 id="planos-titulo" className="pg-h mb-7 md:mb-12 md:text-center">Planos</h2><PlansSection /></div></section>
+
+      <section id="duvidas" aria-labelledby="duvidas-titulo">
+        <div className="pg grid gap-6 lg:grid-cols-[0.7fr_1fr] lg:gap-16">
+          <h2 id="duvidas-titulo" className="pg-h">Dúvidas frequentes</h2>
+          <div className="faq divide-y divide-line border-y border-line">{faqs.map((f) => <details key={f.q} name="faq"><summary>{f.q}<ChevronDownIcon size={20} /></summary><p className="max-w-[38rem] pb-6 text-tx2">{f.a}</p></details>)}</div>
         </div>
       </section>
 
-      <section id="planos" className="mx-auto max-w-6xl px-5 py-12 sm:px-6 md:py-24">
-        <h2 className="mb-6 text-center font-display text-3xl md:mb-12 md:text-4xl">Planos</h2>
-        <PlansSection />
-      </section>
-
-      <section id="duvidas" className="mx-auto max-w-3xl px-5 pb-12 sm:px-6 md:pb-24">
-        <h2 className="mb-5 font-display text-3xl md:mb-8 md:text-4xl">Dúvidas frequentes</h2>
-        <div className="divide-y divide-line border-y border-line">
-          {faqs.map((f) => (
-            <details key={f.q} className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium">
-                {f.q}
-                <span className="text-gold-dark transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-              </summary>
-              <p className="mt-3 max-w-2xl text-muted">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      <section className="relative isolate overflow-hidden bg-band py-16 text-center text-tx md:py-28">
+      <section className="relative isolate overflow-hidden bg-band text-tx" aria-labelledby="fim-titulo">
         <BrandBackdrop mark="center" />
-        <div className="mx-auto max-w-2xl px-5 sm:px-6">
-          <h2 className="font-display text-3xl md:text-5xl">Seu escritório digital, pronto para atender.</h2>
-          <p className="mt-4 text-tx2">Crie sua conta e coloque seu site no ar.</p>
-          <Link href="/cadastro" className="btn btn-gold mt-8">Criar minha conta</Link>
+        <div className="mx-auto max-w-[44rem] px-5 py-20 text-center md:py-32">
+          <h2 id="fim-titulo" className="pg-h md:!text-[3.25rem] md:!leading-[3.625rem]">Seu escritório digital, pronto para atender</h2>
+          <Link href="/cadastro" className="btn btn-gold mt-8 !min-h-[3.25rem] !px-7">Criar minha conta</Link>
         </div>
       </section>
       <SiteFooter />

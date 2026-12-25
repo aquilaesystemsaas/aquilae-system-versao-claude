@@ -126,7 +126,7 @@ export function PhotoManager({ orgId, propertyId, initial, onChange, disabled }:
         </ul>
       )}
       <p className="hint mt-2.5">{disabled ? "Confirme acima que você pode usar as imagens para liberar o envio." : photos.length > 1 ? "Toque numa foto para trocar a ordem, descrever ou remover." : specHint(PHOTO_SPECS.imovel).replace("×", " x ").replace("×", " x ")}</p>
-      {error && <p role="alert" className="mt-3 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="mt-3 rounded-2xl bg-[color:var(--c-red-bg)] px-4 py-3 text-sm font-semibold text-[color:var(--c-red-tx)]">{error}</p>}
 
       <Sheet open={open !== null && Boolean(cur)} onClose={() => setOpen(null)} label="Opções da foto">{cur && (
         <div className="lg:pt-4">

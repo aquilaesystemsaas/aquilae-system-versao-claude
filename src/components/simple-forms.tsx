@@ -14,7 +14,7 @@ export function RecoverForm() {
         <input id="email" name="email" type="email" autoComplete="email" required className="field" />
       </div>
       <FormFeedback state={state} />
-      <SubmitButton pending="Enviando...">Enviar link</SubmitButton>
+      <SubmitButton pending="Enviando">Enviar link</SubmitButton>
     </form>
   );
 }
@@ -29,7 +29,7 @@ export function NewPasswordForm() {
         <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={10} required className="field" />
       </div>
       <FormFeedback state={state} />
-      <SubmitButton pending="Salvando...">Salvar nova senha</SubmitButton>
+      <SubmitButton pending="Salvando">Salvar nova senha</SubmitButton>
     </form>
   );
 }

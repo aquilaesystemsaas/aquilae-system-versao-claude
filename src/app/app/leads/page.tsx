@@ -25,7 +25,7 @@ export default async function LeadsPage() {
   ]);
   const now = new Date(), today = dayKey(now), tomorrow = dayKey(new Date(now.getTime() + 86400000));
   const firstOpen = (stages ?? []).find((s) => s.kind === "open")?.id;
-  const when = (v: string) => { const k = dayKey(v); return k === today ? `hoje às ${fmtTime(v)}` : k === tomorrow ? `amanhã às ${fmtTime(v)}` : fmtDay(v).split(",")[1]?.trim() ?? ""; };
+  const when = (v: string) => { const k = dayKey(v), t = fmtTime(v), at = t === "00:00" ? "" : ` às ${t}`; return k === today ? `hoje${at}` : k === tomorrow ? `amanhã${at}` : fmtDay(v).split(",")[1]?.trim() ?? ""; };
   const cards = (leads ?? []).map((l): Card & { order: number } => {
     const p = l.property as unknown as { title: string; images: unknown } | null;
     const wa = whatsappDigits(l.whatsapp ?? l.phone), at = l.next_action_at as string | null, isNew = l.status === "new";

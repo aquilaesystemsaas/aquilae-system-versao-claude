@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: "Solicitação sobre dados pessoais" 
 
 export default function Page() {
   return (
-    <LegalPage title="Solicitação sobre dados pessoais">
-      <p>Use este formulário para exercer seus direitos previstos na LGPD, como acessar, corrigir, portar ou excluir seus dados. Pedimos apenas o necessário para identificar e responder à sua solicitação. Respondemos em até 15 dias.</p>
+    <LegalPage title="Seus dados pessoais" note="Respondemos em até 15 dias.">
+      <p>Peça para ver, corrigir, levar ou apagar seus dados. São direitos seus pela LGPD, e pedimos só o necessário para responder.</p>
       <PrivacyRequestForm />
     </LegalPage>
   );

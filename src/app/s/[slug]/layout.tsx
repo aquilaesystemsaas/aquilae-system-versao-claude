@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { PhoneIcon, MailIcon, MapPinIcon, WhatsAppIcon } from "@/components/icons";
-import { SocialLinks } from "@/components/site/social-links";
 import { notFound } from "next/navigation";
-import { layoutOf } from "@/lib/site-layouts";
-import { getPublicSite, siteAssetUrl, siteBase, themeOf, whatsappLink } from "@/lib/site";
-import { getSiteUrl } from "@/lib/site-url";
-import { accentOnTone } from "@/lib/color";
 import { CookieSettingsButton } from "@/components/cookie-consent";
+import { MailIcon, MapPinIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
+import { SocialLinks } from "@/components/site/social-links";
+import { accentOnTone, hexToRgb } from "@/lib/color";
+import { getPublicSite, siteAssetUrl, siteBase, themeOf, whatsappLink } from "@/lib/site";
+import { layoutOf } from "@/lib/site-layouts";
+import { getSiteUrl } from "@/lib/site-url";
 
 export const revalidate = 60;
 
@@ -17,79 +17,70 @@ export default async function SiteLayout({ children, params }: { children: React
   if (!site) notFound();
   const base = await siteBase(slug);
   const t = themeOf(site);
-  const { header, tone } = layoutOf(site.settings);
-  const light = header === "light";
-  const wa = whatsappLink(site);
-  const name = site.broker_name || site.title;
-  const logo = siteAssetUrl(site.logo_path);
-  const style = { "--sp": t.primary, "--sa": t.accent, "--st": tone === "dark" ? accentOnTone(t.accent, "#0F1318") : t.accentText, "--sp-fg": t.primaryText, "--sa-fg": t.accentOn } as CSSProperties;
+  const { header, tone, blocks } = layoutOf(site.settings);
+  const light = header === "light", dark = tone === "dark", wa = whatsappLink(site);
+  const name = site.broker_name || site.title, brand = site.agency_name || name, logo = siteAssetUrl(site.logo_path);
+  const onDark = accentOnTone(t.accent, "#0F1318"), text = dark ? onDark : t.accentText;
+  const style = { "--sp": t.primary, "--sa": t.accent, "--st": text, "--sd": onDark, "--sp-fg": t.primaryText, "--sa-fg": t.accentOn, "--sa-rgb": hexToRgb(t.accent).join(" "), "--gold-rgb": hexToRgb(t.accent).join(" "), "--c-goldline": dark ? onDark : t.accent, "--c-gold-text": text } as CSSProperties;
+  const has = (k: string) => blocks.some((b) => b.visible && b.type === k);
+  const links: [string, string][] = [[`${base}/imoveis`, "Imóveis"], ...(has("sobre") ? [[`${base}/#sobre`, "Sobre"] as [string, string]] : []), ...(has("vender") ? [[`${base}/#vender`, "Vender imóvel"] as [string, string]] : []), ...(has("contato") ? [[`${base}/#contato`, "Contato"] as [string, string]] : [])];
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "RealEstateAgent",
-    name: site.agency_name || name,
+    name: brand,
     ...(site.contact_phone || site.whatsapp ? { telephone: site.contact_phone || site.whatsapp } : {}),
     ...(site.contact_email ? { email: site.contact_email } : {}),
     ...(site.address ? { address: site.address } : {}),
   };
 
   return (
-    <div style={style} className={`zone ${tone === "dark" ? "zone-dark" : "zone-light"} min-h-screen`}>
+    <div style={style} className={`st zone ${dark ? "zone-dark" : "zone-light"} min-h-screen`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <header className={light ? "border-b border-black/10 bg-white text-slate-900" : "bg-[var(--sp)] text-[var(--sp-fg)]"}>
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <Link href={base || "/"} className="flex items-center gap-3">
-            {logo ? (
+      <header className={`st-head ${light ? (dark ? "bg-[color:var(--c-bg)] text-tx shadow-[0_1px_0_var(--c-line)]" : "bg-[#fff] text-[#0E1620] shadow-[0_1px_0_rgba(14,22,32,.1)]") : "bg-[var(--sp)] text-[var(--sp-fg)]"}`}>
+        <div>
+          <Link href={base || "/"} aria-label={`${brand}, página inicial`} className="mr-auto flex min-w-0 items-center">
+            {logo
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logo} alt={`${site.agency_name || name} — início`} className="h-10 w-auto" />
-            ) : <span className="font-display text-xl font-semibold">{site.agency_name || name}</span>}
+              ? <img src={logo} alt={brand} className="h-9 w-auto max-w-[11rem] object-contain object-left md:h-10" /> : <span className="truncate text-lg font-semibold tracking-[-0.025em]">{brand}</span>}
           </Link>
-          <nav aria-label="Principal" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px]">
-            <Link href={base || "/"} className="hover:underline">Início</Link>
-            <Link href={`${base}/imoveis`} className="hover:underline">Imóveis</Link>
-            <Link href={`${base}/#sobre`} className="hidden hover:underline sm:inline">Sobre</Link>
-            <Link href={`${base}/#vender`} className="hidden hover:underline md:inline">Vender imóvel</Link>
-            <Link href={`${base}/#contato`} className="hover:underline">Contato</Link>
-            {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-full bg-[var(--sa)] px-5 py-2 font-semibold text-[var(--sa-fg)]">WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>}
-          </nav>
+          <nav aria-label="Principal" className="flex items-center">{links.map(([h, l], i) => <Link key={h} href={h} className={`hover:underline hover:underline-offset-4 ${i && l !== "Contato" ? "!hidden lg:!inline-flex" : ""}`}>{l}</Link>)}</nav>
+          {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-sm st-btn !hidden lg:!inline-flex"><WhatsAppIcon size={19} />WhatsApp<span className="sr-only"> (abre em nova aba)</span></a>}
         </div>
       </header>
 
       <main id="conteudo">{children}</main>
 
       <footer className="bg-[var(--sp)] text-[var(--sp-fg)]">
-        <div className="mx-auto grid max-w-6xl gap-8 px-6 py-12 md:grid-cols-3">
-          <div>
-            <p className="font-display text-xl font-semibold ">{site.agency_name || name}</p>
-            {site.agency_name && <p className="mt-1 text-sm">{name}</p>}
-            <p className="mt-2 text-sm">{site.creci ? `CRECI ${site.creci}` : null}</p>
-            {site.address && <p className="mt-2 flex items-start gap-2 text-sm"><MapPinIcon size={16} className="mt-0.5 shrink-0" />{site.address}</p>}
+        <div className="mx-auto grid max-w-[72rem] grid-cols-2 gap-x-6 gap-y-9 px-5 py-12 md:grid-cols-[1.4fr_1fr_1fr] md:px-6">
+          <div className="max-md:col-span-2">
+            <p className="text-xl font-semibold tracking-[-0.025em]">{brand}</p>
+            {site.agency_name && <p className="mt-1">{name}</p>}
+            {site.creci && <p className="mt-1 opacity-80">CRECI {site.creci}</p>}
+            {site.address && <p className="mt-3 flex items-start gap-2 text-[0.9375rem]"><MapPinIcon size={18} className="mt-0.5 flex-none" />{site.address}</p>}
+            <SocialLinks social={site.social} className="mt-5" />
           </div>
-          <div className="space-y-1 text-sm">
-            <p className="font-semibold ">Contato</p>
-            {site.contact_phone && <p className="flex items-center gap-2"><PhoneIcon size={16} className="shrink-0" /><a className="underline" href={`tel:${site.contact_phone.replace(/[^\d+]/g, "")}`}>{site.contact_phone}</a></p>}
-            {site.contact_email && <p className="flex items-center gap-2"><MailIcon size={16} className="shrink-0" /><a className="underline" href={`mailto:${site.contact_email}`}>{site.contact_email}</a></p>}
-            {wa && <p className="flex items-center gap-2"><WhatsAppIcon size={16} className="shrink-0" /><a className="underline" href={wa} target="_blank" rel="noopener noreferrer">Conversar no WhatsApp<span className="sr-only"> (abre em nova aba)</span></a></p>}
-            <SocialLinks social={site.social} className="!mt-3" />
+          <div className="text-[0.9375rem]">
+            <p className="font-semibold">Contato</p>
+            <ul className="mt-1.5 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_a]:gap-2.5">
+              {wa && <li><a className="hover:underline" href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon size={18} className="flex-none" />WhatsApp<span className="sr-only"> (abre em nova aba)</span></a></li>}
+              {site.contact_phone && <li><a className="hover:underline" href={`tel:${site.contact_phone.replace(/[^\d+]/g, "")}`}><PhoneIcon size={18} className="flex-none" />{site.contact_phone}</a></li>}
+              {site.contact_email && <li><a className="break-all hover:underline" href={`mailto:${site.contact_email}`}><MailIcon size={18} className="flex-none" />{site.contact_email}</a></li>}
+            </ul>
           </div>
-          <nav aria-label="Legal" className="space-y-1 text-sm">
-            <p className="font-semibold ">Informações</p>
-            <p><Link className="underline" href={`${base}/politica-de-privacidade`}>Política de privacidade</Link></p>
-            <p><CookieSettingsButton className="underline" /></p>
+          <nav aria-label="Páginas" className="text-[0.9375rem]">
+            <p className="font-semibold">Páginas</p>
+            <ul className="mt-1.5 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center [&_button]:min-h-10">
+              {links.map(([h, l]) => <li key={h}><Link className="hover:underline" href={h}>{l}</Link></li>)}
+              <li><Link className="hover:underline" href={`${base}/politica-de-privacidade`}>Política de privacidade</Link></li>
+              <li><CookieSettingsButton className="text-left hover:underline" /></li>
+            </ul>
           </nav>
         </div>
-        <div className="border-t border-current/20 px-6 py-4 text-center text-xs text-[var(--sp-fg)]">
-          © {new Date().getFullYear()} {site.agency_name || name}. Site criado com <a className="underline" href={getSiteUrl()}>Aquilae System</a>.
-        </div>
+        <p className="border-t border-[color:color-mix(in_srgb,currentColor_18%,transparent)] px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-5 text-center text-sm opacity-80 lg:pb-5">© {new Date().getFullYear()} {brand}. Site feito com <a className="underline underline-offset-4" href={getSiteUrl()}>Aquilae</a>.</p>
       </footer>
 
-      {wa && (
-        <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp (abre em nova aba)"
-          className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[var(--sa)] px-5 py-3 font-semibold text-[var(--sa-fg)] shadow-xl">
-          <WhatsAppIcon size={20} />
-          <span>WhatsApp</span>
-        </a>
-      )}
+      {wa && <a href={wa} target="_blank" rel="noopener noreferrer" aria-label="Conversar no WhatsApp (abre em nova aba)" className="st-wa st-btn fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full shadow-[0_14px_30px_-10px_rgba(8,14,22,.55)]"><WhatsAppIcon size={26} /></a>}
     </div>
   );
 }

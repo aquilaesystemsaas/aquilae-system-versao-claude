@@ -70,7 +70,7 @@ export function DealForm({ v, contacts, properties, stages, submitLabel }: {
         <textarea id="dl-nt" name="notes" rows={3} maxLength={5000} defaultValue={v.notes} className="field" />
       </div>
       <FormFeedback state={state?.error ? state : undefined} />
-      <SubmitButton pending="Salvando...">{submitLabel}</SubmitButton>
+      <SubmitButton pending="Salvando">{submitLabel}</SubmitButton>
     </form>
   );
 }

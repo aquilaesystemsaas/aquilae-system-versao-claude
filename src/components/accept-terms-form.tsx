@@ -19,7 +19,7 @@ export function AcceptTermsForm({ next }: { next: string }) {
         <span>Quero receber novidades e dicas da Aquilae por e-mail <span className="text-muted">(opcional)</span>.</span>
       </label>
       <FormFeedback state={state} />
-      <SubmitButton pending="Salvando...">Continuar para o painel</SubmitButton>
+      <SubmitButton pending="Salvando">Continuar para o painel</SubmitButton>
     </form>
   );
 }

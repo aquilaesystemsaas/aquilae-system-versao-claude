@@ -18,7 +18,7 @@ export function useConsent() {
 
 export function CookieSettingsButton({ className }: { className?: string }) {
   return (
-    <button type="button" onClick={openCookieSettings} className={className ?? "font-medium text-gold-dark underline"}>
+    <button type="button" onClick={openCookieSettings} className={className ?? "font-semibold underline underline-offset-4"}>
       Preferências de cookies
     </button>
   );
@@ -60,29 +60,19 @@ export function CookieConsent() {
     <>
       {consent?.analytics && <Analytics />}
       {open && (
-        <div ref={region} tabIndex={-1} role="region" aria-label="Aviso de cookies"
-          className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-[60] max-h-[85vh] overflow-y-auto mx-auto max-w-3xl rounded-2xl bg-band p-5 text-tx shadow-2xl ring-1 ring-hair outline-none md:p-6">
-          <p className="font-semibold">Sua privacidade</p>
-          <p className="mt-2 text-sm text-tx2">
-            Usamos cookies essenciais para o site funcionar. Com a sua permissão, também usamos cookies de estatística e de conteúdo de terceiros (como vídeos do YouTube).
-            Veja a <Link href="/cookies" className="underline hover:text-accent">Política de cookies</Link> e a <Link href="/privacidade" className="underline hover:text-accent">Política de privacidade</Link>.
-          </p>
-
+        <div ref={region} tabIndex={-1} role="region" aria-label="Aviso de cookies" className="fixed inset-x-3 bottom-[calc(.75rem+env(safe-area-inset-bottom))] z-[60] mx-auto max-h-[85dvh] max-w-[34rem] overflow-y-auto rounded-3xl bg-raise p-5 text-[0.9375rem] leading-6 text-tx shadow-[0_0_0_1px_var(--c-line),var(--sh-pop)] outline-none lg:left-6 lg:right-auto lg:mx-0">
+          <p className="text-[1.0625rem] font-semibold tracking-[-0.016em]">Cookies</p>
+          <p className="mt-1 text-tx2">Usamos os necessários para o site funcionar. Com a sua permissão, também os de estatística e os de vídeos e mapas. <Link href="/cookies" className="font-semibold text-tx underline underline-offset-4">Saiba mais</Link></p>
           {custom && (
-            <fieldset className="mt-4 space-y-3 text-sm">
-              <legend className="sr-only">Escolha as categorias de cookies</legend>
-              <label className="flex items-start gap-3 opacity-80"><input type="checkbox" checked disabled className="mt-1 h-4 w-4 accent-[#CFB677]" /><span><strong>Essenciais</strong> — sempre ativos; necessários para login e segurança.</span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} className="mt-1 h-4 w-4 accent-[#CFB677]" /><span><strong>Estatísticas</strong> — nos ajudam a entender como o site é usado.</span></label>
-              <label className="flex items-start gap-3"><input type="checkbox" checked={embeds} onChange={(e) => setEmbeds(e.target.checked)} className="mt-1 h-4 w-4 accent-[#CFB677]" /><span><strong>Conteúdo de terceiros</strong> — vídeos e mapas de outros serviços.</span></label>
-            </fieldset>
+            <div className="mt-4 space-y-3.5 border-t border-line pt-4">
+              {([["Necessários", "Entrada na conta e segurança", true, null], ["Estatística", "Ajuda a entender como o site é usado", analytics, setAnalytics], ["Vídeos e mapas", "YouTube e OpenStreetMap", embeds, setEmbeds]] as const).map(([t, h, on, fn]) => (
+                <div key={t} className="flex items-center justify-between gap-4"><div><p className="font-semibold">{t}</p><p className="hint">{h}</p></div><button type="button" role="switch" aria-checked={on} aria-label={t} disabled={!fn} className="switch" onClick={() => fn?.(!on)}><span /></button></div>
+              ))}
+            </div>
           )}
-
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button type="button" className="btn btn-gold" onClick={() => choose(true, true)}>Aceitar todos</button>
-            <button type="button" className="btn btn-ghost-dark" onClick={() => choose(false, false)}>Recusar não essenciais</button>
-            {custom
-              ? <button type="button" className="btn btn-ghost-dark" onClick={() => choose(analytics, embeds)}>Salvar minhas escolhas</button>
-              : <button type="button" className="btn btn-ghost-dark" onClick={() => setCustom(true)}>Personalizar</button>}
+          <div className="mt-4 grid grid-cols-2 gap-2.5">
+            {custom ? <button type="button" className="btn btn-sm btn-gold col-span-2" onClick={() => choose(analytics, embeds)}>Salvar escolha</button>
+              : <><button type="button" className="btn btn-sm btn-line" onClick={() => choose(false, false)}>Só os necessários</button><button type="button" className="btn btn-sm btn-line" onClick={() => choose(true, true)}>Aceitar todos</button><button type="button" className="col-span-2 min-h-10 text-sm font-semibold text-tx2" onClick={() => setCustom(true)}>Escolher um por um</button></>}
           </div>
         </div>
       )}

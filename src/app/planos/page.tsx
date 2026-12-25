@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+import { AutoScroll } from "@/components/auto-scroll";
 import { BrandBackdrop } from "@/components/brand-backdrop";
 import { PlansSection } from "@/components/plans-section";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 
-export const metadata: Metadata = { title: "Planos" };
+export const metadata: Metadata = { title: "Planos", description: "Escolha o plano da Aquilae que cabe no seu momento." };
 
 export default function PlanosPage() {
   return (
     <>
-      <div className="relative isolate overflow-hidden bg-band pb-24 pt-36">
+      <AutoScroll />
+      <div className="relative isolate overflow-hidden bg-band text-tx">
         <BrandBackdrop wide />
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-6 text-center">
-          <h1 className="font-display text-5xl text-tx md:text-6xl">Um plano para cada fase da sua carreira</h1>
-          <p className="mt-5 text-tx2">Troque de plano ou cancele quando quiser.</p>
-        </div>
+        <main id="conteudo" className="pg !pt-28 md:!pt-40">
+          <h1 className="pg-h md:text-center">Um plano para cada fase da sua carreira</h1>
+          <p className="mb-8 mt-3 text-lg leading-7 text-tx2 md:mb-10 md:text-center">Troque de plano ou cancele quando quiser.</p>
+          <PlansSection />
+        </main>
       </div>
-      <main id="conteudo" className="mx-auto max-w-6xl px-6 py-20">
-        <PlansSection />
-      </main>
       <SiteFooter />
     </>
   );

@@ -40,7 +40,7 @@ export function NewLeadForm({ sources }: { sources: { key: string; name: string 
         <textarea id="nl-msg" name="message" rows={3} maxLength={5000} className="field" placeholder="O que ele pediu, orçamento, região..." />
       </div>
       <FormFeedback state={state} />
-      <SubmitButton pending="Salvando...">Cadastrar lead</SubmitButton>
+      <SubmitButton pending="Salvando">Cadastrar lead</SubmitButton>
     </form>
   );
 }

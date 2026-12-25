@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { saveConsent } from "@/lib/consent";
 import { useConsent } from "@/components/cookie-consent";
+import { MapPinIcon } from "@/components/icons";
 
 export function PropertyMap({ lat, lon, exact, label }: { lat: number; lon: number; exact: boolean; label: string }) {
   const consent = useConsent();
@@ -13,18 +14,14 @@ export function PropertyMap({ lat, lon, exact, label }: { lat: number; lon: numb
 
   return (
     <div>
-      {consent?.embeds || loaded ? (
-        <iframe title={`Mapa: ${label}`} src={src} loading="lazy" className="h-72 w-full rounded-xl border-0" referrerPolicy="strict-origin-when-cross-origin" />
-      ) : (
-        <div className="flex h-72 flex-col items-center justify-center gap-3 rounded-xl bg-slate-100 p-6 text-center">
-          <p className="max-w-md text-sm text-slate-800">O mapa é fornecido pelo OpenStreetMap. Ao carregá-lo, o serviço pode coletar dados sobre você.</p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={() => setLoaded(true)} className="rounded-full bg-[var(--sa)] text-[var(--sa-fg)] px-5 py-2.5 text-sm font-semibold">Carregar mapa</button>
-            <button type="button" onClick={() => saveConsent({ analytics: consent?.analytics ?? false, embeds: true })} className="rounded-full px-5 py-2.5 text-sm font-semibold ring-1 ring-slate-400">Permitir sempre</button>
-          </div>
+      {consent?.embeds || loaded ? <iframe title={`Mapa: ${label}`} src={src} loading="lazy" className="h-72 w-full rounded-3xl border-0" referrerPolicy="strict-origin-when-cross-origin" /> : (
+        <div className="flex min-h-[15rem] flex-col items-center justify-center rounded-3xl bg-soft p-6 text-center">
+          <MapPinIcon size={28} className="text-muted" />
+          <p className="mt-3 max-w-sm text-[0.9375rem] text-tx2">O mapa vem do OpenStreetMap, que pode coletar dados de quem o abre.</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2.5"><button type="button" onClick={() => setLoaded(true)} className="btn btn-sm st-btn">Ver o mapa</button><button type="button" onClick={() => saveConsent({ analytics: consent?.analytics ?? false, embeds: true })} className="btn btn-sm btn-line">Permitir sempre</button></div>
         </div>
       )}
-      <p className="mt-2 text-sm text-slate-700">{exact ? "Localização do imóvel." : "Localização aproximada: o endereço exato é informado no atendimento."}</p>
+      <p className="mt-2.5 text-[0.9375rem] text-tx2">{exact ? "Localização do imóvel." : "Localização aproximada. O endereço exato é informado no atendimento."}</p>
     </div>
   );
 }

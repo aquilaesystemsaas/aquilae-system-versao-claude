@@ -24,7 +24,7 @@ export default function Page() {
 
       <H2>4. Como pedir</H2>
       <p>Escreva para {val(company.email)} informando o e-mail da conta. Confirmamos o recebimento e damos retorno em até 5 dias úteis. Seus direitos como consumidor previstos em lei não são limitados por esta política.</p>
-      <p>Veja também os <Link href="/termos" className="font-medium text-gold-dark underline">Termos de uso</Link>.</p>
+      <p>Veja também os <Link href="/termos" className="font-medium underline">Termos de uso</Link>.</p>
     </LegalPage>
   );
 }

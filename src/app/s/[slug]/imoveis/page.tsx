@@ -11,7 +11,7 @@ export const revalidate = 60;
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const site = await getPublicSite(slug);
-  return { title: `Imóveis — ${site?.agency_name || site?.broker_name || site?.title || ""}`, description: "Veja todos os imóveis disponíveis e filtre por tipo, local e quartos." };
+  return { title: { absolute: `Imóveis | ${site?.agency_name || site?.broker_name || site?.title || ""}` }, description: "Veja todos os imóveis disponíveis e filtre por tipo, local e quartos." };
 }
 
 export default async function ListPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Filters> }) {
@@ -30,20 +30,19 @@ export default async function ListPage({ params, searchParams }: { params: Promi
     return `${base}/imoveis${s ? `?${s}` : ""}`;
   };
 
+  const filtered = Object.entries(sp).some(([k, v]) => v && k !== "pagina" && k !== "ordem");
   return (
-    <div className="mx-auto max-w-6xl px-6 py-12">
-      <h1 className="font-display text-3xl font-semibold md:text-4xl">Imóveis</h1>
-      <div className="mt-6"><SearchForm action={`${base}/imoveis`} values={sp as Record<string, string>} /></div>
-      <p className="mt-8 text-slate-700" aria-live="polite">{total === 0 ? "Nenhum imóvel encontrado." : `${total} ${total === 1 ? "imóvel encontrado" : "imóveis encontrados"}`}</p>
-      {total === 0 && <p className="mt-2"><Link href={`${base}/imoveis`} className="font-semibold underline">Limpar filtros</Link></p>}
-      <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((p) => <li key={p.id}><PropertyCard p={p} base={base} /></li>)}
-      </ul>
+    <div className="mx-auto max-w-[72rem] px-5 pb-16 pt-7 md:px-6 md:pt-12">
+      <h1 className="text-[2rem] leading-[2.375rem] md:text-[2.75rem] md:leading-[3rem]">Imóveis</h1>
+      <SearchForm key={JSON.stringify(sp)} action={`${base}/imoveis`} values={sp as Record<string, string>} auto className="mt-5" />
+      <p className="mt-6 flex min-h-11 flex-wrap items-center justify-between gap-x-4 text-tx2" aria-live="polite"><span>{total === 0 ? "Nenhum imóvel encontrado" : `${total} ${total === 1 ? "imóvel" : "imóveis"}`}</span>{filtered && <Link href={`${base}/imoveis`} className="font-semibold text-tx underline underline-offset-4">Limpar filtros</Link>}</p>
+      {total === 0 && <p className="mt-2 rounded-3xl bg-soft px-6 py-12 text-center text-tx2">{filtered ? "Tente outro bairro ou menos filtros." : "Em breve, novos imóveis por aqui."}</p>}
+      <ul className="mt-4 grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">{items.map((p) => <li key={p.id}><PropertyCard p={p} base={base} /></li>)}</ul>
       {pages > 1 && (
-        <nav aria-label="Paginação" className="mt-10 flex items-center justify-center gap-4">
-          {page > 1 && <Link href={qs(page - 1)} className="rounded-full px-5 py-2 font-semibold ring-1 ring-slate-400">Anterior</Link>}
-          <span className="text-sm">Página {page} de {pages}</span>
-          {page < pages && <Link href={qs(page + 1)} className="rounded-full px-5 py-2 font-semibold ring-1 ring-slate-400">Próxima</Link>}
+        <nav aria-label="Páginas" className="mt-12 flex items-center justify-between gap-4">
+          {page > 1 ? <Link href={qs(page - 1)} className="btn btn-line">Anterior</Link> : <span />}
+          <span className="num text-tx2">{page} de {pages}</span>
+          {page < pages ? <Link href={qs(page + 1)} className="btn btn-line">Próxima</Link> : <span />}
         </nav>
       )}
     </div>

@@ -22,7 +22,7 @@ async function turnstileOk(token: string): Promise<boolean> {
 
 export async function submitLead(_: State, formData: FormData): Promise<State> {
   // anti-robô: campo isca e tempo mínimo de preenchimento
-  if (clean(formData.get("website"), 50)) return { message: "Mensagem enviada. Em breve entraremos em contato." };
+  if (clean(formData.get("website"), 50)) return { message: "O corretor fala com você em breve." };
   const started = Number(formData.get("started"));
   if (!Number.isFinite(started) || Date.now() - started < 2500) return { error: "Aguarde alguns segundos e tente de novo." };
 
@@ -36,7 +36,7 @@ export async function submitLead(_: State, formData: FormData): Promise<State> {
   const propertyId = clean(formData.get("property_id"), 40);
 
   if (name.length < 2) return { error: "Informe seu nome." };
-  if (!phone && !email) return { error: "Informe um WhatsApp/telefone ou um e-mail para retorno." };
+  if (!phone && !email) return { error: "Informe o WhatsApp ou o e-mail para eu responder." };
   if (email && !/^\S+@\S+\.\S+$/.test(email)) return { error: "E-mail inválido." };
   if (phone && phone.replace(/\D/g, "").length < 10) return { error: "Telefone inválido. Use DDD + número." };
   if (formData.get("consent") !== "on") return { error: "Marque a caixa de concordância para enviar." };
@@ -58,13 +58,13 @@ export async function submitLead(_: State, formData: FormData): Promise<State> {
     consent_version: LEGAL_VERSION,
   });
   if (error) return { error: "Não foi possível enviar agora. Tente novamente ou use o WhatsApp." };
-  return { message: "Mensagem enviada! O corretor entrará em contato em breve." };
+  return { message: "O corretor fala com você em breve." };
 }
 
 const TYPES = ["house", "apartment", "land", "commercial_room", "warehouse", "farm", "penthouse", "studio", "townhouse", "store", "other"];
 
 export async function submitValuation(_: State, formData: FormData): Promise<State> {
-  if (clean(formData.get("website"), 50)) return { message: "Pedido enviado. Em breve entraremos em contato." };
+  if (clean(formData.get("website"), 50)) return { message: "Vou olhar tudo e falo com você pelo WhatsApp." };
   const started = Number(formData.get("started"));
   if (!Number.isFinite(started) || Date.now() - started < 2500) return { error: "Aguarde alguns segundos e tente de novo." };
   const site = await getPublicSite(clean(formData.get("slug"), 80));
@@ -117,5 +117,5 @@ export async function submitValuation(_: State, formData: FormData): Promise<Sta
     status: "new",
   });
   if (error) return { error: "Não foi possível enviar agora. Tente novamente ou use o WhatsApp." };
-  return { message: "Recebi seu pedido! Vou analisar e entro em contato pelo WhatsApp em breve." };
+  return { message: "Vou olhar tudo e falo com você pelo WhatsApp." };
 }

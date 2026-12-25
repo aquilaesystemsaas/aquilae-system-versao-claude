@@ -61,7 +61,7 @@ export function SearchProfileForm({ contactId, p }: { contactId: string; p: Sear
         </div>
       </div>
       <FormFeedback state={state?.error ? state : undefined} />
-      <SubmitButton pending="Salvando...">Salvar</SubmitButton>
+      <SubmitButton pending="Salvando">Salvar</SubmitButton>
     </form>
   );
 }

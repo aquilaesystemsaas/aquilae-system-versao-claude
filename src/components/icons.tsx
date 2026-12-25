@@ -34,6 +34,7 @@ export const ChevronLeftIcon = stroke(<path d="m15 5-7 7 7 7" />);
 export const ChevronDownIcon = stroke(<path d="m6 9 6 6 6-6" />);
 export const PlusIcon = stroke(<path d="M12 5v14M5 12h14" />);
 export const XIcon = stroke(<path d="m6 6 12 12M18 6 6 18" />);
+export const MenuIcon = stroke(<path d="M4 7h16M4 12.500h16M4 18h10" />);
 export const MoreIcon = stroke(<path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth={3} />);
 export const RouteIcon = stroke(<><circle cx="6" cy="19" r="2.5" /><path d="M9 19h8.500a3.500 3.500 0 0 0 0-7h-11a3.500 3.500 0 0 1 0-7H15" /><circle cx="18" cy="5" r="2.500" /></>);
 export const UserIcon = stroke(<><circle cx="12" cy="8" r="4" /><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0" /></>);

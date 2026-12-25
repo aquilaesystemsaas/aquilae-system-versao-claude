@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Termos de uso" };
 export default function Page() {
   return (
     <LegalPage title="Termos de uso">
-      <p>Estes termos regulam o uso da plataforma <strong>{company.tradeName}</strong>, oferecida por {val(company.legalName)}, CNPJ {val(company.cnpj)}. Ao criar uma conta, você declara que leu e concorda com eles e com a <Link href="/privacidade" className="font-medium text-gold-dark underline">Política de privacidade</Link>.</p>
+      <p>Estes termos regulam o uso da plataforma <strong>{company.tradeName}</strong>, oferecida por {val(company.legalName)}, CNPJ {val(company.cnpj)}. Ao criar uma conta, você declara que leu e concorda com eles e com a <Link href="/privacidade" className="font-medium underline">Política de privacidade</Link>.</p>
 
       <H2>1. O serviço</H2>
       <p>A {company.tradeName} oferece ferramentas para corretores de imóveis: site profissional, cadastro de imóveis, CRM, agenda e recursos relacionados, conforme o plano contratado. Recursos podem ser aprimorados, alterados ou descontinuados, com aviso prévio razoável quando houver impacto relevante.</p>
@@ -21,7 +21,7 @@ export default function Page() {
       ]} />
 
       <H2>3. Planos, pagamento e cancelamento</H2>
-      <p>Os valores e as condições de cada plano são informados antes da contratação. A cobrança é recorrente (mensal ou anual) até o cancelamento, que pode ser feito a qualquer momento na própria plataforma. Regras de arrependimento e reembolso estão na <Link href="/reembolso" className="font-medium text-gold-dark underline">Política de reembolso</Link>. A falta de pagamento pode levar à suspensão da conta após aviso.</p>
+      <p>Os valores e as condições de cada plano são informados antes da contratação. A cobrança é recorrente (mensal ou anual) até o cancelamento, que pode ser feito a qualquer momento na própria plataforma. Regras de arrependimento e reembolso estão na <Link href="/reembolso" className="font-medium underline">Política de reembolso</Link>. A falta de pagamento pode levar à suspensão da conta após aviso.</p>
 
       <H2>4. Seu conteúdo e direitos de imagem</H2>
       <p>O conteúdo que você publica (textos, fotos, vídeos, dados de imóveis) continua sendo seu. Você concede à {company.tradeName} apenas a licença necessária para hospedar, exibir e operar o serviço.</p>

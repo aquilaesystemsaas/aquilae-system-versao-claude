@@ -28,7 +28,7 @@ export default function Page() {
 
       <H2>Como gerenciar</H2>
       <p>Na primeira visita mostramos um aviso em que você pode aceitar tudo, recusar o que não é essencial ou escolher categoria por categoria. Para mudar a escolha depois: <CookieSettingsButton />. Você também pode apagar ou bloquear cookies nas configurações do navegador, mas partes do site podem deixar de funcionar.</p>
-      <p>Mais informações sobre o tratamento de dados estão na <Link href="/privacidade" className="font-medium text-gold-dark underline">Política de privacidade</Link>.</p>
+      <p>Mais informações sobre o tratamento de dados estão na <Link href="/privacidade" className="font-medium underline">Política de privacidade</Link>.</p>
     </LegalPage>
   );
 }

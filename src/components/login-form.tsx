@@ -20,7 +20,7 @@ export function LoginForm({ next }: { next: string }) {
         <input id="password" name="password" type="password" autoComplete="current-password" required className="field" />
       </div>
       <FormFeedback state={state} />
-      <SubmitButton pending="Entrando...">Entrar</SubmitButton>
+      <SubmitButton pending="Entrando">Entrar</SubmitButton>
       <p className="text-center"><Link href="/recuperar-senha" className="inline-flex min-h-11 items-center text-sm font-semibold text-accent underline underline-offset-4">Esqueci minha senha</Link></p>
     </form>
   );

@@ -65,7 +65,7 @@ export function ContactForm({ v = emptyContact, submitLabel = "Salvar contato" }
         <textarea id="ct-nt" name="notes" rows={4} maxLength={5000} defaultValue={v.notes} className="field" />
       </div>
       <FormFeedback state={state?.error ? state : undefined} />
-      <SubmitButton pending="Salvando...">{submitLabel}</SubmitButton>
+      <SubmitButton pending="Salvando">{submitLabel}</SubmitButton>
     </form>
   );
 }

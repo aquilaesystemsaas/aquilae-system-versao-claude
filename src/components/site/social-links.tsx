@@ -14,7 +14,7 @@ export function SocialLinks({ social, size = 20, className = "" }: { social: Rec
         return (
           <li key={n.key}>
             <a href={social![n.key]} target="_blank" rel="noopener noreferrer" aria-label={`${n.label} (abre em nova aba)`}
-              className="lift inline-flex h-10 w-10 items-center justify-center rounded-full border border-current opacity-80 transition-opacity hover:opacity-100">
+              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl shadow-[inset_0_0_0_1px_currentColor] opacity-75 transition-opacity hover:opacity-100">
               <Icon size={size} />
             </a>
           </li>

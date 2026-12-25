@@ -14,13 +14,13 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (!site) notFound();
   const base = await siteBase(slug);
   const name = site.agency_name || site.broker_name || site.title;
-  const contact = [site.contact_email, site.contact_phone || site.whatsapp].filter(Boolean).join(" · ") || "pelos canais de contato deste site";
-  const h2 = "pt-6 font-display text-2xl font-semibold";
+  const contact = [site.contact_email, site.contact_phone || site.whatsapp].filter(Boolean).join(" ou ") || "pelos canais de contato deste site";
+  const h2 = "pt-6 text-[1.375rem] leading-7";
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4 px-6 py-12 leading-relaxed text-slate-800">
-      <h1 className="font-display text-3xl font-semibold md:text-4xl">Política de privacidade</h1>
-      <p className="text-sm text-slate-700">Última atualização: {LEGAL_DATE_LABEL}</p>
+    <div className="mx-auto max-w-[44rem] space-y-4 px-5 py-10 leading-7 text-tx2 [&_h2]:text-tx [&_strong]:text-tx md:px-6 md:py-14">
+      <h1 className="text-[2rem] leading-[2.375rem] text-tx md:text-[2.75rem] md:leading-[3rem]">Política de privacidade</h1>
+      <p className="text-[0.9375rem]">Última atualização: {LEGAL_DATE_LABEL}</p>
 
       <h2 className={h2}>Quem é responsável pelos seus dados</h2>
       <p>O responsável (controlador) pelos dados que você informa neste site é <strong>{site.broker_name || name}</strong>{site.agency_name ? ` (${site.agency_name})` : ""}{site.creci ? `, CRECI ${site.creci}` : ""}{site.address ? `, ${site.address}` : ""}. Contato: {contact}.</p>

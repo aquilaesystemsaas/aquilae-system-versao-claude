@@ -7,7 +7,9 @@ import { submitValuation } from "@/app/s/[slug]/actions";
 import { createClient } from "@/lib/supabase/client";
 import { shrinkImage } from "@/lib/image";
 import { propertyTypes } from "@/lib/properties";
-import { PHOTO_SPECS, checkPhoto, specHint } from "@/lib/photo-specs";
+import { money } from "@/lib/money";
+import { PHOTO_SPECS, checkPhoto } from "@/lib/photo-specs";
+import { CameraIcon, CheckIcon, ChevronDownIcon, XIcon } from "../icons";
 import { Turnstile } from "./turnstile";
 
 type State = { error?: string; message?: string } | undefined;
@@ -22,6 +24,7 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
   const [submissionId] = useState(() => crypto.randomUUID());
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [price, setPrice] = useState("");
   const ref = useRef<HTMLFormElement>(null);
   const done = Boolean(state?.message);
   useEffect(() => () => files.forEach((f) => URL.revokeObjectURL(f.url)), [files]);
@@ -64,18 +67,11 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
     setBusy(false);
   }
 
-  if (done) {
-    return (
-      <div role="status" className="rounded-2xl border border-black/10 bg-white p-8 text-center">
-        <p className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-gold text-xl text-gold" aria-hidden="true">✓</p>
-        <p className="font-display text-2xl font-semibold">Pedido enviado!</p>
-        <p className="mt-2 text-slate-700">{state?.message}</p>
-      </div>
-    );
-  }
+  if (done) return <div role="status" className="panel px-6 py-10 text-center"><span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--c-green-bg)] text-[color:var(--c-green-tx)]"><CheckIcon size={26} strokeWidth={2.2} /></span><p className="text-xl font-semibold tracking-[-0.025em]">Pedido enviado</p><p className="mx-auto mt-1 max-w-sm text-tx2">{state?.message}</p></div>;
 
+  const full = files.length >= MAX_PHOTOS;
   return (
-    <form ref={ref} action={action} onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-black/10 bg-white p-5 sm:p-6" aria-label="Pedido de avaliação do imóvel">
+    <form ref={ref} action={action} onSubmit={onSubmit} className="panel space-y-4 p-5 text-tx md:p-6" aria-label="Pedido de avaliação do imóvel">
       <input type="hidden" name="slug" value={slug} />
       <input type="hidden" name="started" value={started} />
       <input type="hidden" name="submission_id" value={submissionId} />
@@ -83,49 +79,47 @@ export function ValuationForm({ slug, base, orgId }: { slug: string; base: strin
       <div className="hidden" aria-hidden="true"><label>Não preencha<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5"><label htmlFor="v-name" className="text-sm font-medium">Seu nome</label><input id="v-name" name="name" required minLength={2} maxLength={120} autoComplete="name" className="field" placeholder="Como posso te chamar?" /></div>
-        <div className="space-y-1.5"><label htmlFor="v-wa" className="text-sm font-medium">Seu WhatsApp</label><input id="v-wa" name="phone" type="tel" required autoComplete="tel" className="field" placeholder="(11) 91234-5678" /></div>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5"><label htmlFor="v-type" className="text-sm font-medium">Tipo do imóvel</label>
-          <select id="v-type" name="property_type" className="field" defaultValue=""><option value="">Selecione</option>{Object.entries(propertyTypes).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-        <div className="space-y-1.5"><label htmlFor="v-hood" className="text-sm font-medium">Bairro</label><input id="v-hood" name="neighborhood" maxLength={120} className="field" placeholder="Ex.: Centro" /></div>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-[1fr_6rem_1fr]">
-        <div className="space-y-1.5"><label htmlFor="v-city" className="text-sm font-medium">Cidade</label><input id="v-city" name="city" maxLength={120} className="field" /></div>
-        <div className="space-y-1.5"><label htmlFor="v-uf" className="text-sm font-medium">UF</label><input id="v-uf" name="state" maxLength={2} className="field uppercase" placeholder="SP" /></div>
-        <div className="space-y-1.5"><label htmlFor="v-price" className="text-sm font-medium">Quanto acha que vale? <span className="font-normal text-muted">(opcional)</span></label><input id="v-price" name="desired_price" inputMode="decimal" className="field" placeholder="R$ 0,00" /></div>
-      </div>
-      <div className="space-y-1.5"><label htmlFor="v-desc" className="text-sm font-medium">Conte um pouco sobre o imóvel <span className="font-normal text-muted">(opcional)</span></label><textarea id="v-desc" name="description" rows={3} maxLength={2000} className="field" /></div>
-
-      <div className="space-y-2">
-        <p className="text-sm font-medium" id="v-photos-l">Fotos do imóvel <span className="font-normal text-muted">(opcional, até {MAX_PHOTOS})</span></p>
-        <label htmlFor="v-photos" className={`block cursor-pointer rounded-xl border-2 border-dashed border-gold/40 p-5 text-center text-sm text-muted transition-colors hover:border-gold ${files.length >= MAX_PHOTOS ? "opacity-50" : ""}`}>
-          <span className="font-medium text-gold-dark">Toque para escolher as fotos</span><br />fachada, sala, cozinha e quartos ajudam<br /><span className="text-xs">{specHint(PHOTO_SPECS.proprietario)}</span>
-          <input id="v-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={files.length >= MAX_PHOTOS || busy} onChange={(e) => { add(e.target.files); e.target.value = ""; setPaths(""); }} className="sr-only" aria-labelledby="v-photos-l" />
-        </label>
-        {files.length > 0 && (
-          <ul className="grid grid-cols-4 gap-2">
-            {files.map((f, i) => (
-              <li key={f.url} className="relative aspect-square overflow-hidden rounded-lg ring-1 ring-line">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={f.url} alt={`Foto ${i + 1} escolhida`} className="h-full w-full object-cover" />
-                <button type="button" onClick={() => { drop(i); setPaths(""); }} aria-label={`Remover foto ${i + 1}`} className="absolute right-0.5 top-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 text-white">×</button>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div><label htmlFor="v-name" className="lbl">Seu nome</label><input id="v-name" name="name" required minLength={2} maxLength={120} autoComplete="name" className="field" /></div>
+        <div><label htmlFor="v-wa" className="lbl">Seu WhatsApp</label><input id="v-wa" name="phone" type="tel" inputMode="tel" required autoComplete="tel" className="field" placeholder="(11) 91234-5678" /></div>
+        <div><label htmlFor="v-type" className="lbl">Tipo do imóvel</label><select id="v-type" name="property_type" className="field" defaultValue=""><option value="">Escolher</option>{Object.entries(propertyTypes).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
+        <div><label htmlFor="v-hood" className="lbl">Bairro</label><input id="v-hood" name="neighborhood" maxLength={120} className="field" /></div>
       </div>
 
-      <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" name="consent" required className="mt-1 h-4 w-4 accent-[#CFB677]" />
-        <span>Concordo em ser contatado(a) sobre a avaliação e que meus dados e fotos sejam tratados conforme a <Link href={`${base}/politica-de-privacidade`} className="font-medium underline" target="_blank">política de privacidade</Link>. Tenho direito de enviar estas fotos.</span>
-      </label>
+      <div>
+        <p className="lbl" id="v-photos-l">Fotos, se tiver</p>
+        <ul className="grid grid-cols-4 gap-2">
+          {files.map((f, i) => (
+            <li key={f.url} className="relative aspect-square overflow-hidden rounded-2xl bg-alt">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={f.url} alt={`Foto ${i + 1} escolhida`} className="h-full w-full object-cover" />
+              <button type="button" onClick={() => { drop(i); setPaths(""); }} aria-label={`Remover a foto ${i + 1}`} className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-xl bg-[rgba(8,13,20,.75)] text-white"><XIcon size={16} /></button>
+            </li>
+          ))}
+          {!full && (
+            <li className={files.length ? "" : "col-span-4"}>
+              <label htmlFor="v-photos" className={`flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-soft font-semibold text-tx2 shadow-[inset_0_0_0_1px_var(--c-line2)] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--sa)] ${files.length ? "aspect-square flex-col text-sm" : "min-h-[4.5rem] px-4"}`}>
+                <CameraIcon size={22} />{files.length ? "Mais" : "Escolher fotos do imóvel"}
+                <input id="v-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={busy} onChange={(e) => { void add(e.target.files); e.target.value = ""; setPaths(""); }} className="sr-only" aria-labelledby="v-photos-l" />
+              </label>
+            </li>
+          )}
+        </ul>
+        <p className="hint mt-1.5">Até {MAX_PHOTOS}. Fachada, sala, cozinha e quartos ajudam.</p>
+      </div>
+
+      <details className="group/m"><summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-semibold text-tx2 [&::-webkit-details-marker]:hidden">Contar mais sobre o imóvel<ChevronDownIcon size={18} className="transition-transform group-open/m:rotate-180" /></summary>
+        <div className="grid grid-cols-[1fr_5.5rem] gap-4 pt-2">
+          <div><label htmlFor="v-city" className="lbl">Cidade</label><input id="v-city" name="city" maxLength={120} className="field" /></div>
+          <div><label htmlFor="v-uf" className="lbl">UF</label><input id="v-uf" name="state" maxLength={2} autoCapitalize="characters" className="field uppercase" placeholder="SP" /></div>
+          <div className="col-span-2"><label htmlFor="v-price" className="lbl">Quanto você acha que vale</label><div className="relative"><span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-tx2" aria-hidden="true">R$</span><input id="v-price" name="desired_price" inputMode="decimal" value={price} onChange={(e) => setPrice(money(e.target.value))} className="field num !pl-11" placeholder="0" /></div></div>
+          <div className="col-span-2"><label htmlFor="v-desc" className="lbl">Como é o imóvel</label><textarea id="v-desc" name="description" rows={3} maxLength={2000} className="field" placeholder="Quartos, vagas, reforma, se está ocupado." /></div>
+        </div>
+      </details>
+
+      <label className="flex items-start gap-3 text-sm leading-5 text-tx2"><input type="checkbox" name="consent" required className="mt-0.5 h-5 w-5 flex-none accent-[var(--sa)]" /><span>Aceito ser contatado sobre a avaliação, conforme a <Link href={`${base}/politica-de-privacidade`} className="font-semibold text-tx underline underline-offset-2" target="_blank">política de privacidade</Link>, e posso enviar estas fotos.</span></label>
       <Turnstile />
-      <div aria-live="polite">
-        {(state?.error || err) && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">{state?.error || err}</p>}
-      </div>
-      <button type="submit" disabled={pending || busy} className="btn btn-gold w-full !py-3.5 uppercase tracking-widest">{busy ? "Enviando fotos..." : pending ? "Enviando..." : "Quero avaliar meu imóvel"}</button>
+      <div aria-live="polite">{(state?.error || err) && <p role="alert" className="rounded-2xl bg-[color:var(--c-red-bg)] px-4 py-3 text-sm font-semibold text-[color:var(--c-red-tx)]">{state?.error || err}</p>}</div>
+      <button type="submit" disabled={pending || busy} className="btn st-btn w-full">{(pending || busy) && <span className="spin" />}{busy ? "Enviando as fotos" : pending ? "Enviando" : "Pedir avaliação"}</button>
     </form>
   );
 }

@@ -39,14 +39,14 @@ export default function Page() {
       ]} />
 
       <H2>5. Seus direitos</H2>
-      <p>Você pode, a qualquer momento, solicitar: confirmação de que tratamos seus dados; acesso; correção; anonimização, bloqueio ou eliminação de dados desnecessários; portabilidade; informação sobre compartilhamentos; eliminação dos dados tratados com consentimento; e revogação do consentimento. Use o <Link href="/privacidade/solicitacao" className="font-medium text-gold-dark underline">formulário de solicitação</Link> ou escreva para {val(company.privacyEmail)}. Respondemos em até 15 dias.</p>
+      <p>Você pode, a qualquer momento, solicitar: confirmação de que tratamos seus dados; acesso; correção; anonimização, bloqueio ou eliminação de dados desnecessários; portabilidade; informação sobre compartilhamentos; eliminação dos dados tratados com consentimento; e revogação do consentimento. Use o <Link href="/privacidade/solicitacao" className="font-medium underline">formulário de solicitação</Link> ou escreva para {val(company.privacyEmail)}. Respondemos em até 15 dias.</p>
       <p>Se você é cliente ou interessado de um corretor e quer exercer seus direitos sobre dados que ele recebeu, procure o corretor responsável; podemos ajudar a encaminhar o pedido. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
 
       <H2>6. Segurança</H2>
       <p>Adotamos medidas técnicas e organizacionais como criptografia em trânsito, controle de acesso por conta e isolamento de dados entre corretores. Nenhum sistema é totalmente imune a falhas; em caso de incidente com risco relevante, comunicaremos os titulares e a ANPD conforme a lei.</p>
 
       <H2>7. Cookies</H2>
-      <p>Veja a <Link href="/cookies" className="font-medium text-gold-dark underline">Política de cookies</Link>. Você escolhe quais categorias aceitar e pode mudar de ideia quando quiser.</p>
+      <p>Veja a <Link href="/cookies" className="font-medium underline">Política de cookies</Link>. Você escolhe quais categorias aceitar e pode mudar de ideia quando quiser.</p>
 
       <H2>8. Crianças e adolescentes</H2>
       <p>A plataforma é destinada a maiores de 18 anos e não coletamos intencionalmente dados de crianças e adolescentes.</p>

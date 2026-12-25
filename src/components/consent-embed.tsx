@@ -11,18 +11,15 @@ export function YouTubeEmbed({ videoId, title }: { videoId: string; title: strin
 
   if (consent?.embeds || loaded) {
     return (
-      <div className="aspect-video overflow-hidden rounded-xl bg-black">
+      <div className="aspect-video overflow-hidden rounded-3xl bg-black">
         <iframe title={title} src={`https://www.youtube-nocookie.com/embed/${videoId}`} className="h-full w-full" allowFullScreen loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />
       </div>
     );
   }
   return (
-    <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-xl border border-line bg-slate-50 p-6 text-center">
-      <p className="max-w-md text-sm text-muted">Este vídeo é hospedado no YouTube. Ao carregá-lo, o YouTube pode usar cookies e coletar dados sobre você.</p>
-      <div className="flex flex-wrap justify-center gap-3">
-        <button type="button" className="btn btn-gold" onClick={() => setLoaded(true)}>Carregar vídeo</button>
-        <button type="button" className="btn btn-ghost-dark" onClick={() => saveConsent({ analytics: consent?.analytics ?? false, embeds: true })}>Permitir sempre</button>
-      </div>
+    <div className="flex aspect-video flex-col items-center justify-center rounded-3xl bg-soft p-6 text-center">
+      <p className="max-w-sm text-[0.9375rem] text-tx2">Este vídeo está no YouTube, que pode usar cookies e coletar dados de quem o abre.</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-2.5"><button type="button" className="btn btn-sm btn-gold" onClick={() => setLoaded(true)}>Ver o vídeo</button><button type="button" className="btn btn-sm btn-line" onClick={() => saveConsent({ analytics: consent?.analytics ?? false, embeds: true })}>Permitir sempre</button></div>
     </div>
   );
 }

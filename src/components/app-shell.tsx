@@ -103,7 +103,7 @@ export function AppShell({ ws, counts = {}, unread = 0, hello, children }: { ws:
               <Avatar name={ws.fullName} size={36} />{others > 0 && <i aria-hidden="true" className="icb-dot !right-1 !top-1" />}
             </button>
           </header>
-          {ws.organization.status !== "active" && <p role="alert" className="mt-2 rounded-2xl bg-red-50 px-4 py-3 text-red-800">Sua conta está suspensa. Entre em contato com o suporte da Aquilae.</p>}
+          {ws.organization.status !== "active" && <p role="alert" className="mt-2 rounded-2xl bg-[color:var(--c-red-bg)] px-4 py-3 font-semibold text-[color:var(--c-red-tx)]">Sua conta está suspensa. Entre em contato com o suporte da Aquilae.</p>}
           <div className="relative mx-auto max-w-[72rem]">
             <div className="tools">
               <button type="button" className="tools-s" onClick={() => setSearch(true)}><SearchIcon size={18} />Buscar cliente, imóvel ou negócio<kbd>Ctrl K</kbd></button>

@@ -1,35 +1,24 @@
+"use client";
+import Form from "next/form";
 import { propertyTypes } from "@/lib/properties";
+import { SearchIcon } from "../icons";
 
-export function SearchForm({ action, values = {}, bordered = false }: { action: string; values?: Record<string, string | undefined>; bordered?: boolean }) {
+/** Busca de uma linha: escreve o lugar e, se quiser, filtra. Na lista, o filtro vale na hora. */
+export function SearchForm({ action, values = {}, auto = false, className = "" }: { action: string; values?: Record<string, string | undefined>; auto?: boolean; className?: string }) {
+  const change = (e: { currentTarget: HTMLInputElement | HTMLSelectElement }) => { if (auto) e.currentTarget.form?.requestSubmit(); };
+  const sel = "opt !min-h-11 appearance-none bg-transparent bg-[image:url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2216%22%20height=%2216%22%20viewBox=%220%200%2024%2024%22%20fill=%22none%22%20stroke=%22%237B8AA0%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20d=%22m6%209%206%206%206-6%22/%3E%3C/svg%3E')] bg-[position:right_.75rem_center] bg-no-repeat !pr-9";
   return (
-    <form action={action} method="get" role="search" aria-label="Buscar imóveis" className={`grid gap-3 rounded-2xl bg-white p-4 text-slate-900 ${bordered ? "border border-black/15 shadow-sm" : "shadow-xl"} md:grid-cols-[1fr_1fr_1.2fr_1fr_auto]`}>
-      <div>
-        <label htmlFor="finalidade" className="mb-1 block text-sm font-medium">Quero</label>
-        <select id="finalidade" name="finalidade" defaultValue={values.finalidade ?? ""} className="field">
-          <option value="">Qualquer</option>
-          <option value="sale">Comprar</option>
-          <option value="rent">Alugar</option>
-        </select>
+    <Form action={action} role="search" aria-label="Buscar imóveis" className={`panel p-2.5 text-tx md:p-3 ${className}`}>
+      <div className="flex gap-2">
+        <label className="relative min-w-0 flex-1"><span className="sr-only">Bairro, cidade ou nome</span><SearchIcon size={20} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" /><input name="local" defaultValue={values.local ?? ""} maxLength={60} placeholder="Bairro ou cidade" enterKeyHint="search" className="field !pl-11" /></label>
+        <button type="submit" className="btn st-btn !min-h-[3.125rem] flex-none">Buscar</button>
       </div>
-      <div>
-        <label htmlFor="tipo" className="mb-1 block text-sm font-medium">Tipo</label>
-        <select id="tipo" name="tipo" defaultValue={values.tipo ?? ""} className="field">
-          <option value="">Todos</option>
-          {Object.entries(propertyTypes).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-        </select>
+      <div className="-mx-2.5 mt-2.5 flex gap-2 overflow-x-auto px-2.5 py-0.5 [scrollbar-width:none] md:mx-0 md:px-0" role="group" aria-label="Filtros">
+        {([["", "Todos"], ["sale", "Comprar"], ["rent", "Alugar"]] as const).map(([k, l]) => <label key={k} className="opt !min-h-11"><input type="radio" name="finalidade" value={k} defaultChecked={(values.finalidade ?? "") === k} onChange={change} className="sr-only" />{l}</label>)}
+        <select name="tipo" aria-label="Tipo de imóvel" defaultValue={values.tipo ?? ""} onChange={change} className={sel}><option value="">Tipo</option>{Object.entries(propertyTypes).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+        <select name="quartos" aria-label="Quartos" defaultValue={values.quartos ?? ""} onChange={change} className={sel}><option value="">Quartos</option>{[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n} ou mais</option>)}</select>
+        {auto && <select name="ordem" aria-label="Ordem" defaultValue={values.ordem ?? ""} onChange={change} className={sel}><option value="">Mais recentes</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select>}
       </div>
-      <div>
-        <label htmlFor="local" className="mb-1 block text-sm font-medium">Cidade ou bairro</label>
-        <input id="local" name="local" defaultValue={values.local ?? ""} className="field" placeholder="Ex.: Centro" />
-      </div>
-      <div>
-        <label htmlFor="quartos" className="mb-1 block text-sm font-medium">Quartos</label>
-        <select id="quartos" name="quartos" defaultValue={values.quartos ?? ""} className="field">
-          <option value="">Qualquer</option>
-          {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{n}+</option>)}
-        </select>
-      </div>
-      <div className="flex items-end"><button type="submit" className="w-full rounded-full bg-[var(--sa)] text-[var(--sa-fg)] px-7 py-3 font-semibold  md:w-auto">Buscar</button></div>
-    </form>
+    </Form>
   );
 }

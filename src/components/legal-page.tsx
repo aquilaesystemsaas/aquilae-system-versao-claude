@@ -1,27 +1,22 @@
 import type { ReactNode } from "react";
-import { SiteHeader } from "./site-header";
+import { LEGAL_DATE_LABEL } from "@/config/company";
 import { BrandBackdrop } from "./brand-backdrop";
 import { SiteFooter } from "./site-footer";
-import { LEGAL_DATE_LABEL } from "@/config/company";
+import { SiteHeader } from "./site-header";
 
-export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
+export function LegalPage({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
   return (
     <>
-      <div className="relative isolate overflow-hidden bg-band pb-16 pt-36">
+      <div className="relative isolate overflow-hidden bg-band pb-10 pt-28 text-tx md:pb-14 md:pt-40">
         <BrandBackdrop wide corners="top" />
         <SiteHeader />
-        <div className="mx-auto max-w-3xl px-6">
-          <h1 className="font-display text-4xl text-tx md:text-5xl">{title}</h1>
-          <p className="mt-3 text-sm text-tx2">Última atualização: {LEGAL_DATE_LABEL}</p>
-        </div>
+        <div className="mx-auto max-w-[44rem] px-5 md:px-6"><h1 className="pg-h">{title}</h1><p className="mt-2 text-tx2">{note ?? `Última atualização: ${LEGAL_DATE_LABEL}`}</p></div>
       </div>
-      <main id="conteudo" className="mx-auto max-w-3xl space-y-5 px-6 py-14 leading-relaxed text-[color:var(--c-t1)]">{children}</main>
+      <main id="conteudo" className="mx-auto max-w-[44rem] space-y-5 border-t border-hair px-5 pb-20 pt-9 leading-7 text-[color:var(--c-t1)] md:px-6 md:pb-28 [&_a]:underline-offset-4">{children}</main>
       <SiteFooter />
     </>
   );
 }
 
-export const H2 = ({ children }: { children: ReactNode }) => <h2 className="pt-6 font-display text-2xl text-ink">{children}</h2>;
-export const UL = ({ items }: { items: ReactNode[] }) => (
-  <ul className="list-disc space-y-1.5 pl-6">{items.map((i, n) => <li key={n}>{i}</li>)}</ul>
-);
+export const H2 = ({ children }: { children: ReactNode }) => <h2 className="pt-6 text-[1.375rem] font-semibold leading-7 tracking-[-0.026em] text-tx">{children}</h2>;
+export const UL = ({ items }: { items: ReactNode[] }) => <ul className="list-disc space-y-2 pl-5 marker:text-[color:var(--c-goldline)]">{items.map((i, n) => <li key={n}>{i}</li>)}</ul>;
