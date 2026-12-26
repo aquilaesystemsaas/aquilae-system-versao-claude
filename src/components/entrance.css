@@ -1,0 +1,60 @@
+/*
+ * A entrada (entrance.tsx): da tela de login para o painel, em pouco mais de dois segundos.
+ *   0 a 0,4 s   o "A" sai da logo e vai para o centro
+ *   0,5 a 1,2 s a tela entra pelo olho da águia; lá dentro já é a cidade
+ *   1,2 a 1,6 s voo sobre as casas, com a sombra da águia na frente
+ *   1,6 a 2,2 s o painel sobe por cima da cidade
+ * Só posição, tamanho e transparência mudam. Quem pede menos movimento, ou deixou o fundo parado, vai direto ao painel.
+ * Os passos do mergulho são calculados para o zoom ter velocidade de voo; não ajuste um número sozinho.
+ */
+.voo { display: none; }
+.voo-ghost { position: fixed; inset: 0; z-index: 96; overflow: hidden; pointer-events: none; background: none !important; animation: voo-ghost 0.34s ease both; }
+.voo-ghost * { animation: none !important; transition: none !important; }
+.voo-ghost .bb { display: none; }
+@keyframes voo-ghost { from { opacity: 1; } to { opacity: 0; transform: translateY(10px); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-fundo="parado"]) .voo { position: fixed; inset: 0; z-index: 95; display: block; overflow: hidden; container-type: size; animation: voo-fim 2250ms linear both; --x0: -61.6px; --y0: calc(77px + env(safe-area-inset-top) - 50cqh); --k0: calc(53 / 812 * 1000px / 100cqmax); }
+  .voo > * { animation-duration: 2250ms; animation-timing-function: linear; animation-fill-mode: both; }
+  .voo-f { position: absolute; inset: 0; background: var(--c-band); animation-name: voo-f; }
+  .voo-f > * { animation: voo-b 2250ms linear both; }
+  .voo-l { position: absolute; left: 50%; top: calc(3.5rem + env(safe-area-inset-top)); margin-left: -104px; animation-name: voo-l; }
+  .voo-z, .voo-p { position: absolute; left: 50%; top: 50%; width: 100cqmax; height: 100cqmax; margin: -50cqmax 0 0 -50cqmax; will-change: transform, opacity; }
+  .voo-z { animation-name: voo-z; }
+  .voo-z img { position: absolute; left: -12.28%; top: 20.4%; width: 81.2%; max-width: none; height: 68.8%; }
+  .voo-p { animation-name: voo-p, voo-zt; }
+  .voo-p path { fill: var(--c-band); fill-rule: evenodd; }
+  .voo-s { position: absolute; left: 50%; top: 50%; width: min(70cqw, 26rem); aspect-ratio: 720 / 390; margin-left: max(-35cqw, -13rem); background: var(--city-aguia) center / contain no-repeat; animation-name: voo-s; }
+
+  /* a cidade do painel chega de longe, girando de leve, e pousa exatamente onde vai ficar (as folgas são repetições do desenho) */
+  .shell[data-entra] .city-top { inset: calc(var(--th) / -2) calc(var(--tw) / -2); background: rgb(var(--band)); animation: voo-c 2250ms linear both; }
+  .shell[data-entra] .city-top::after, .shell[data-entra]::after { animation: voo-v 2250ms linear both; }
+  /* o painel chega por cima dela */
+  .shell[data-entra] .topbar { animation: voo-t 2250ms linear both; }
+  .shell[data-entra] .folha { animation: voo-folha 2250ms linear both; }
+  .shell[data-entra] .page { animation: none; }
+  .shell[data-entra] .dock { animation: voo-d 2250ms linear both; }
+  .shell[data-entra] .side { animation: voo-lado 2250ms linear both; }
+}
+html[data-fundo="parado"] .shell[data-entra] :is(.city-top, .topbar, .folha, .dock, .side) { animation: none; }
+@media (min-width: 1024px) {
+  html:not([data-fundo="parado"]) .voo { --x0: calc(88px - 50cqw); --y0: calc(68px - 50cqh); --k0: calc(50 / 812 * 1000px / 100cqmax); }
+  .voo-l { left: 3rem; top: 3rem; margin-left: 0; }
+  .shell[data-entra] .city-top { left: calc(15rem - var(--tw) / 2); }
+}
+
+/* no fim a camada sai da frente mesmo que o JavaScript ainda não tenha chegado */
+@keyframes voo-fim { 0%, 72.00% { visibility: visible; } 72.89%, 100% { visibility: hidden; } }
+@keyframes voo-f { 0%, 40.44% { opacity: 1; } 41.78%, 100% { opacity: 0; } }
+@keyframes voo-b { 0%, 18.67% { opacity: 1; } 36.44%, 100% { opacity: 0; } }
+@keyframes voo-l { 0%, 2.67% { opacity: 1; transform: none; } 14.67%, 100% { opacity: 0; transform: translateY(6px); } }
+@keyframes voo-z { 0% { transform: translate3d(var(--x0), var(--y0), 0) scale(var(--k0)); opacity: 0; } 4.00% { transform: translate3d(var(--x0), var(--y0), 0) scale(var(--k0)); opacity: 1; animation-timing-function: cubic-bezier(0.5, 0, 0.12, 1); } 18.22% { transform: translate3d(0, 0, 0) scale(0.17); animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); } 22.22% { transform: translate3d(0, 0, 0) scale(0.158); } 24.63% { transform: translate3d(0, 0, 0) scale(0.1694); } 27.05% { transform: translate3d(0, 0, 0) scale(0.1958); } 29.46% { transform: translate3d(0, 0, 0) scale(0.2391); } 31.87% { transform: translate3d(0, 0, 0) scale(0.3057); } 34.29% { transform: translate3d(0, 0, 0) scale(0.4075); } 36.70% { transform: translate3d(0, 0, 0) scale(0.5644); } 39.11% { transform: translate3d(0, 0, 0) scale(0.8098); } 41.52% { transform: translate3d(0, 0, 0) scale(1.2017); } 43.94% { transform: translate3d(0, 0, 0) scale(1.8409); } 46.35% { transform: translate3d(0, 0, 0) scale(2.9074); } 48.76% { transform: translate3d(0, 0, 0) scale(4.7281); } 51.17% { transform: translate3d(0, 0, 0) scale(7.909); opacity: 1; } 53.59% { transform: translate3d(0, 0, 0) scale(13.5961); } 56.00% { transform: translate3d(0, 0, 0) scale(24); opacity: 0; } 100% { transform: translate3d(0, 0, 0) scale(24); opacity: 0; } }
+@keyframes voo-p { 0%, 37.78% { opacity: 0; } 39.11%, 52.00% { opacity: 1; } 56.00%, 100% { opacity: 0; } }
+@keyframes voo-zt { 0%, 22.22% { transform: scale(0.158); } 24.63% { transform: scale(0.1694); } 27.05% { transform: scale(0.1958); } 29.46% { transform: scale(0.2391); } 31.87% { transform: scale(0.3057); } 34.29% { transform: scale(0.4075); } 36.70% { transform: scale(0.5644); } 39.11% { transform: scale(0.8098); } 41.52% { transform: scale(1.2017); } 43.94% { transform: scale(1.8409); } 46.35% { transform: scale(2.9074); } 48.76% { transform: scale(4.7281); } 51.17% { transform: scale(7.909); } 53.59% { transform: scale(13.5961); } 56.00% { transform: scale(24); } 100% { transform: scale(24); } }
+@keyframes voo-s { 0%, 43.11% { opacity: 0; transform: translate3d(-46cqw, 46cqh, 0) rotate(38deg) scale(1.5); animation-timing-function: cubic-bezier(0.3, 0.1, 0.5, 1); } 52.00% { opacity: 0.55; animation-timing-function: cubic-bezier(0.4, 0.2, 0.7, 1); } 88.00%, 100% { opacity: 0; transform: translate3d(70cqw, -64cqh, 0) rotate(52deg) scale(0.7); } }
+@keyframes voo-c { 0%, 39.56% { transform: perspective(900px) translate3d(0, 6%, 0) rotateX(34deg) rotate(-9deg) scale(0.62); animation-timing-function: cubic-bezier(0.16, 0.62, 0.2, 1); } 96.89%, 100% { transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg) rotate(0deg) scale(1); } }
+@keyframes voo-v { 0%, 66.67% { opacity: 0; } 93.33%, 100% { opacity: 1; } }
+@keyframes voo-t { 0%, 73.78% { transform: translateY(-120%); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.85, 0.25, 1); } 92.44%, 100% { transform: none; opacity: 1; } }
+@keyframes voo-folha { 0%, 68.44% { transform: translate3d(0, 100vh, 0); animation-timing-function: cubic-bezier(0.18, 0.86, 0.22, 1); } 97.78%, 100% { transform: none; } }
+@keyframes voo-d { 0%, 75.56% { transform: translateY(170%); animation-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1.05); } 97.78%, 100% { transform: none; } }
+@keyframes voo-lado { 0%, 69.33% { transform: translateX(-102%); animation-timing-function: cubic-bezier(0.2, 0.85, 0.25, 1); } 93.33%, 100% { transform: none; } }

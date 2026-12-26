@@ -167,7 +167,7 @@ export default async function HomePage() {
       {win && <h1 className="sr-only lg:hidden">{hello}</h1>}
       {(sum.error || dayR.error) && <p role="alert" className="mb-3 bad">Alguns dados não carregaram. Atualize a página.</p>}
 
-      <div className={win ? "lg:grid lg:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)] lg:gap-5" : ""}>
+      <div className={win ? "lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-5 xl:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)]" : ""}>
         {win && (
           <div className="relative">
             <section className="win" aria-label="Em destaque">
@@ -211,7 +211,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <div className="mt-8 lg:mt-5 lg:grid lg:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)] lg:gap-5">
+      <div className="mt-8 lg:mt-5 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-5 xl:grid-cols-[minmax(0,1.62fr)_minmax(0,1fr)]">
         {live.length > 0 || won.length > 0 ? (
           <section className="deep lg:!px-[1.375rem] min-[1360px]:grid min-[1360px]:grid-cols-[14rem_minmax(0,1fr)] min-[1360px]:items-center min-[1360px]:gap-6" aria-label="Previsão de comissão">
             <div>

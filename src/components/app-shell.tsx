@@ -8,6 +8,7 @@ import { brand } from "@/config/brand";
 import { Avatar } from "./avatar";
 import { City } from "./city";
 import { CommitLogin } from "./commit-login";
+import { Entrance } from "./entrance";
 import { HelpIcon, LogOutIcon, MoreIcon, PlusIcon, SearchIcon } from "./icons";
 import { AppWorker, InstallApp } from "./install-app";
 import { Logo } from "./logo";
@@ -24,8 +25,9 @@ import { AskHost, Toaster } from "./ui/feedback";
 
 const dock: (NavKey | null)[] = ["home", "leads", null, "agenda", "properties"];
 
-export function AppShell({ ws, counts = {}, unread = 0, hello, children }: { ws: Workspace; counts?: Counts; unread?: number; hello: string; children: React.ReactNode }) {
+export function AppShell({ ws, counts = {}, unread = 0, hello, entering = false, children }: { ws: Workspace; counts?: Counts; unread?: number; hello: string; entering?: boolean; children: React.ReactNode }) {
   const path = usePathname();
+  const [arriving, setArriving] = useState(entering);
   const [solid, setSolid] = useState(false);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
@@ -34,7 +36,7 @@ export function AppShell({ ws, counts = {}, unread = 0, hello, children }: { ws:
   const me = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const on = () => setSolid(window.scrollY > 6);
+    const on = () => setSolid(window.scrollY > 14);
     on(); window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, [path]);
@@ -60,7 +62,8 @@ export function AppShell({ ws, counts = {}, unread = 0, hello, children }: { ws:
 
   return (
     <UnreadProvider userId={ws.userId} initial={unread}>
-      <div className="app shell min-h-dvh">
+      <div className="app shell min-h-dvh" data-entra={arriving ? "" : undefined}>
+        {arriving && <Entrance onEnd={() => setArriving(false)} />}
         <aside className="side">
           <Link href="/app" aria-label="Início" className="-mt-1 mb-3 ml-1.5 w-fit"><Logo height={42} /></Link>
           <button type="button" className="btn btn-ink w-full" onClick={plus}><PlusIcon size={20} strokeWidth={2.2} />Criar</button>
@@ -91,13 +94,13 @@ export function AppShell({ ws, counts = {}, unread = 0, hello, children }: { ws:
         </aside>
 
         <div className="main">
-          <City veil="top" calm /><City veil="foot" calm />
+          <City veil="top" calm />
           <header className="topbar" data-solid={solid ? "" : undefined}>
-            <Link href="/app" aria-label="Início" className="flex h-11 items-center">
+            <Link href="/app" aria-label="Início" className="topbar-home">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={brand.emblem} alt="Aquilae" width={34} height={29} className="h-[1.8125rem] w-[2.125rem] object-contain" />
+              {path === "/app" && <span className="topbar-hi">{hello}</span>}
             </Link>
-            {path === "/app" && <p className="topbar-hi">{hello}</p>}
             <span className="flex-1" />
             <button type="button" className="icb" aria-label="Buscar" onClick={() => setSearch(true)}><SearchIcon size={22} /></button>
             <Bell />
@@ -105,8 +108,8 @@ export function AppShell({ ws, counts = {}, unread = 0, hello, children }: { ws:
               <Avatar name={ws.fullName} size={36} />{others > 0 && <i aria-hidden="true" className="icb-dot !right-1 !top-1" />}
             </button>
           </header>
-          {ws.organization.status !== "active" && <p role="alert" className="relative mt-2 rounded-2xl bg-[color:var(--c-red-bg)] px-4 py-3 font-semibold text-[color:var(--c-red-tx)]">Sua conta está suspensa. Entre em contato com o suporte da Aquilae.</p>}
-          <div className="relative mx-auto max-w-[72rem]">
+          {ws.organization.status !== "active" && <p role="alert" className="top-warn">Sua conta está suspensa. Entre em contato com o suporte da Aquilae.</p>}
+          <div className="folha">
             <div className="tools">
               <button type="button" className="tools-s" onClick={() => setSearch(true)}><SearchIcon size={18} />Buscar cliente, imóvel ou negócio<kbd>Ctrl K</kbd></button>
               <Bell />

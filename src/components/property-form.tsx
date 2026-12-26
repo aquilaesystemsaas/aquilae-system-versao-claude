@@ -88,7 +88,7 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
   const yt = youtubeId(v.video_url);
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start lg:gap-10" ref={top}>
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_14rem] lg:items-start lg:gap-7 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-10" ref={top}>
       <div className="min-w-0">
         <div ref={tabs} className="tabs" role="tablist" aria-label="Etapas do cadastro">
           {steps.map((s, i) => <button key={s} type="button" role="tab" aria-selected={i === step} onClick={() => goTo(i)}>{done[i] && <CheckIcon size={15} strokeWidth={2.6} className="text-good" />}{s}</button>)}
@@ -120,8 +120,8 @@ export function PropertyForm({ orgId, propertyId, initial, features, photos: ini
           )}
           {step === 2 && (
             <>
-              <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-4 sm:grid-cols-[11rem_minmax(0,1fr)_5.5rem]">
-                <div className="col-span-2 sm:col-span-1"><label htmlFor="zip_code" className="lbl">CEP</label><div className="relative"><input {...bind("zip_code")} inputMode="numeric" maxLength={9} placeholder="Preenche o resto" className="field num" />{cepBusy && <span className="spin absolute right-4 top-1/2 -mt-2 text-muted" />}</div></div>
+              <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] gap-4 sm:grid-cols-[11rem_minmax(0,1fr)_5.5rem] lg:grid-cols-[minmax(0,1fr)_5.5rem] xl:grid-cols-[11rem_minmax(0,1fr)_5.5rem]">
+                <div className="col-span-2 sm:col-span-1 lg:col-span-2 xl:col-span-1"><label htmlFor="zip_code" className="lbl">CEP</label><div className="relative"><input {...bind("zip_code")} inputMode="numeric" maxLength={9} placeholder="Preenche o resto" className="field num" />{cepBusy && <span className="spin absolute right-4 top-1/2 -mt-2 text-muted" />}</div></div>
                 <div><label htmlFor="city" className="lbl">Cidade</label><input {...bind("city")} className="field" /></div>
                 <div><label htmlFor="state" className="lbl">UF</label><input {...bind("state")} maxLength={2} className="field uppercase" /></div>
               </div>

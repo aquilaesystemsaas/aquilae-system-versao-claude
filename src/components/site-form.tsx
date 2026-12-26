@@ -124,7 +124,7 @@ export function SiteForm({ orgId, site, siteUrl }: { orgId: string; site: Site; 
   );
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)] lg:items-start lg:gap-10">
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_16.5rem] lg:items-start lg:gap-7 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)] xl:gap-10">
       <div className={`lg:order-2 lg:sticky lg:top-24 ${tab === 0 ? "sticky top-[3.75rem] z-[6] -mx-5 bg-[color:var(--c-bg)] px-5 pb-1 pt-1 lg:mx-0 lg:bg-transparent lg:p-0" : ""}`}><SitePreview v={v} className="panel aspect-[16/11] !rounded-3xl lg:aspect-[16/12]" /><div className="hidden lg:block">{bar}</div></div>
       <div className="min-w-0 lg:order-1">
         <div className="relative z-[7] lg:hidden">{tab === 0 ? <div className="[&>.win-bar]:!mt-3 [&>.win-bar]:!mx-0">{bar}</div> : bar}</div>

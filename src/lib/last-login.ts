@@ -9,6 +9,8 @@ const valid = (v: string | null): LoginMethod | null => (v === "google" || v ===
 
 export function rememberTry(method: LoginMethod) {
   try { localStorage.setItem(TRY, method); } catch { /* navegação privada: sem selo */ }
+  // avisa o painel de que a pessoa acabou de entrar: ele mostra a animação de chegada uma vez (entrance.tsx)
+  document.cookie = `aq_entra=1; path=/; max-age=900; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
 }
 
 export function commitLogin() {

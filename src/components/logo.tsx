@@ -10,7 +10,8 @@ import { brand } from "@/config/brand";
  */
 const CROP = { ratio: 1592 / 520, imgW: 1672 / 1592, left: -40 / 1592, top: -225 / 520 };
 
-export function Logo({ height = 44 }: { height?: number }) {
+/** `eager`: aparece no primeiro quadro, sem esperar (usado na animação de entrada). */
+export function Logo({ height = 44, eager = false }: { height?: number; eager?: boolean }) {
   const [failed, setFailed] = useState(false);
 
   if (failed) {
@@ -36,6 +37,8 @@ export function Logo({ height = 44 }: { height?: number }) {
           width={1672}
           height={941}
           sizes={`${Math.round(width * CROP.imgW)}px`}
+          loading={eager ? "eager" : undefined}
+          decoding={eager ? "sync" : undefined}
           className="absolute max-w-none"
           style={{ display, width: `${CROP.imgW * 100}%`, height: "auto", left: `${CROP.left * 100}%`, top: `${CROP.top * 100}%` }}
           onError={() => setFailed(true)}

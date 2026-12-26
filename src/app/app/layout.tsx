@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { greeting } from "@/lib/crm";
@@ -19,8 +20,9 @@ export default async function PlatformLayout({ children }: { children: React.Rea
     supabase.from("rentals_view").select("id", { count: "exact", head: true }).eq("status", "active").lt("days_to_due", 0),
   ]);
   if (!ws.termsAccepted) redirect("/aceitar-termos");
+  const entering = (await cookies()).get("aq_entra")?.value === "1"; // acabou de fazer login
   return (
-    <AppShell ws={ws} counts={{ leads: count ?? 0, valuations: valuations ?? 0, rentals: late ?? 0 }} unread={unread ?? 0} hello={`${greeting(new Date())}, ${ws.fullName.split(" ")[0]}`}>
+    <AppShell ws={ws} entering={entering} counts={{ leads: count ?? 0, valuations: valuations ?? 0, rentals: late ?? 0 }} unread={unread ?? 0} hello={`${greeting(new Date())}, ${ws.fullName.split(" ")[0]}`}>
       {children}
     </AppShell>
   );

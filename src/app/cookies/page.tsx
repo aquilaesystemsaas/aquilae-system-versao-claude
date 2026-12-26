@@ -7,6 +7,7 @@ export const metadata: Metadata = { title: "Política de cookies" };
 
 const rows = [
   ["Essenciais", "sb-*-auth-token", "Mantém você conectado de forma segura.", "Sessão / até 1 ano", "Sempre ativos"],
+  ["Essenciais", "aq_entra", "Mostra a animação de chegada uma vez, logo depois que você entra na sua conta.", "15 minutos", "Sempre ativos"],
   ["Essenciais", "aq_consent", "Guarda a sua escolha sobre cookies.", "12 meses", "Sempre ativos"],
   ["Estatísticas", "Vercel Web Analytics", "Mede visitas e páginas mais vistas, de forma agregada, para melhorarmos o site.", "Conforme o provedor", "Só com consentimento"],
   ["Conteúdo de terceiros", "YouTube (youtube-nocookie.com)", "Exibe vídeos de imóveis. O YouTube pode usar cookies ao carregar o vídeo.", "Conforme o provedor", "Só com consentimento ou clique para carregar"],

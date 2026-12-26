@@ -4,9 +4,10 @@ import { useId } from "react";
  * Fundo da marca: placas em camadas, linhas douradas curvas nos cantos e a águia em marca d'água.
  * Só decoração (aria-hidden). As cores vêm de variáveis do tema, então claro e escuro mudam junto.
  * `wide` abre a curva do topo para passar por fora da logo nas páginas com cabeçalho.
+ * `glint` faz um brilho correr pela linha dourada de tempos em tempos: use nas telas de entrada, que não têm a cidade.
  * Use dentro de um elemento com `relative isolate overflow-hidden`.
  */
-export function BrandBackdrop({ mark = "top", corners = "both", wide = false }: { mark?: "top" | "center" | "bottom" | "none"; corners?: "both" | "top" | "bottom"; wide?: boolean }) {
+export function BrandBackdrop({ mark = "top", corners = "both", wide = false, glint = false }: { mark?: "top" | "center" | "bottom" | "none"; corners?: "both" | "top" | "bottom"; wide?: boolean; glint?: boolean }) {
   // identificador próprio: a página pode ter mais de um fundo
   const id = useId().replace(/[^\w-]/g, "");
   return (
@@ -26,6 +27,7 @@ export function BrandBackdrop({ mark = "top", corners = "both", wide = false }: 
           <path d="M0 0H462L334 180Q314 212 276 226L0 332Z" fill={`url(#${id}p1)`} />
           <path d="M0 0H325L240 112Q219 143 184 152L0 200Z" fill="var(--c-plate)" fillOpacity="0.55" />
           <path className="bb-line" pathLength="1" d="M0 200L184 152Q219 143 240 112L325 0" stroke={`url(#${id}g1)`} />
+          {glint && <path className="bb-run" pathLength="1" d="M0 200L184 152Q219 143 240 112L325 0" />}
         </svg>
       )}
       {corners !== "top" && (
@@ -41,6 +43,7 @@ export function BrandBackdrop({ mark = "top", corners = "both", wide = false }: 
           <path d="M320 0Q150 74 76 138Q24 184 -84 372H320Z" fill={`url(#${id}p2)`} />
           <path d="M66 372L186 190Q211 152 250 134L320 108V372Z" fill="var(--c-plate)" fillOpacity="0.55" />
           <path className="bb-line" pathLength="1" d="M66 372L186 190Q211 152 250 134L320 108" stroke={`url(#${id}g2)`} />
+          {glint && <path className="bb-run bb-run-2" pathLength="1" d="M66 372L186 190Q211 152 250 134L320 108" />}
         </svg>
       )}
     </div>
